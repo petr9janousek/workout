@@ -2,7 +2,7 @@
 // a plan day, and checking that every ready-made plan is sensible.
 
 import { describe, it, expect } from 'vitest';
-import { createPlan, createDay, nextDayIndex, startPlanDay, planFromTemplate, planMuscleSets, moveItem, setItemSets, plansUsing, sessionMinutes, templateDays, addItem, swapInPlan } from './plans.js';
+import { createPlan, createDay, nextDayIndex, startPlanDay, planFromTemplate, planMuscleSets, moveItem, setItemSets, plansUsing, sessionMinutes, dayToDo, templateDays, addItem, swapInPlan } from './plans.js';
 import { withExtras, EXTRAS } from './extras.js';
 import { PLAN_TEMPLATES, templatesForDays, defaultDayNames, isRecommended, MAIN_MUSCLES, targetRange } from './planTemplates.js';
 import { createExercise, indexById, typeOf } from './exercises.js';
@@ -194,5 +194,28 @@ describe('swapInPlan', () => {
     expect(out.days[0].items[1].extra).toBe(true);
     expect(out.days[1].items[0].exerciseId).toBe('row');
     expect(plan.days[0].items[0].exerciseId).toBe('row');
+  });
+});
+
+describe('The Home checkboxes', () => {
+  const items = [{ exerciseId: 'bench', sets: 3 }, { exerciseId: 'row', sets: 3 }, { exerciseId: 'plank', sets: 2, extra: true }];
+  it('takes the warm-up out of the minutes, and adds stretching', () => {
+    const all = sessionMinutes(items, 90);
+    expect(sessionMinutes(items, 90, { warmUp: false })).toBe(all - 5);
+    expect(sessionMinutes(items, 90, { moreMinutes: 5 })).toBe(all + 5);
+  });
+  it('leaves the healthy extras out only when they are unticked', () => {
+    const day = createDay('Push', items);
+    expect(dayToDo(day, {}).items).toHaveLength(3);
+    expect(dayToDo(day, { healthyExtras: true }).items).toHaveLength(3);
+    expect(dayToDo(day, { healthyExtras: false }).items.map((i) => i.exerciseId)).toEqual(['bench', 'row']);
+  });
+  it('starts a plan day without the extras when they are unticked', () => {
+    const withPlank = createPlan('P', [createDay('Push', items)]);
+    const ex = indexById([bench, row, { id: 'plank', name: 'Plank', type: 'time' }]);
+    const on = startPlanDay(withPlank, withPlank.days[0], ex, { workouts: [], settings: {} });
+    const off = startPlanDay(withPlank, withPlank.days[0], ex, { workouts: [], settings: { healthyExtras: false } });
+    expect(on.entries).toHaveLength(3);
+    expect(off.entries.map((e) => e.exerciseId)).toEqual(['bench', 'row']);
   });
 });

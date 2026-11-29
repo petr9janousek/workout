@@ -42,6 +42,17 @@ export function formatSeconds(sec) {
 export const formatDate = (iso) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
+// A short "when" for a small tile: "Today", the weekday within the last week
+// ("Mon"), else the date ("23 Nov").
+export function shortWhen(iso, now = new Date()) {
+  const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const date = new Date(iso);
+  const days = Math.round((midnight(now) - midnight(date)) / 86400000);
+  if (days <= 0) return 'Today';
+  if (days < 7) return date.toLocaleDateString(undefined, { weekday: 'short' });
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
 export const formatShortDate = (iso) =>
   new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric' });
 

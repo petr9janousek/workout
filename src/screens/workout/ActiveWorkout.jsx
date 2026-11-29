@@ -3,21 +3,25 @@ import WorkoutEditor, { useNewEntry } from '../../components/workout/WorkoutEdit
 import Totals from '../../components/workout/Totals.jsx';
 import MovesCard from '../../components/workout/MovesCard.jsx';
 import MuscleCard from '../../components/charts/MuscleCard.jsx';
-import Icon from '../../components/ui/Icon.jsx';
 import Tour from '../../components/ui/Tour.jsx';
+import FriendPage from '../../components/workout/FriendPage.jsx';
+import TogetherRow from '../../components/workout/TogetherRow.jsx';
 import { useData, DataOverride } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
+import { stopSharing, useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.js';
 import { go, back } from '../../hooks/useRoute.js';
 import { finishWorkout, workoutTotals } from '../../model/workouts.js';
 import { workoutMuscleSets } from '../../model/muscles.js';
 import { indexById } from '../../model/exercises.js';
 import { handOver, partnerLibrary, newlyTicked, nextTurn } from '../../model/partner.js';
 import { swapInPlan } from '../../model/plans.js';
+import { friendColor, friendScope, slotData, trainingNow } from '../../model/together.js';
+import { newId } from '../../model/ids.js';
 import { formatDate, formatClock, formatTotal, keepLastWord } from '../../model/format.js';
 import { countEvent } from '../../analytics.js';
 
-// Whose page is on screen ('me' or a partner's id), remembered while you
+// Whose page is on screen ('me', a partner's id, or 'friend'), remembered while you
 // look at other screens: { workoutId, person }.
 let shown = { workoutId: null, person: 'me' };
 export const showPerson = (workoutId, person) => (shown = { workoutId, person });
@@ -38,14 +42,23 @@ export const partnerColor = (i) => PARTNER_COLORS[i % PARTNER_COLORS.length];
 // workout doesn't switch again.
 let switchedFor = null;
 
+// The workout last opened, so a new one opens at the top (it may start from
+// further down Home, e.g. Train together), but coming back to it from an
+// exercise's page keeps your place.
+let openedWorkout = null;
+
 // The workout in progress: totals and timers pinned on top, muscle map,
 // the warm-up, the exercises, stretches, notes, and Finish / Discard.
 // With training partners (partner.js) each person gets the same page side by
 // side: swipe between them, or tap a name on top. Each page has a stripe in
 // that person's colour down its side, and the names on top show everyone's
 // sets and weight.
+// Together with a linked friend on their own phone (together.js): their name
+// on top too (spinning until they join), and their page drawn like yours, in
+// their colour, from what their phone sends: to look at, not to change.
+// Emoji both ways; your workout goes to their phone as you log it.
 export default function ActiveWorkout({ workout, picking, swapping }) {
-  const { exercises, exercisesById, plans, settings, actions } = useData();
+  const { exercises, exercisesById, workouts, plans, settings, actions } = useData();
   useWakeLock(settings.keepAwake);
   const partners = workout.partners || [];
   const [person, setPerson] = useState(() => (shown.workoutId === workout.id ? shown.person : 'me'));
@@ -53,6 +66,43 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     showPerson(workout.id, id);
     setPerson(id);
   };
+
+  useLayoutEffect(() => {
+    if (openedWorkout === workout.id) return;
+    openedWorkout = workout.id;
+    window.scrollTo(0, 0);
+    setTimeout(() => window.scrollTo(0, 0), 60); // after the browser puts back Home's scroll position
+  }, [workout.id]);
+
+  // The linked friend this workout is shared with, if any.
+  const friend = (workout.together && settings.linkedFriends.find((f) => f.id === workout.together.friendId)) || null;
+  const yourName = settings.name || 'Friend';
+  useShareSlot(friend, friend && slotData({ name: yourName, workout, exercisesById, workouts, settings, emoji: workout.together.emoji || null }));
+  const { read, offline } = useFriend(friend, 4000);
+  useNamesInStep(friend, read);
+  const friendTraining = trainingNow(read);
+  const theirScope = useMemo(() => friendTraining && friendScope(friendTraining), [friendTraining]);
+  const joined = Boolean(workout.together?.joined); // they were here: no training now means they finished
+  const toast = useEmojiToast(read);
+  useEffect(() => {
+    if (friendTraining && !joined) actions.saveWorkout({ ...workout, together: { ...workout.together, joined: true } });
+  }, [Boolean(friendTraining)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function sendEmoji(e) {
+    actions.saveWorkout({ ...workout, together: { ...workout.together, emoji: { e, id: newId() } } });
+    toast.show(`Sent ${e}`);
+  }
+  // Train together on top of your page: share this workout with a friend now.
+  function withFriend(f) {
+    actions.saveWorkout({ ...workout, together: { friendId: f.id } });
+    actions.setSetting('togetherWith', f.id);
+  }
+  function trainAlone() {
+    stopSharing(friend, yourName);
+    const { together, ...alone } = workout; // eslint-disable-line no-unused-vars
+    actions.saveWorkout(alone);
+    choose('me');
+  }
 
   // A partner's page uses her data (DataOverride): her exercises first, then
   // yours, her history and her settings.
@@ -81,6 +131,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       actions.setSetting('outbox', [...settings.outbox, ...waiting]);
     }
     countEvent('workout-finished', 'Workout finished');
+    if (friend) stopSharing(friend, yourName);
     if (mine) {
       actions.saveWorkout(mine);
       go('home', 'done', mine.id); // the summary; back from it is Home
@@ -104,7 +155,9 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   };
 
   function discard() {
-    if (confirm('Discard this workout? Nothing from it will be saved.')) actions.deleteWorkout(workout.id);
+    if (!confirm('Discard this workout? Nothing from it will be saved.')) return;
+    if (friend) stopSharing(friend, yourName);
+    actions.deleteWorkout(workout.id);
   }
 
   // Saves one person's changed workout. Doing the same workout, you take
@@ -162,6 +215,17 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       scope: scopes[i],
       partner: p,
     })),
+    ...(friend
+      ? [{
+          id: 'friend',
+          name: friend.name,
+          color: friendColor(friend, settings.linkedFriends),
+          workout: friendTraining?.workout,
+          scope: theirScope,
+          friend: true,
+          status: friendTraining ? null : joined ? 'finished' : 'invited',
+        }]
+      : []),
   ];
 
   // A partner's exercise as one of yours (same name), for its how-to page.
@@ -173,8 +237,14 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   // page of a partner taking turns with you (so the pages line up).
   const moves = (p, part) =>
     (!p.partner || p.partner.turns) && <MovesCard part={part} workout={workout} onChange={(w) => change('me', w)} settings={settings} exercisesById={exercisesById} />;
-  const page = (p) => (
+  const page = (p) =>
+    p.friend ? (
+      <FriendPage friend={friend} you={yourName} training={friendTraining} joined={joined} age={read?.age} offline={offline} onEmoji={sendEmoji} onAlone={trainAlone}>
+        {p.workout && theirPage(p)}
+      </FriendPage>
+    ) : (
     <>
+      {p.id === 'me' && !friend && <TogetherRow onWithFriend={withFriend} />}
       <MuscleCard id="workout" title="Muscles worked" sets={workoutMuscleSets(p.workout, p.scope?.exercisesById || exercisesById)} scale="workout" />
       {moves(p, 'warmup')}
       {p.partner && <SameAsYou partner={p} you={people[0]} yours={exercisesById} />}
@@ -201,6 +271,33 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     </>
   );
 
+  // A linked friend's page: the same parts as yours, with their data
+  // (DataOverride, from what their phone sent), inside a disabled fieldset
+  // so nothing can be changed; the buttons for changing are hidden (CSS).
+  const nothing = () => {};
+  const theirPage = (p) => (
+    <>
+      <MuscleCard id="workout" title="Muscles worked" sets={workoutMuscleSets(p.workout, p.scope.exercisesById)} scale="workout" />
+      <fieldset className="read-only" disabled>
+        <MovesCard part="warmup" workout={p.workout} onChange={nothing} settings={p.scope.settings} exercisesById={p.scope.exercisesById} />
+        <WorkoutEditor
+          workout={p.workout}
+          onChange={nothing}
+          picking={false}
+          onOpenPicker={nothing}
+          onClosePicker={nothing}
+          swapping={null}
+          onCloseSwap={nothing}
+          onOpenExercise={null}
+          canOpen={() => false}
+          keepSwap={null}
+        >
+          <MovesCard part="stretch" workout={p.workout} onChange={nothing} settings={p.scope.settings} exercisesById={p.scope.exercisesById} />
+        </WorkoutEditor>
+      </fieldset>
+    </>
+  );
+
   return (
     <div>
       <header className="workout-header">
@@ -210,7 +307,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
 
       {/* Stays at the top while you scroll */}
       <div className="sticky-bar">
-        {partners.length ? (
+        {partners.length || friend ? (
           <div className="people" role="group" aria-label="Whose page">
             {people.map((p) => (
               <PersonChip key={p.id} person={p} on={person === p.id} onClick={() => choose(p.id)} />
@@ -224,7 +321,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
         </div>
       </div>
 
-      {partners.length ? (
+      {people.length > 1 ? (
         <PeoplePages people={people} shown={person} onSwipe={choose}>
           {(p) => (p.scope ? <DataOverride changes={p.scope}>{page(p)}</DataOverride> : page(p))}
         </PeoplePages>
@@ -233,14 +330,17 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       )}
 
       <div className="actions">
-        <button className="btn btn-secondary btn-wide" onClick={() => go('home', 'partner')}>
-          <Icon name="people" size={18} /> {partners.length ? 'Another training partner' : 'Training partner'}
-        </button>
         <button className="btn btn-primary btn-wide finish-workout" onClick={finish}>Finish workout</button>
         <button className="btn btn-danger-ghost btn-wide" onClick={discard}>Discard</button>
       </div>
 
       {workout.entries.length > 0 && <Tour id="workout" steps={WORKOUT_TOUR} />}
+
+      {toast.text && (
+        <div className="emoji-toast" role="status" key={toast.key}>
+          {toast.text}
+        </div>
+      )}
 
       {/* room so the rest timer (in App.jsx) never covers Finish */}
       <div className="rest-space" aria-hidden="true" />
@@ -249,16 +349,46 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
 }
 
 // A name on top: whose page it is, with their sets and weight so far.
+// A linked friend's (together.js) spins while they're invited, and says
+// "finished" after (status).
 function PersonChip({ person, on, onClick }) {
-  const t = workoutTotals(person.workout);
+  const t = person.workout && workoutTotals(person.workout);
   return (
-    <button className="person-chip" style={{ '--person': person.color }} aria-pressed={on} onClick={onClick}>
+    <button className={person.status === 'invited' ? 'person-chip waiting' : 'person-chip'} style={{ '--person': person.color }} aria-pressed={on} onClick={onClick}>
       <span className="person-chip-name">{person.name}</span>
       <span className="person-chip-totals">
-        {t.sets}/{t.planned} sets{t.volume > 0 ? ` · ${formatTotal(t.volume)} kg` : ''}
+        {person.status || `${t.sets}/${t.planned} sets${t.volume > 0 ? ` · ${formatTotal(t.volume)} kg` : ''}`}
       </span>
     </button>
   );
+}
+
+// An emoji from the friend pops up for a few seconds (and the phone buzzes
+// briefly); old ones, there before this screen opened, don't.
+// Returns { text, key, show(text) }; show() is for your own "Sent 🔥".
+function useEmojiToast(read) {
+  const [toast, setToast] = useState(null); // { text, key }
+  const seen = useRef(undefined);
+  const emoji = read?.data?.emoji;
+  const name = read?.data?.name || 'Friend';
+
+  function show(text, key = newId()) {
+    setToast({ text, key });
+    setTimeout(() => setToast((t) => (t?.key === key ? null : t)), 3000);
+  }
+
+  useEffect(() => {
+    if (!read) return;
+    const id = emoji?.id ?? null;
+    if (seen.current === undefined) seen.current = id;
+    else if (id && id !== seen.current) {
+      seen.current = id;
+      show(`${name} ${emoji.e}`, id);
+      navigator.vibrate?.(40);
+    }
+  }, [emoji?.id, Boolean(read)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { ...toast, show };
 }
 
 // Everyone's pages side by side; swipe sideways between them. The pages are

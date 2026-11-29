@@ -6,13 +6,18 @@ import { useData } from '../../data/DataProvider.jsx';
 import { shareFile } from '../../data/backup.js';
 import { openTab } from '../../hooks/useRoute.js';
 import { makePass } from '../../model/partner.js';
+import LinkFriend from './LinkFriend.jsx';
+import JoinFriend from './JoinFriend.jsx';
 
-// Train together (partner.js), the pages behind the buttons on Home
-// (TogetherActions, under the Start button):
-//   #/home/together/code/<day id|none>  your code for the other phone
-//   #/home/together/get                 after training: get your workout from their phone
+// Train together, the pages behind the buttons on Home (TogetherActions):
+//   #/home/together/link                link a friend for two phones (together.js)
+//   #/home/together/join/<friend id>    join a linked friend's workout
+//   #/home/together/code/<day id|none>  one phone: your code for the other phone (partner.js)
+//   #/home/together/get                 one phone: after training, get your workout from their phone
 export default function TogetherScreen({ path = [] }) {
   const [page, id] = path;
+  if (page === 'link') return <LinkFriend />;
+  if (page === 'join') return <JoinFriend friendId={id} />;
   if (page === 'get') return <GetWorkout />;
   return <ShowCode dayId={page === 'code' && id !== 'none' ? id : null} />;
 }

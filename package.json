@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "deploy:test": "vitest run && vite build --mode development && npx --yes wrangler@4 pages deploy dist --project-name workout-test --branch test --commit-dirty=true"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",

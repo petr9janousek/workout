@@ -18,6 +18,7 @@ import { settingsFromList } from '../model/settings.js';
 import { withExtras } from '../model/extras.js';
 import { planFromFile } from '../model/planFile.js';
 import { importHandOver } from '../model/partner.js';
+import { friendExercises } from '../model/together.js';
 import { sampleData } from './sampleData.js';
 import { countEvent } from '../analytics.js';
 
@@ -91,8 +92,8 @@ export function DataProvider({ children }) {
       save(db.remove('workouts', id));
     },
     // Start a new workout, optionally repeating the exercises of `template`.
-    startWorkout(template = null) {
-      const workout = planWorkout(template, indexById(state.exercises), state);
+    startWorkout(template = null, more = {}) {
+      const workout = { ...planWorkout(template, indexById(state.exercises), state), ...more };
       actions.saveWorkout(workout);
       return workout;
     },
@@ -103,8 +104,29 @@ export function DataProvider({ children }) {
       return exercise;
     },
     // Start the given day of a plan as today's workout.
-    startPlanDay(plan, day) {
-      const workout = startPlanDay(plan, day, indexById(state.exercises), state);
+    // more: anything else to put on the workout (e.g. together, see together.js).
+    startPlanDay(plan, day, more = {}) {
+      const workout = { ...startPlanDay(plan, day, indexById(state.exercises), state), ...more };
+      actions.saveWorkout(workout);
+      return workout;
+    },
+    // Start a friend's workout (together.js): their exercises, found by name
+    // in yours or added, with your own weights and suggestions.
+    startFriendWorkout(training, more = {}) {
+      const created = [];
+      const entries = friendExercises(training, state.exercises).map(({ name, type, exercise }) => {
+        if (!exercise) {
+          exercise = createExercise(name, type);
+          created.push(exercise);
+        }
+        return { exerciseId: exercise.id };
+      });
+      if (created.length) {
+        setState((s) => ({ ...s, exercises: [...s.exercises, ...created] }));
+        created.forEach((e) => save(db.put('exercises', e)));
+      }
+      const all = indexById([...state.exercises, ...created]);
+      const workout = { ...planWorkout({ name: training.workout.name, entries }, all, state), ...more };
       actions.saveWorkout(workout);
       return workout;
     },
