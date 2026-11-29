@@ -28,7 +28,9 @@ export function useNewEntry(workout) {
 // onOpenExercise(id): tap an exercise's name to see how to do it (only where
 // canOpen(id) says so, e.g. a partner's exercises you also have).
 // children: shown after Add exercise, before the notes (the stretches).
-export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker, onClosePicker, swapping, onOpenSwap, onCloseSwap, onOpenExercise, canOpen = () => true, keepSwap, children }) {
+// cheer: on a linked friend's page (together.js), { cheered: set ids, onCheer(set, exercise) }
+// for cheering their records.
+export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker, onClosePicker, swapping, onOpenSwap, onCloseSwap, onOpenExercise, canOpen = () => true, keepSwap, cheer = null, children }) {
   const { workouts, exercises, exercisesById } = useData();
   const newEntry = useNewEntry(workout);
   const finished = Boolean(workout.finishedAt);
@@ -97,6 +99,8 @@ export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker
           onSwap={onOpenSwap && (() => onOpenSwap(entry.id))}
           onOpen={onOpenExercise && canOpen(entry.exerciseId) ? () => onOpenExercise(entry.exerciseId) : null}
           swapNote={swapNote(entry)}
+          onCheer={cheer && ((set) => cheer.onCheer(set, exercisesById.get(entry.exerciseId)))}
+          cheered={cheer?.cheered}
         />
       ))}
 

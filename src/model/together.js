@@ -26,7 +26,8 @@
 //       exercises: the ones in it, with their ids ({ id, name, type, muscles… })
 //       past:      enough history for "last time" and records (partner.js)
 //       settings:  the ones the workout page uses (RPE, warm-up, stretching…)
-//   emoji: the last one sent, { e: '🔥', id }; a new id is a new emoji
+//   emoji: the last one sent, { e: '💪', id, at }; a new id is a new emoji
+//          (only the last one is kept: a burst of them arrives as one)
 //
 // Starting together = writing your training to the friend's pair. The
 // friend's Home then shows "Join <you>"; once both phones write a training,
@@ -42,7 +43,7 @@ import { finishedWorkouts } from './workouts.js';
 import { estimated1RM, isDoneSet } from './sets.js';
 
 export const LINK_KIND = 'link';
-export const EMOJI = ['👏', '🔥', '💪', '😅', '😂'];
+export const EMOJI = ['💪', '🦾', '🥵', '💀', '😴', '💕'];
 const TRAINING_HOURS = 4; // a training older than this is over, even if the phone never said so
 const SHARED_SETTINGS = ['progression', 'weightStep', 'restSeconds', 'trackRpe', 'body', 'warmUp', 'stretching'];
 

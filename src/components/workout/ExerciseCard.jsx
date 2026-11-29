@@ -35,7 +35,7 @@ const COLUMNS = {
 // lastNote: { date, note } from last time (lastNoteOf). The note icon opens
 // it and today's (entry.note); a dot on it
 // means there's one. All notes are on the exercise's page (notesOf).
-export default function ExerciseCard({ entry, exercise, last, lastNote, earlier = [], finished, onChange, onRemove, onSwap, onOpen, swapNote }) {
+export default function ExerciseCard({ entry, exercise, last, lastNote, earlier = [], finished, onChange, onRemove, onSwap, onOpen, swapNote, onCheer = null, cheered = null }) {
   const { settings } = useData();
   const [dismissed, setDismissed] = useState(null); // id of a too-light set whose hint was closed
   const [noteOpen, setNoteOpen] = useState(false);
@@ -193,6 +193,7 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
             onChange={(changes) => updateSet(set.id, changes)}
             onToggle={() => toggleDone(set)}
             onRemove={() => removeSet(set.id)}
+            cheer={onCheer && { done: Boolean(cheered?.has(set.id)), go: () => onCheer(set) }}
           />
         ))}
       </div>

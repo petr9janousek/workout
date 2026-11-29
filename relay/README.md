@@ -34,6 +34,18 @@ Check it works: open `https://workout-relay.yourname.workers.dev/v1/health`, it 
 
 `npx wrangler delete` removes the relay; an empty `VITE_RELAY_URL` hides the feature again. On the free plan nothing is ever charged: past the daily limits, requests just fail until the next day.
 
+## How far the free plan goes
+
+Keep this in mind when changing how often phones talk to the relay.
+
+- **What a workout together costs:** each phone checks the friend's slot every 4 s while the app is on screen (not with the screen off or the app in the background), writes its own slot when something changes, and checks in once a minute. That's up to **about 1,100 requests per phone per hour**, so about **2,200 for two people training together for an hour**. Training alone costs next to nothing (a check every 10 s only while Home is open with a friend linked, and the progress numbers when they change).
+- **The free plan:** 100,000 Worker requests a day, and separately 100,000 Durable Object requests a day; each relay request counts once in both, so 100,000 a day it is (resets at midnight UTC). That's **about 90 phone-hours a day**: 45 pairs training together for an hour every day, or **roughly 90 pairs (about 180 people)** who train together 3–4 times a week.
+- **Past the limit:** requests fail until midnight UTC. Each phone keeps logging its own workout; the friend's page says "No connection".
+- **If it gets close** (Cloudflare's dashboard shows the daily requests):
+  1. One open connection per phone instead of checking every 4 s (WebSockets with hibernation): messages only when something changes, roughly 150 an hour instead of 1,100
+  2. Check less often while nothing changes (4 s, then 10 s after a quiet minute)
+  3. The paid plan: 10 million Worker requests a month included, Durable Objects 1 million a month and then a small price per million ([pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/))
+
 ## How it works (for developers)
 
 - `src/index.js`: the Worker. Checks the origin, sends `/v1/pair/<id>` to that pair's Durable Object.

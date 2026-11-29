@@ -9,15 +9,16 @@ import TogetherRow from '../../components/workout/TogetherRow.jsx';
 import { useData, DataOverride } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
-import { stopSharing, useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.js';
+import { stopSharing } from '../../hooks/useFriend.js';
+import { useTogetherLive } from '../../components/workout/TogetherLive.jsx';
 import { go, back } from '../../hooks/useRoute.js';
 import { workoutTotals } from '../../model/workouts.js';
 import { workoutMuscleSets } from '../../model/muscles.js';
-import { indexById } from '../../model/exercises.js';
+import { indexById, typeOf } from '../../model/exercises.js';
+import { formatSet } from '../../model/sets.js';
 import { closeWorkout, partnerLibrary, newlyTicked, nextTurn } from '../../model/partner.js';
 import { swapInPlan } from '../../model/plans.js';
-import { friendColor, friendScope, slotData, trainingNow } from '../../model/together.js';
-import { newId } from '../../model/ids.js';
+import { friendColor, friendScope, trainingNow } from '../../model/together.js';
 import { formatDate, formatClock, formatTotal, keepLastWord } from '../../model/format.js';
 import { countEvent } from '../../analytics.js';
 
@@ -58,7 +59,7 @@ let openedWorkout = null;
 // their colour, from what their phone sends: to look at, not to change.
 // Emoji both ways; your workout goes to their phone as you log it.
 export default function ActiveWorkout({ workout, picking, swapping }) {
-  const { exercises, exercisesById, workouts, plans, settings, actions } = useData();
+  const { exercises, exercisesById, plans, settings, actions } = useData();
   useWakeLock(settings.keepAwake);
   const partners = workout.partners || [];
   const [person, setPerson] = useState(() => (shown.workoutId === workout.id ? shown.person : 'me'));
@@ -74,24 +75,17 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     setTimeout(() => window.scrollTo(0, 0), 60); // after the browser puts back Home's scroll position
   }, [workout.id]);
 
-  // The linked friend this workout is shared with, if any.
-  const friend = (workout.together && settings.linkedFriends.find((f) => f.id === workout.together.friendId)) || null;
+  // The linked friend this workout is shared with, if any (sending and
+  // reading happen for the whole app, TogetherLive).
+  const { friend, read, offline, send, cheer } = useTogetherLive();
   const yourName = settings.name || 'Friend';
-  useShareSlot(friend, friend && slotData({ name: yourName, workout, exercisesById, workouts, settings, emoji: workout.together.emoji || null }));
-  const { read, offline } = useFriend(friend, 4000);
-  useNamesInStep(friend, read);
   const friendTraining = trainingNow(read);
   const theirScope = useMemo(() => friendTraining && friendScope(friendTraining), [friendTraining]);
   const joined = Boolean(workout.together?.joined); // they were here: no training now means they finished
-  const toast = useEmojiToast(read);
   useEffect(() => {
     if (friendTraining && !joined) actions.saveWorkout({ ...workout, together: { ...workout.together, joined: true } });
   }, [Boolean(friendTraining)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function sendEmoji(e) {
-    actions.saveWorkout({ ...workout, together: { ...workout.together, emoji: { e, id: newId() } } });
-    toast.show(`Sent ${e}`);
-  }
   // Train together on top of your page: share this workout with a friend now.
   function withFriend(f) {
     actions.saveWorkout({ ...workout, together: { friendId: f.id } });
@@ -232,7 +226,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     (!p.partner || p.partner.turns) && <MovesCard part={part} workout={workout} onChange={(w) => change('me', w)} settings={settings} exercisesById={exercisesById} />;
   const page = (p) =>
     p.friend ? (
-      <FriendPage friend={friend} you={yourName} training={friendTraining} joined={joined} age={read?.age} offline={offline} onEmoji={sendEmoji} onAlone={trainAlone}>
+      <FriendPage friend={friend} you={yourName} training={friendTraining} joined={joined} age={read?.age} offline={offline} onSend={send} onAlone={trainAlone}>
         {p.workout && theirPage(p)}
       </FriendPage>
     ) : (
@@ -284,6 +278,10 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
           onOpenExercise={null}
           canOpen={() => false}
           keepSwap={null}
+          cheer={{
+            cheered: new Set(workout.together?.cheered || []),
+            onCheer: (set, exercise) => cheer({ id: set.id, exercise: exercise?.name || 'Exercise', value: formatSet(set, typeOf(exercise)) }),
+          }}
         >
           <MovesCard part="stretch" workout={p.workout} onChange={nothing} settings={p.scope.settings} exercisesById={p.scope.exercisesById} />
         </WorkoutEditor>
@@ -329,12 +327,6 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
 
       {workout.entries.length > 0 && <Tour id="workout" steps={WORKOUT_TOUR} />}
 
-      {toast.text && (
-        <div className="emoji-toast" role="status" key={toast.key}>
-          {toast.text}
-        </div>
-      )}
-
       {/* room so the rest timer (in App.jsx) never covers Finish */}
       <div className="rest-space" aria-hidden="true" />
     </div>
@@ -354,34 +346,6 @@ function PersonChip({ person, on, onClick }) {
       </span>
     </button>
   );
-}
-
-// An emoji from the friend pops up for a few seconds (and the phone buzzes
-// briefly); old ones, there before this screen opened, don't.
-// Returns { text, key, show(text) }; show() is for your own "Sent 🔥".
-function useEmojiToast(read) {
-  const [toast, setToast] = useState(null); // { text, key }
-  const seen = useRef(undefined);
-  const emoji = read?.data?.emoji;
-  const name = read?.data?.name || 'Friend';
-
-  function show(text, key = newId()) {
-    setToast({ text, key });
-    setTimeout(() => setToast((t) => (t?.key === key ? null : t)), 3000);
-  }
-
-  useEffect(() => {
-    if (!read) return;
-    const id = emoji?.id ?? null;
-    if (seen.current === undefined) seen.current = id;
-    else if (id && id !== seen.current) {
-      seen.current = id;
-      show(`${name} ${emoji.e}`, id);
-      navigator.vibrate?.(40);
-    }
-  }, [emoji?.id, Boolean(read)]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return { ...toast, show };
 }
 
 // Everyone's pages side by side; swipe sideways between them. The pages are

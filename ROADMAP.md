@@ -37,7 +37,8 @@ Size: S = an evening, M = a few evenings, L = a week or more.
 
 ## Open decisions
 - **Own domain, then hosting on Cloudflare:** do it before sending the link around widely. Moving people later means export on the old site, import on the new one.
-- **More on the relay later** (it exists after "Move to a new phone"): handing over a workout by code or link instead of QR, two phones in one workout with taking turns, the partner's week, "gym tonight?" notifications. Same rules: no accounts, short-lived messages, the app works fully offline without it.
+- **The relay's capacity** (`relay/`, Cloudflare free plan; details in [relay/README.md](relay/README.md#how-far-the-free-plan-goes)): training together costs about 2,200 requests per pair per hour (each phone checks every 4 s while on screen). The free plan's 100,000 a day is about 90 phone-hours a day: roughly 90 pairs (180 people) training together 3–4 times a week. Keep it in mind on refactors; when it gets close, first one open connection per phone (WebSockets) instead of checking every 4 s, then the paid plan.
+- **More on the relay later:** handing over a one-phone workout through the relay instead of QR, "Move to a new phone", "gym tonight?" notifications. Same rules: no accounts, short-lived messages, the app works fully offline without it.
 - **Lasting cloud backup** (automatic, encrypted, possibly paid): not for now; during the trial the data stays the user's responsibility.
 - **App Store and Google Play** via Capacitor (same code): rest timer alerts on a locked phone, the phone's own backups, Health sync. Needs a Mac (or a cloud build) for iPhone, $99 a year (Apple), $25 once (Google).
 - **Other activities** (runs, swims): keep only if someone actually logs them.
