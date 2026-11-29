@@ -180,6 +180,20 @@ export function partnerLibrary(partner, yourExercises) {
 
 // Your side, after: her finished workout, ready to hand over, or null if she
 // didn't tick anything. yourExercisesById: for exercises she did from your list.
+// Finishing a workout with everyone in it: yours to save (mine, or null when
+// nothing of yours was done), each partner's to hand over (waiting: outbox
+// entries, see settings.outbox), and how many sets weren't ticked (skipped).
+export function closeWorkout(workout, yourExercisesById, finishedAt = new Date().toISOString()) {
+  const partners = workout.partners || [];
+  const result = finishWorkout(workout, finishedAt);
+  const handOvers = partners.map((p) => handOver(p, yourExercisesById, finishedAt)).filter(Boolean);
+  const skipped = result.skipped + partners.reduce((n, p) => n + finishWorkout(p.workout).skipped, 0);
+  const mine = result.workout && { ...result.workout };
+  if (mine) delete mine.partners; // they go to the outbox instead
+  const waiting = handOvers.map((data) => ({ id: data.workout.id, workoutId: mine?.id ?? null, data }));
+  return { mine, waiting, skipped };
+}
+
 export function handOver(partner, yourExercisesById, finishedAt = new Date().toISOString()) {
   const { workout } = finishWorkout(partner.workout, finishedAt);
   if (!workout) return null;

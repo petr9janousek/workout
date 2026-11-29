@@ -11,10 +11,10 @@ import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
 import { stopSharing, useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.js';
 import { go, back } from '../../hooks/useRoute.js';
-import { finishWorkout, workoutTotals } from '../../model/workouts.js';
+import { workoutTotals } from '../../model/workouts.js';
 import { workoutMuscleSets } from '../../model/muscles.js';
 import { indexById } from '../../model/exercises.js';
-import { handOver, partnerLibrary, newlyTicked, nextTurn } from '../../model/partner.js';
+import { closeWorkout, partnerLibrary, newlyTicked, nextTurn } from '../../model/partner.js';
 import { swapInPlan } from '../../model/plans.js';
 import { friendColor, friendScope, slotData, trainingNow } from '../../model/together.js';
 import { newId } from '../../model/ids.js';
@@ -116,20 +116,13 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   );
 
   function finish() {
-    const result = finishWorkout(workout);
-    const handOvers = partners.map((p) => handOver(p, exercisesById)).filter(Boolean);
-    const skipped = result.skipped + partners.reduce((n, p) => n + finishWorkout(p.workout).skipped, 0);
-    if (!result.workout && !handOvers.length) {
+    const { mine, waiting, skipped } = closeWorkout(workout, exercisesById);
+    if (!mine && !waiting.length) {
       if (confirm('No sets are ticked as done, so there is nothing to save. Discard this workout?')) actions.deleteWorkout(workout.id);
       return;
     }
     if (skipped && !confirm(`${skipped} set(s) not ticked as done will be left out. Finish workout?`)) return;
-    const mine = result.workout && { ...result.workout };
-    if (mine) delete mine.partners; // they go to the outbox instead
-    if (handOvers.length) {
-      const waiting = handOvers.map((data) => ({ id: data.workout.id, workoutId: mine?.id ?? null, data }));
-      actions.setSetting('outbox', [...settings.outbox, ...waiting]);
-    }
+    if (waiting.length) actions.setSetting('outbox', [...settings.outbox, ...waiting]);
     countEvent('workout-finished', 'Workout finished');
     if (friend) stopSharing(friend, yourName);
     if (mine) {
@@ -138,7 +131,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     } else {
       // Only partners trained: nothing of yours to save, straight to the hand-over.
       actions.deleteWorkout(workout.id);
-      go('home', 'send', handOvers[0].workout.id);
+      go('home', 'send', waiting[0].id);
     }
   }
 

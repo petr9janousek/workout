@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS = {
   outbox: [], // partners' finished workouts waiting to be handed over: [{ id, workoutId, data }]
   linkedFriends: [], // friends linked for training together on two phones (together.js)
   togetherWith: null, // the friend Train together is for: the one picked last (an id from linkedFriends)
+  autoFinished: null, // a forgotten workout the app finished by itself, for a note on Home: { workoutId, name, at } (useForgottenWorkout)
   warmUp: true, // the warm-up checklist at the start of a workout (warmup.js)
   stretching: 'off', // stretches at the end: 'off' | 'quick' | 'thorough' (warmup.js)
   toursSeen: [], // walkthroughs already shown: 'home', 'workout', 'progress' (Tour.jsx)

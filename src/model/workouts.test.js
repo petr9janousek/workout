@@ -1,7 +1,7 @@
 // Tests for workouts.js: finishing a workout, totals and history.
 
 import { describe, it, expect } from 'vitest';
-import { finishWorkout, workoutTotals, recentSessions, exerciseHistory, countWorkoutsWith, previousLike, finishedWorkouts, lastNoteOf, notesOf } from './workouts.js';
+import { finishWorkout, workoutTotals, recentSessions, exerciseHistory, countWorkoutsWith, previousLike, finishedWorkouts, lastNoteOf, notesOf, lastActivity, isForgotten } from './workouts.js';
 
 const set = (weight, reps, done = true, extra = {}) => ({ id: Math.random() + '', weight, reps, time: null, rpe: null, done, ...extra });
 const workout = (id, startedAt, entries, finishedAt = startedAt) => ({ id, startedAt, finishedAt, notes: '', entries });
@@ -160,5 +160,28 @@ describe('notes per exercise', () => {
     expect(done.entries[1].sets).toEqual([]);
     expect(lastNoteOf([done], 'fly').note).toBe('machine broken');
     expect(finishWorkout({ ...workout, entries: workout.entries.slice(1) }).workout).toBe(null);
+  });
+});
+
+describe('A forgotten workout', () => {
+  const running = {
+    id: 'w', startedAt: '2026-11-28T17:00:00.000Z', touchedAt: '2026-11-28T17:40:00.000Z',
+    entries: [{ id: 'e', exerciseId: 'x', sets: [{ id: 's1', weight: 50, reps: 8, done: true, doneAt: '2026-11-28T17:45:00.000Z' }, { id: 's2', done: false, doneAt: null }] }],
+    partners: [{ id: 'p', workout: { entries: [{ id: 'pe', exerciseId: 'x', sets: [{ id: 'ps', done: true, doneAt: '2026-11-28T17:50:00.000Z' }] }] } }],
+  };
+
+  it('last saw you at the latest change or tick, a partner’s too, else at its start', () => {
+    expect(lastActivity(running)).toBe('2026-11-28T17:50:00.000Z');
+    expect(lastActivity({ ...running, touchedAt: '2026-11-28T18:10:00.000Z' })).toBe('2026-11-28T18:10:00.000Z');
+    expect(lastActivity({ id: 'w', startedAt: '2026-11-28T17:00:00.000Z', entries: [] })).toBe('2026-11-28T17:00:00.000Z');
+  });
+
+  it('is forgotten after 2 hours without anything happening', () => {
+    expect(isForgotten(running, Date.parse('2026-11-28T19:40:00Z'))).toBe(false);
+    expect(isForgotten(running, Date.parse('2026-11-28T19:51:00Z'))).toBe(true);
+  });
+
+  it('doesn’t keep touchedAt once finished', () => {
+    expect(finishWorkout(running, '2026-11-28T17:50:00.000Z').workout.touchedAt).toBeUndefined();
   });
 });
