@@ -84,6 +84,13 @@ export function weeklyCounts(workouts, count = 12, now = new Date()) {
   });
 }
 
+// Active days (a workout, or an activity of 20+ minutes) in the last `days`
+// days, today included.
+export function activeDaysSince(workouts, days = 30, now = new Date()) {
+  const byDay = workoutsByDay(workouts);
+  return Array.from({ length: days }, (_, i) => dayKey(new Date(now.getTime() - i * 864e5))).filter((k) => isActiveDay(byDay[k])).length;
+}
+
 // Weeks in a row that reached the goal, counting back from last week.
 // This week counts once it reaches the goal; until then it doesn't break the streak.
 export function weekStreak(workouts, goal, now = new Date()) {

@@ -44,3 +44,11 @@ describe('Rest between sets', () => {
     expect(restTarget({ restSeconds: 60 }, { name: 'Squat' })).toBe(60);
   });
 });
+
+describe('Saved settings', () => {
+  it('ignores a value of another shape left by another version of the app', () => {
+    const s = settingsFromList([{ key: 'linkedFriends', value: {} }, { key: 'outbox', value: [{ id: 'x' }] }]);
+    expect(s.linkedFriends).toEqual([]);
+    expect(s.outbox).toEqual([{ id: 'x' }]);
+  });
+});

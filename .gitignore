@@ -3,3 +3,6 @@ dist
 dev-dist
 *.log
 .DS_Store
+# local settings (e.g. .env.development.local) and Wrangler's cache
+*.local
+.wrangler

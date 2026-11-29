@@ -19,8 +19,11 @@ export const DEFAULT_SETTINGS = {
   keepAwake: true, // keep the screen on during a workout
   setupDone: false, // the welcome steps were finished or skipped
   planExtras: true, // add the healthy extras when choosing a ready-made plan (extras.js)
+  healthyExtras: true, // do a plan day's healthy extras (the checkbox on Home); off: plan days start without them
   name: '', // your first name, shown to a training partner (partner.js)
   outbox: [], // partners' finished workouts waiting to be handed over: [{ id, workoutId, data }]
+  linkedFriends: [], // friends linked for training together on two phones (together.js)
+  togetherWith: null, // the friend Train together is for: the one picked last (an id from linkedFriends)
   warmUp: true, // the warm-up checklist at the start of a workout (warmup.js)
   stretching: 'off', // stretches at the end: 'off' | 'quick' | 'thorough' (warmup.js)
   toursSeen: [], // walkthroughs already shown: 'home', 'workout', 'progress' (Tour.jsx)
@@ -62,7 +65,13 @@ export const settingsFor = (settings, exercise) =>
 // [{ key, value }, …] from the database → { trackRpe: true, … } with defaults filled in.
 export function settingsFromList(list = []) {
   const settings = { ...DEFAULT_SETTINGS };
-  for (const { key, value } of list) if (key in DEFAULT_SETTINGS) settings[key] = value;
+  for (const { key, value } of list) {
+    if (!(key in DEFAULT_SETTINGS)) continue;
+    // A list stays a list: a value of another shape under the same name
+    // (from another version of the app) is ignored rather than breaking it.
+    if (Array.isArray(DEFAULT_SETTINGS[key]) && !Array.isArray(value)) continue;
+    settings[key] = value;
+  }
   return settings;
 }
 

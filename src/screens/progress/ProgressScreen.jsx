@@ -4,6 +4,7 @@ import ActivityForm from '../activities/ActivityForm.jsx';
 import ExercisePage from '../exercises/ExercisePage.jsx';
 import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import HabitCard from '../../components/charts/HabitCard.jsx';
+import FriendsStatsCard from '../../components/charts/FriendsStatsCard.jsx';
 import BodyWeightCard from '../../components/charts/BodyWeightCard.jsx';
 import SessionRow from '../../components/workout/SessionRow.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
@@ -22,8 +23,9 @@ import { formatSetList } from '../../model/sets.js';
 import { formatDate } from '../../model/format.js';
 
 // The Progress tab: you over time. The habit card with the calendar (tap a
-// day to see what you did), body weight, muscles this week, then two folding
-// lists: every workout and activity, and every exercise you've done.
+// day to see what you did), you next to friends who share their numbers,
+// body weight, muscles this week, then two folding lists: every workout and
+// activity, and every exercise you've done.
 // Addresses (after #/progress):
 //   workout/<id>[/edit[/add]]   one finished workout or activity
 //   exercise/<id>[/how|/edit…]  your progress on one exercise, linked to how to do it
@@ -42,6 +44,7 @@ export default function ProgressScreen({ path }) {
     <div>
       <h1>Progress</h1>
       <HabitCard />
+      <FriendsStatsCard />
       {settings.trackBodyWeight && <BodyWeightCard />}
       <MuscleCard
         id="week"

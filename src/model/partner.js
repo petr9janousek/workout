@@ -33,7 +33,7 @@ export function setToWire(set, fields = FIELDS) {
 const wireValues = (values = []) => Object.fromEntries(FIELDS.map((f, i) => [f, values[i] ?? null]));
 const planned = ['weight', 'reps', 'time'];
 
-const exerciseToWire = (e) => ({
+export const exerciseToWire = (e) => ({
   name: e.name,
   type: typeOf(e),
   ...(e.muscles ? { muscles: e.muscles } : {}),
@@ -88,31 +88,32 @@ export function makePass({ name, settings, exercisesById, workouts, plan = null,
       })),
     },
     exercises: ids.map((id) => exerciseToWire(exercisesById.get(id))),
-    past: ids.flatMap((id, i) => {
-      const sessions = recentSessions(workouts, id, now, Infinity);
-      if (!sessions.length) return [];
-      return [{
-        exercise: i,
-        date: sessions[0].date,
-        last: sessions[0].sets.map((s) => setToWire(s)),
-        best: recordKeepers(sessions.flatMap((s) => s.sets)).map((s) => setToWire(s)),
-      }];
-    }),
+    past: pastToWire(ids, workouts, now),
   };
 }
 
-const doneSet = (values) => ({ ...newSet(wireValues(values), true), rpe: wireValues(values).rpe });
-const plannedSet = (values) => ({ ...newSet(), target: Object.fromEntries(planned.map((f, i) => [f, values[i] ?? null])) });
+// Just enough history of these exercises (ids) for "last time" and records:
+// the last session of each, and the sets that hold its records. Entries point
+// to an exercise by its place in ids. (Also for a linked friend, together.js.)
+export function pastToWire(ids, workouts, now) {
+  return ids.flatMap((id, i) => {
+    const sessions = recentSessions(workouts, id, now, Infinity);
+    if (!sessions.length) return [];
+    return [{
+      exercise: i,
+      date: sessions[0].date,
+      last: sessions[0].sets.map((s) => setToWire(s)),
+      best: recordKeepers(sessions.flatMap((s) => s.sets)).map((s) => setToWire(s)),
+    }];
+  });
+}
 
-// Your side: the partner as she joins your workout. Without a pass (she has
-// no app, or no code at hand) she starts empty, with your exercises.
-// The history is a stand-in made from the pass: her last session of each
+// pastToWire back into a stand-in history: her last session of each
 // exercise, and an old "workout" holding her record sets, which is all the
 // workout screen needs for "last time" and the trophies.
-export function partnerFromPass(pass, now = new Date().toISOString()) {
-  const exercises = (pass.exercises || []).map((e) => ({ ...e, ...createExercise(e.name, e.type) }));
-  const idOf = (i) => exercises[i]?.id;
-  const past = (pass.past || []).filter((p) => idOf(p.exercise));
+// idOf(i): the exercise id for place i (or nothing, to leave it out).
+export function historyFromPast(pastWire = [], idOf) {
+  const past = pastWire.filter((p) => idOf(p.exercise));
   const history = past.map((p, i) => ({
     id: `last-${i}`, startedAt: p.date, finishedAt: p.date, notes: '',
     entries: [{ id: `last-${i}`, exerciseId: idOf(p.exercise), sets: p.last.map(doneSet) }],
@@ -124,6 +125,19 @@ export function partnerFromPass(pass, now = new Date().toISOString()) {
       entries: past.map((p) => ({ id: `best-${p.exercise}`, exerciseId: idOf(p.exercise), sets: p.best.map(doneSet) })),
     });
   }
+  return history;
+}
+
+const doneSet = (values) => ({ ...newSet(wireValues(values), true), rpe: wireValues(values).rpe });
+const plannedSet = (values) => ({ ...newSet(), target: Object.fromEntries(planned.map((f, i) => [f, values[i] ?? null])) });
+
+// Your side: the partner as she joins your workout. Without a pass (she has
+// no app, or no code at hand) she starts empty, with your exercises.
+// The history is a stand-in made from the pass (historyFromPast).
+export function partnerFromPass(pass, now = new Date().toISOString()) {
+  const exercises = (pass.exercises || []).map((e) => ({ ...e, ...createExercise(e.name, e.type) }));
+  const idOf = (i) => exercises[i]?.id;
+  const history = historyFromPast(pass.past, idOf);
   const { name, planId, dayId, entries = [] } = pass.workout || {};
   return {
     id: newId(),

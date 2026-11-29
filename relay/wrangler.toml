@@ -1,0 +1,18 @@
+# The relay for linked phones (see README.md). Deploy: npx wrangler deploy
+name = "workout-relay"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+# Which web addresses may use the relay: the app, the test site and local testing.
+[vars]
+ALLOWED_ORIGINS = "https://petr9janousek.github.io,https://workout-test.pages.dev,http://localhost:5173,http://localhost:4173"
+
+# One Durable Object ("room") per pair of phones, stored in SQLite (the free plan's kind).
+# The class keeps the name "Room" so this deploys over the earlier relay at the same address.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

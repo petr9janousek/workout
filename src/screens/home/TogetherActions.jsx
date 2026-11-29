@@ -1,50 +1,129 @@
-import Icon from '../../components/ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useEffect, useState } from 'react';
 import { useRemembered } from '../../hooks/useRemembered.js';
-import { go, openTab } from '../../hooks/useRoute.js';
+import Icon from '../../components/ui/Icon.jsx';
+import FriendAvatar from '../../components/ui/FriendAvatar.jsx';
+import { useData } from '../../data/DataProvider.jsx';
+import { relayReady } from '../../data/relay.js';
+import { sharingWith, stopSharing, useFriend, useNamesInStep, useSendMyName, useShareStats } from '../../hooks/useFriend.js';
+import { go } from '../../hooks/useRoute.js';
+import { pickFriend, trainingNow } from '../../model/together.js';
+import { showPerson } from '../workout/ActiveWorkout.jsx';
+import { useWaitingLink } from './LinkFriend.jsx';
 
-// "Train together" on Home, under the Start button (partner.js): it folds
-// open into the three things you can do, all for the day chosen above.
-//   Start together: start it here and add your partner (scan or a name)
-//   Show my code:   your sets are logged on their phone
-//   Get my workout: afterwards, from their phone
-// plan, day: the day chosen on Home, or none (an empty workout).
-export default function TogetherActions({ plan = null, day = null }) {
-  const { actions } = useData();
+// Train together on two phones (together.js), on Home: right under the plan
+// card's Start, a section that folds open (remembered):
+//   folded:  "Train together / With Anna"; while Anna is training,
+//            "Anna is training now" with an orange Join next to it
+//   open:    "With Anna ▾" (tap: your other friends, Link a friend), then
+//            two buttons for the same day:
+//              Start together: your workout starts; Anna's phone then says "Join <you>"
+//              Join:           orange while Anna is training (Start together turns grey)
+// Without a linked friend just "Train together? Link a friend". Nothing
+// without the relay (training on one phone starts in the workout itself:
+// Train together there).
+//   plan, day: what Start together starts (none: an empty workout)
+export default function TogetherStart(props) {
+  return relayReady ? <TogetherWith {...props} /> : null;
+}
+
+function TogetherWith({ plan = null, day = null }) {
+  const { settings, actions } = useData();
+  const friends = settings.linkedFriends;
+  const friend = pickFriend(friends, settings.togetherWith);
   const [open, setOpen] = useRemembered('home.together.open', false);
+  const [picking, setPicking] = useState(false);
+  const { read } = useFriend(friend, 10000);
+  useNamesInStep(friend, read);
+  const invite = trainingNow(read); // the friend is training: Join them
+
+  if (!friend) {
+    return (
+      <button className="btn-text small-link center-link together-link" onClick={() => go('home', 'together', 'link')}>
+        <Icon name="link" size={16} /> Train together? Link a friend
+      </button>
+    );
+  }
 
   function start() {
-    if (day) actions.startPlanDay(plan, day);
-    else actions.startWorkout();
-    openTab('home', 'partner'); // back from there is the workout
+    const together = { friendId: friend.id };
+    const workout = day ? actions.startPlanDay(plan, day, { together }) : actions.startWorkout(null, { together });
+    showPerson(workout.id, 'me');
+  }
+  const join = () => go('home', 'together', 'join', friend.id);
+  function pick(id) {
+    actions.setSetting('togetherWith', id);
+    setPicking(false);
   }
 
   return (
-    <div className={open ? 'together-actions open' : 'together-actions'}>
-      <button className="together-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <Icon name="people" size={18} /> Train together
-        <span className={open ? 'chevron down open' : 'chevron down'}>
-          <Icon name="down" size={16} />
-        </span>
-      </button>
+    <div className="together-start">
+      <div className="together-fold">
+        <button className="together-fold-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="together-fold-icon"><Icon name="people" size={20} /></span>
+          <span className="together-fold-text">
+            <strong>Train together</strong>
+            {invite ? <span className="together-live small">{friend.name} is training now</span> : <span className="muted small">With {friend.name}, each on your own phone</span>}
+          </span>
+          <span className={open ? 'chevron down open' : 'chevron down'}>
+            <Icon name="down" size={18} />
+          </span>
+        </button>
+        {invite && !open && (
+          <button className="btn btn-primary btn-small" onClick={join}>Join</button>
+        )}
+      </div>
+
       {open && (
-        <div className="together-list">
-          <button className="together-item" onClick={start}>
-            <strong>Start together</strong>
-            <span className="muted small">This phone logs you both. They can just join your workout.</span>
-          </button>
-          <button className="together-item" onClick={() => go('home', 'together', 'code', day?.id ?? 'none')}>
-            <strong>Show my code</strong>
-            <span className="muted small">
-              {day ? `Their phone logs your ${day.name}, with your weights.` : 'Their phone logs you; you follow their workout.'}
+        <div className="together-open">
+          <button className="together-with" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+            <FriendAvatar friend={friend} friends={friends} live={Boolean(invite)} />
+            <span className="together-with-text">
+              With <strong>{friend.name}</strong>
             </span>
+            <Icon name={picking ? 'up' : 'down'} size={18} />
           </button>
-          <button className="together-item" onClick={() => go('home', 'together', 'get')}>
-            <strong>Get my workout</strong>
-            <span className="muted small">After training on their phone: scan their code.</span>
-          </button>
+
+          {picking && (
+            <div className="together-pick">
+              {friends.map((f) => (
+                <button key={f.id} className="together-pick-row" aria-pressed={f.id === friend.id} onClick={() => pick(f.id)}>
+                  <FriendAvatar friend={f} friends={friends} />
+                  <span>{f.name}</span>
+                  {f.id === friend.id && <Icon name="check" size={18} />}
+                </button>
+              ))}
+              <button className="together-pick-row link" onClick={() => go('home', 'together', 'link')}>
+                <span className="friend-avatar add" aria-hidden="true"><Icon name="plus" size={16} /></span>
+                <span>Link a friend</span>
+              </button>
+            </div>
+          )}
+
+          <div className="together-buttons">
+            <button className={invite ? 'btn btn-secondary' : 'btn btn-primary'} onClick={start}>Start together</button>
+            <button className={invite ? 'btn btn-primary' : 'btn btn-secondary'} onClick={join}>
+              {invite ? `Join ${friend.name}` : 'Join'}
+            </button>
+          </div>
         </div>
       )}
     </div>
   );
+}
+
+// Home's housekeeping for linked friends (with the relay):
+// - a workout shared earlier that ended without telling the friend (the app
+//   was closed): tell them now, so their Join button stops saying "Join"
+// - a code shown earlier that someone has scanned since: linked
+// - a new name of yours, and your progress numbers: to your friends
+export function useTogetherHome() {
+  const { settings } = useData();
+  useEffect(() => {
+    if (!relayReady) return;
+    const id = sharingWith();
+    if (id) stopSharing(settings.linkedFriends.find((f) => f.id === id), settings.name);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useWaitingLink();
+  useSendMyName();
+  useShareStats();
 }

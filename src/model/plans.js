@@ -58,10 +58,15 @@ export const totalSets = (day) => day.items.reduce((sum, item) => sum + item.set
 // About how long a session takes: each set ≈ 45 s of work plus your rest
 // time, extras ≈ 1½ min a set (short holds, little rest), plus ~5 min to
 // warm up. Rounded to 5 minutes.
-export function sessionMinutes(items, restSeconds = 120) {
-  const minutes = items.reduce((sum, i) => sum + i.sets * (i.extra ? 1.5 : (45 + restSeconds) / 60), 5);
+//   warmUp: false leaves the warm-up out; moreMinutes: added (stretching)
+export function sessionMinutes(items, restSeconds = 120, { warmUp = true, moreMinutes = 0 } = {}) {
+  const minutes = items.reduce((sum, i) => sum + i.sets * (i.extra ? 1.5 : (45 + restSeconds) / 60), warmUp ? 5 : 0) + moreMinutes;
   return Math.round(minutes / 5) * 5;
 }
+
+// The day as it will be done: without its healthy extras when they're
+// unticked on Home (settings.healthyExtras).
+export const dayToDo = (day, settings) => (settings?.healthyExtras === false ? { ...day, items: day.items.filter((i) => !i.extra) } : day);
 
 // "~45 min", or "~45–55 min" when the days differ.
 // "8 exercises · 20 sets · ~45 min", each number kept with its word when the
@@ -88,7 +93,7 @@ export const templateDays = (template) =>
 // sets, filled from last time with the progression suggestion applied.
 // ctx: { workouts, settings }
 export function startPlanDay(plan, day, exercisesById, ctx, startedAt = new Date().toISOString()) {
-  const entries = day.items
+  const entries = dayToDo(day, ctx.settings).items
     .filter((item) => exercisesById.has(item.exerciseId))
     .map((item) => {
       const entry = planEntry(exercisesById.get(item.exerciseId), { ...ctx, startedAt }, false, item.sets);

@@ -1,0 +1,166 @@
+// Training together on two phones. Each phone logs its own workout and
+// shares it with a linked friend through the relay (data/relay.js).
+//
+// Linking, once: one phone shows a code
+//   { kind: 'link', v: 1, pair, key, name }
+// (pair: the pair's room id, key: their secret key); the other scans it. The
+// phone that showed it writes slot 'a', the one that scanned it slot 'b'.
+//
+// A friend, saved in settings.linkedFriends:
+//   { id, name, pair, key, slot, linkedAt, sentName?, color?, shareProgress? }
+//   id: the pair id (one link, one friend); slot: this phone's slot ('a' or
+//   'b', theirs is the other); sentName: your name as last sent to them (so a
+//   new name goes too); color: how they look on this phone (FRIEND_COLORS);
+//   shareProgress: false = they don't get your progress numbers
+//
+// Progress numbers (progressStats), when you share them, go in a slot of
+// their own (slot + 'p'), written from Home when they change.
+//
+// What a phone writes to its slot (encrypted, see relay.js):
+//   { v: 2, name, training, emoji }
+//   training: null, or the workout in progress while it's together with this
+//     friend, everything the friend's phone needs to draw it as one of its own
+//     workout pages (read-only, in the friend's colour):
+//       { workout, exercises, past, settings }
+//       workout:   the workout itself (sets, suggestions, warm-up ticks…)
+//       exercises: the ones in it, with their ids ({ id, name, type, muscles… })
+//       past:      enough history for "last time" and records (partner.js)
+//       settings:  the ones the workout page uses (RPE, warm-up, stretching…)
+//   emoji: the last one sent, { e: '🔥', id }; a new id is a new emoji
+//
+// Starting together = writing your training to the friend's pair. The
+// friend's Home then shows "Join <you>"; once both phones write a training,
+// each shows the other's page live. No ids to match: if both started, both
+// are simply training together.
+
+import { createExercise, indexById } from './exercises.js';
+import { DEFAULT_SETTINGS } from './settings.js';
+import { exerciseToWire, historyFromPast, pastToWire } from './partner.js';
+import { activeDaysSince, activeMinutesThisWeek, weekStreak, weeklyCounts, weeklyGoal } from './calendar.js';
+import { recentRecords } from './records.js';
+import { finishedWorkouts } from './workouts.js';
+import { estimated1RM, isDoneSet } from './sets.js';
+
+export const LINK_KIND = 'link';
+export const EMOJI = ['👏', '🔥', '💪', '😅', '😂'];
+const TRAINING_HOURS = 4; // a training older than this is over, even if the phone never said so
+const SHARED_SETTINGS = ['progression', 'weightStep', 'restSeconds', 'trackRpe', 'body', 'warmUp', 'stretching'];
+
+export const makeLinkCode = ({ pair, key, name }) => ({ kind: LINK_KIND, v: 1, pair, key, name });
+
+// Throws an Error with a message for people when it isn't a link code.
+export function readLinkCode(data) {
+  if (data?.kind !== LINK_KIND) throw new Error("That's not a code for linking. On their phone: Train together → Link a friend → My code.");
+  if (data.v !== 1 || typeof data.pair !== 'string' || typeof data.key !== 'string') {
+    throw new Error('This code is from another version of the app. Update the app on both phones (reopen it) and try again.');
+  }
+  return { pair: data.pair, key: data.key, name: String(data.name || 'Friend').slice(0, 40) };
+}
+
+export const newFriend = ({ name, pair, key, slot }, now = new Date().toISOString()) => ({ id: pair, name, pair, key, slot, linkedAt: now });
+
+// The friend Train together is for: the one picked last, else the first.
+export const pickFriend = (friends, id) => friends.find((f) => f.id === id) || friends[0] || null;
+
+export const theirSlot = (friend) => (friend.slot === 'a' ? 'b' : 'a');
+
+// Friends' colours to pick from: none of them orange (you), green (done) or
+// red (delete). A new friend gets the first one no other friend has.
+export const FRIEND_COLORS = ['#b197fc', '#f472b6', '#facc15', '#60a5fa', '#22d3ee', '#cbd5e1'];
+export const freeColor = (friends) => FRIEND_COLORS.find((c) => !friends.some((f) => f.color === c)) || FRIEND_COLORS[friends.length % FRIEND_COLORS.length];
+export const friendColor = (friend, friends = []) =>
+  friend.color || FRIEND_COLORS[Math.max(0, friends.findIndex((f) => f.id === friend.id)) % FRIEND_COLORS.length];
+
+// The workout in progress, as the friend's phone needs it (see above).
+// Only what's yours: partners on your phone and the sharing itself stay home.
+export function sharedTraining({ workout, exercisesById, workouts, settings }) {
+  const { partners, together, turn, ...yours } = workout; // eslint-disable-line no-unused-vars
+  const ids = [...new Set(workout.entries.map((e) => e.exerciseId))];
+  return {
+    workout: yours,
+    exercises: ids.map((id) => ({ id, ...exerciseToWire(exercisesById.get(id) || { name: 'Exercise' }) })),
+    past: pastToWire(ids, workouts.filter((w) => w.finishedAt), workout.startedAt),
+    settings: Object.fromEntries(SHARED_SETTINGS.map((k) => [k, settings[k]])),
+  };
+}
+
+// What to write to your slot. workout: the together workout, or null.
+export const slotData = ({ name, workout = null, exercisesById, workouts = [], settings = DEFAULT_SETTINGS, emoji = null }) => ({
+  v: 2,
+  name,
+  training: workout ? sharedTraining({ workout, exercisesById, workouts, settings }) : null,
+  emoji,
+});
+
+// Is the friend training now? read: what readFriend() returned (or null).
+// Returns their training (see above), or null.
+export function trainingNow(read, now = Date.now()) {
+  const training = read?.data?.training;
+  if (!training?.workout?.startedAt) return null; // nothing, or from an older version of the app
+  return now - Date.parse(training.workout.startedAt) < TRAINING_HOURS * 3600 * 1000 ? training : null;
+}
+
+// Their data, for drawing their page with the workout screen's own parts
+// (DataOverride): their exercises, a stand-in history, their settings.
+export function friendScope(training) {
+  const exercises = training.exercises.map((e) => ({ ...createExercise(e.name, e.type), ...e }));
+  return {
+    exercises,
+    exercisesById: indexById(exercises),
+    workouts: historyFromPast(training.past, (i) => exercises[i]?.id),
+    settings: { ...DEFAULT_SETTINGS, ...training.settings },
+  };
+}
+
+// A few numbers about your training, for friends you share progress with
+// (the Progress tab shows them next to theirs):
+//   { v: 1, week: { days, goal }, streak, activeDays30, activeMinutes, records30, strength }
+//   week: active days this week and the weekly goal; streak: weeks in a row;
+//   activeMinutes: WHO minutes of activities this week; strength: see below
+export function progressStats({ workouts, settings, activePlan = null, exercisesById, now = new Date() }) {
+  const goal = weeklyGoal(settings, activePlan);
+  return {
+    v: 1,
+    week: { days: weeklyCounts(workouts, 1, now)[0].days, goal },
+    streak: weekStreak(workouts, goal, now),
+    activeDays30: activeDaysSince(workouts, 30, now),
+    activeMinutes: Math.round(activeMinutesThisWeek(workouts, now)),
+    records30: recentRecords(workouts, exercisesById, 30, now.getTime()).length,
+    strength: strengthChange(workouts, now),
+  };
+}
+
+// Strength over the last 4 weeks: for each exercise done both in the last 4
+// weeks and the 4 before, how much its best set (estimated 1RM) changed; the
+// average of those, e.g. 0.05 = 5 % stronger. null: nothing to compare.
+export function strengthChange(workouts, now = new Date(), days = 28) {
+  const end = now.getTime();
+  const best = new Map(); // exerciseId → [before, recent]
+  for (const w of finishedWorkouts(workouts)) {
+    const t = Date.parse(w.startedAt);
+    const part = t > end - days * 864e5 && t <= end ? 1 : t > end - 2 * days * 864e5 && t <= end - days * 864e5 ? 0 : -1;
+    if (part < 0 || w.kind) continue;
+    for (const e of w.entries) {
+      const top = Math.max(0, ...e.sets.filter(isDoneSet).map(estimated1RM));
+      if (!top) continue;
+      const pair = best.get(e.exerciseId) || [0, 0];
+      pair[part] = Math.max(pair[part], top);
+      best.set(e.exerciseId, pair);
+    }
+  }
+  const changes = [...best.values()].filter(([a, b]) => a && b).map(([a, b]) => b / a - 1);
+  return changes.length ? changes.reduce((s, c) => s + c, 0) / changes.length : null;
+}
+
+// Doing the friend's workout: their exercises by name, matched to yours.
+// Returns [{ name, type, exercise }]; exercise: yours with that name, or null (to add).
+export function friendExercises(training, exercises) {
+  const theirs = new Map(training.exercises.map((e) => [e.id, e]));
+  const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
+  return training.workout.entries
+    .filter((e) => !e.extra && theirs.has(e.exerciseId))
+    .map((e) => {
+      const { name, type } = theirs.get(e.exerciseId);
+      return { name, type, exercise: byName.get(name.toLowerCase()) || null };
+    });
+}
