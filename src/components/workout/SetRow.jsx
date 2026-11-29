@@ -9,7 +9,9 @@ const FRESH_MS = 4000;
 // One set: number (with ▲▼ vs last time, or a trophy for a personal record),
 // its values, RPE, ✓ and delete.
 // It renders grid cells, so it must sit inside ExerciseCard's .set-grid.
-export default function SetRow({ index, set, columns, showRpe, defaultNegative, trend, record, onChange, onToggle, onRemove }) {
+// On a linked friend's page (cheer: { done, go }, see together.js) there's
+// no delete: a record set has 🎉 there instead, to cheer it.
+export default function SetRow({ index, set, columns, showRpe, defaultNegative, trend, record, onChange, onToggle, onRemove, cheer = null }) {
   const done = set.done ? 'done' : '';
   const label = (field) => `Set ${index} ${field}`;
   const fresh = record && set.doneAt && Date.now() - Date.parse(set.doneAt) < FRESH_MS;
@@ -49,9 +51,33 @@ export default function SetRow({ index, set, columns, showRpe, defaultNegative, 
       <button className={`check-btn ${done}`} onClick={onToggle} aria-label={set.done ? `Undo set ${index}` : `Mark set ${index} done`}>
         <Icon name="check" size={20} />
       </button>
-      <button className="icon-btn subtle small" onClick={onRemove} aria-label={`Delete set ${index}`}>
-        <Icon name="close" size={16} />
-      </button>
+      {cheer ? (
+        record ? (
+          // Not a <button>: the friend's page sits in a disabled fieldset,
+          // which would disable it too.
+          <span
+            role="button"
+            tabIndex={0}
+            className={cheer.done ? 'cheer-set done' : 'cheer-set'}
+            aria-label={cheer.done ? `Cheered set ${index}` : `Cheer set ${index}, a record`}
+            onClick={cheer.go}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                cheer.go();
+              }
+            }}
+          >
+            🎉
+          </span>
+        ) : (
+          <span />
+        )
+      ) : (
+        <button className="icon-btn subtle small" onClick={onRemove} aria-label={`Delete set ${index}`}>
+          <Icon name="close" size={16} />
+        </button>
+      )}
     </>
   );
 }

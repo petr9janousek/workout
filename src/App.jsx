@@ -9,6 +9,7 @@ import { useRoute, TABS } from './hooks/useRoute.js';
 import { useNow } from './hooks/useNow.js';
 import Icon from './components/ui/Icon.jsx';
 import RestTimer from './components/workout/RestTimer.jsx';
+import TogetherLive from './components/workout/TogetherLive.jsx';
 import HomeScreen from './screens/home/HomeScreen.jsx';
 import ProgressScreen from './screens/progress/ProgressScreen.jsx';
 import PlansScreen from './screens/plans/PlansScreen.jsx';
@@ -21,7 +22,9 @@ const LABELS = { home: 'Home', progress: 'Progress', plans: 'Plans', exercises: 
 export default function App() {
   return (
     <DataProvider>
-      <Shell />
+      <TogetherLive>
+        <Shell />
+      </TogetherLive>
     </DataProvider>
   );
 }
