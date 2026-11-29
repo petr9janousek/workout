@@ -6,6 +6,7 @@
 //   name, planId, dayId: set when it was started from a plan day (see plans.js)
 //   movesDone, movesSkipped: warm-up and stretches ticked off or skipped while it runs (warmup.js)
 //   together: { friendId, emoji?, joined? } while it's shared live with a friend's phone (together.js)
+//   touchedAt: when it last changed while running (set by saving it), for finishing a forgotten one
 // An entry is one exercise inside a workout:
 //   { id, exerciseId, sets: [set, …], suggestion? }
 //   suggestion: the "try heavier" hint shown when it was added (see progression.js)
@@ -52,9 +53,9 @@ export const activeWorkout = (workouts) => workouts.find((w) => !w.finishedAt) |
 // `skipped` counts unticked sets, except those of healthy extras (skipping
 // those is fine, so finishing doesn't ask about them).
 // The warm-up and stretch ticks (movesDone, movesSkipped; see warmup.js),
-// whose turn it is (turn; see partner.js) and the friend it's shared with
-// (together; see together.js) are only for while it runs.
-export function finishWorkout({ movesDone, movesSkipped, turn, together, ...workout }, finishedAt = new Date().toISOString()) {
+// whose turn it is (turn; see partner.js), the friend it's shared with
+// (together; see together.js) and touchedAt are only for while it runs.
+export function finishWorkout({ movesDone, movesSkipped, turn, together, touchedAt, ...workout }, finishedAt = new Date().toISOString()) {
   const skipped = workout.entries.filter((e) => !e.extra).flatMap((e) => e.sets).filter((s) => !isDoneSet(s)).length;
   const entries = workout.entries
     .map(({ suggestion, swappedFrom, swapKept, note, ...entry }) => ({
@@ -65,6 +66,21 @@ export function finishWorkout({ movesDone, movesSkipped, turn, together, ...work
     .filter((e) => e.sets.length > 0 || e.note); // a skipped exercise stays for its note
   return { workout: entries.some((e) => e.sets.length) ? { ...workout, entries, finishedAt } : null, skipped };
 }
+
+// A forgotten workout (left running after training) finishes by itself: two
+// hours after anything last happened in it, it ends at that moment, as if
+// Finish had been tapped then (see useForgottenWorkout).
+export const FORGOTTEN_HOURS = 2;
+
+// When anything last happened in a running workout: the last change (any
+// tap or typing saves it), the last set ticked (also a partner's on this
+// phone), or else its start.
+export function lastActivity(workout) {
+  const ticks = [workout, ...(workout.partners || []).map((p) => p.workout)].flatMap((w) => w.entries.flatMap((e) => e.sets.map((s) => s.doneAt)));
+  return [workout.touchedAt, ...ticks].filter(Boolean).reduce((last, t) => (t > last ? t : last), workout.startedAt);
+}
+
+export const isForgotten = (workout, now = Date.now()) => now - Date.parse(lastActivity(workout)) > FORGOTTEN_HOURS * 3600 * 1000;
 
 // Totals for a workout: sets done (out of planned), weight lifted, reps, time held.
 // Assistance (negative weight) doesn't count as weight lifted.

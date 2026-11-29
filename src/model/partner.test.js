@@ -2,7 +2,7 @@
 // your phone and handing the workout over to hers.
 
 import { describe, it, expect } from 'vitest';
-import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, importHandOver, setToWire, newlyTicked, nextTurn } from './partner.js';
+import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, closeWorkout, importHandOver, setToWire, newlyTicked, nextTurn } from './partner.js';
 import { pack, unpack } from '../data/transfer.js';
 import { createExercise, indexById } from './exercises.js';
 import { createDay, createPlan, startPlanDay } from './plans.js';
@@ -110,6 +110,22 @@ describe('After: handing the workout over', () => {
 
   it('nothing ticked, nothing to hand over', () => {
     expect(handOver(partnerFromPass(pass()), new Map())).toBeNull();
+  });
+
+  it('finishing with a partner: yours to save, hers to hand over, at the same time', () => {
+    const partner = partnerFromPass(pass(), '2026-10-20T17:05:00Z');
+    const [t] = partner.workout.entries;
+    partner.workout.entries = [{ ...t, sets: [tickSet(t.sets[0])] }];
+    const yours = {
+      id: 'w', startedAt: '2026-10-20T17:00:00Z', partners: [partner],
+      entries: [{ id: 'e', exerciseId: yourBench.id, sets: [tickSet({ ...t.sets[0], weight: 60, reps: 5 }), { ...t.sets[0], done: false }] }],
+    };
+    const { mine, waiting, skipped } = closeWorkout(yours, indexById([yourBench]), '2026-10-20T18:00:00Z');
+    expect(mine.finishedAt).toBe('2026-10-20T18:00:00Z');
+    expect(mine.partners).toBeUndefined();
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0]).toMatchObject({ workoutId: 'w', data: { to: 'Anna', workout: { finishedAt: '2026-10-20T18:00:00Z' } } });
+    expect(skipped).toBe(1);
   });
 
   it('on her phone it becomes her workout: her exercises, her plan day, new ones created', async () => {

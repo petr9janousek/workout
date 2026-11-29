@@ -1025,6 +1025,11 @@ h1, h2, .day-title { text-wrap: balance; }
 .hand-over strong { color: var(--accent); }
 
 .together .card > h3:first-child { margin: 0 0 8px; }
+/* Home: a forgotten workout the app finished by itself */
+.auto-finished { display: flex; flex-direction: column; gap: 10px; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.auto-finished p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+.auto-finished-actions { display: flex; align-items: center; gap: 12px; }
+
 /* Train together on two phones (TogetherActions, LinkFriend, JoinFriend,
    TogetherRow, FriendsScreen; together.js) */
 /* On Home, under the plan card's Start: a section that folds open */

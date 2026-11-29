@@ -83,7 +83,9 @@ export function DataProvider({ children }) {
     list.some((x) => x[key] === item[key]) ? list.map((x) => (x[key] === item[key] ? item : x)) : [...list, item];
 
   const actions = {
+    // A running workout notes when it last changed (touchedAt, workouts.js).
     saveWorkout(workout) {
+      if (!workout.finishedAt) workout = { ...workout, touchedAt: new Date().toISOString() };
       setState((s) => ({ ...s, workouts: upsert(s.workouts, workout) }));
       save(db.put('workouts', workout));
     },

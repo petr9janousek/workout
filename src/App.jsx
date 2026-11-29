@@ -4,6 +4,7 @@
 
 import { useEffect } from 'react';
 import { DataProvider, useData } from './data/DataProvider.jsx';
+import { useForgottenWorkout } from './hooks/useForgottenWorkout.js';
 import { useRoute, TABS } from './hooks/useRoute.js';
 import { useNow } from './hooks/useNow.js';
 import Icon from './components/ui/Icon.jsx';
@@ -29,6 +30,7 @@ function Shell() {
   const { tab, path, openTab } = useRoute();
   const { activeWorkout, saveError, actions } = useData();
   const Screen = SCREENS[tab];
+  useForgottenWorkout();
 
   // New page → start at the top. (Opening/closing the exercise picker
   // isn't a new page, so the workout keeps its scroll position.)

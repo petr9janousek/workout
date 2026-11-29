@@ -46,6 +46,7 @@ export default function Home() {
       <WeekStrip onOpen={() => openTab('progress')} />
       <GoalNote />
       <DataSafety />
+      <AutoFinishedNote />
 
       {settings.outbox.map((o) => (
         <LinkCard key={o.id} className="hand-over" icon="qr" title={`${o.data.to}'s workout is waiting`} sub="Show the code to their phone" onClick={() => go('home', 'send', o.id)} />
@@ -104,6 +105,41 @@ const HOME_TOUR = [
   { target: '.settings-link', text: 'Settings: your name, rest time, how the suggestions work, and backups. Everything is only on this phone, so save a backup now and then.' },
   { target: '.tabbar .tab:nth-child(2)', text: 'Now tap Progress to see where your training shows up.', tap: true },
 ];
+
+// A forgotten workout the app finished by itself (useForgottenWorkout): what
+// happened, until you've seen it. See it opens the workout (to fix anything).
+function AutoFinishedNote() {
+  const { settings, workouts, actions } = useData();
+  const note = settings.autoFinished;
+  if (!note) return null;
+  const saved = note.workoutId && workouts.some((w) => w.id === note.workoutId);
+  const time = new Date(note.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const day = shortWhen(note.at);
+  const dismiss = () => actions.setSetting('autoFinished', null);
+  return (
+    <section className="card auto-finished" role="status">
+      <p>
+        <strong>{note.name}</strong> was still running, so it ended at {time}
+        {day === 'Today' ? '' : `, ${day}`}: 2 hours after anything last happened in it.
+        {!saved && ' Nothing in it was ticked, so it wasn’t saved.'}
+      </p>
+      <div className="auto-finished-actions">
+        {saved && (
+          <button
+            className="btn btn-secondary btn-small"
+            onClick={() => {
+              dismiss();
+              openTab('progress', 'workout', note.workoutId);
+            }}
+          >
+            See it
+          </button>
+        )}
+        <button className="btn-text small-link" onClick={dismiss}>OK</button>
+      </div>
+    </section>
+  );
+}
 
 // Under the week strip, once this week's goal is reached.
 function GoalNote() {
