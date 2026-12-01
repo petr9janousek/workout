@@ -12,28 +12,27 @@ Size: S = an evening, M = a few evenings, L = a week or more.
 2. **Smarter progression:** analyse Petr's own history first (a backup file), then propose changes before building
 
 ## Backlog
-1. **Partner names fit on small phones** (320 px: the second name hides under the clock) · S
-2. **Settings tidy:** progression style, weight increase, rest, RPE and weekly goal in one "Suggestions" fold · S
-3. **Together summary at Finish:** both people on one card, "4th workout together this month" · S
-4. **Together streak:** weeks in a row you trained together · S
-5. **Fair comparison between partners:** progress in % since the start or this month, instead of kilos · S
-6. **Spot me:** mark heavy sets so the partner stands behind you, with how-to-spot tips for bench and squat · S
-7. **Plate calculator:** which plates go on each side · S
-8. **Plateau hint:** "Bench hasn't moved in 4 sessions", with what to try · M
-9. **Monthly recap:** "October: 13 workouts, hip thrust +15 kg, 3 records" · M
-10. **A strength plan** (5×5 style) in the library · M
-11. **Partner exercises and a "Together" plan:** partner stretches, medicine-ball passes, plank high-fives, assisted pull-ups; "I go, you go" format · M
-12. **Balance check:** push vs pull, front vs back, quads vs hamstrings over the last weeks · M
-13. **Export to CSV, import from other apps** (Strong, Hevy) · M
-14. **Share a plan as a link** (the plan is stored inside the link) · M
-15. **Goals with an estimated date:** "Hip thrust 80 kg, on track for February" · M
-16. **Weekly summary, deload week suggestions** · M
-17. **Travel mode:** today's plan with dumbbell or bodyweight swaps · M
-18. **Bigger exercise library** (59 with tips now; common machines, cable and dumbbell versions) · M–L
-19. **Supersets** · M–L
-20. **"Lose fat" focus:** 2–3 full-body days, ~250 min of activity a week (ACSM), the body weight trend, a clear note that food decides most of it, no calorie counting · L
-21. **Progress photos** (makes backups big) · L
-22. **TypeScript or type-checked JSDoc** · L
+1. **Settings tidy:** progression style, weight increase, rest, RPE and weekly goal in one "Suggestions" fold · S
+2. **Together summary at Finish:** both people on one card, "4th workout together this month" · S
+3. **Together streak:** weeks in a row you trained together · S
+4. **Fair comparison between partners:** progress in % since the start or this month, instead of kilos · S
+5. **Spot me:** mark heavy sets so the partner stands behind you, with how-to-spot tips for bench and squat · S
+6. **Plate calculator:** which plates go on each side · S
+7. **Plateau hint:** "Bench hasn't moved in 4 sessions", with what to try · M
+8. **Monthly recap:** "October: 13 workouts, hip thrust +15 kg, 3 records" · M
+9. **A strength plan** (5×5 style) in the library · M
+10. **Partner exercises and a "Together" plan:** partner stretches, medicine-ball passes, plank high-fives, assisted pull-ups; "I go, you go" format · M
+11. **Balance check:** push vs pull, front vs back, quads vs hamstrings over the last weeks · M
+12. **Export to CSV, import from other apps** (Strong, Hevy) · M
+13. **Share a plan as a link** (the plan is stored inside the link) · M
+14. **Goals with an estimated date:** "Hip thrust 80 kg, on track for February" · M
+15. **Weekly summary, deload week suggestions** · M
+16. **Travel mode:** today's plan with dumbbell or bodyweight swaps · M
+17. **Bigger exercise library** (59 with tips now; common machines, cable and dumbbell versions) · M–L
+18. **Supersets** · M–L
+19. **"Lose fat" focus:** 2–3 full-body days, ~250 min of activity a week (ACSM), the body weight trend, a clear note that food decides most of it, no calorie counting · L
+20. **Progress photos** (makes backups big) · L
+21. **TypeScript or type-checked JSDoc** · L
 
 ## Open decisions
 - **Own domain, then hosting on Cloudflare:** do it before sending the link around widely. Moving people later means export on the old site, import on the new one.

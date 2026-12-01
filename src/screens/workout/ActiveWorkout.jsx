@@ -6,6 +6,8 @@ import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import Tour from '../../components/ui/Tour.jsx';
 import FriendPage from '../../components/workout/FriendPage.jsx';
 import TogetherRow from '../../components/workout/TogetherRow.jsx';
+import Stopwatch, { useWatch } from '../../components/workout/Stopwatch.jsx';
+import Icon from '../../components/ui/Icon.jsx';
 import { useData, DataOverride } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
@@ -19,7 +21,7 @@ import { formatSet } from '../../model/sets.js';
 import { closeWorkout, partnerLibrary, newlyTicked, nextTurn } from '../../model/partner.js';
 import { swapInPlan } from '../../model/plans.js';
 import { friendColor, friendScope, trainingNow } from '../../model/together.js';
-import { formatDate, formatClock, formatTotal, keepLastWord } from '../../model/format.js';
+import { formatDate, formatClock, keepLastWord } from '../../model/format.js';
 import { countEvent } from '../../analytics.js';
 
 // Whose page is on screen ('me', a partner's id, or 'friend'), remembered while you
@@ -61,6 +63,8 @@ let openedWorkout = null;
 export default function ActiveWorkout({ workout, picking, swapping }) {
   const { exercises, exercisesById, plans, settings, actions } = useData();
   useWakeLock(settings.keepAwake);
+  const [watch, setWatch] = useWatch(workout.id);
+  const [watchOpen, setWatchOpen] = useState(false);
   const partners = workout.partners || [];
   const [person, setPerson] = useState(() => (shown.workoutId === workout.id ? shown.person : 'me'));
   const choose = (id) => {
@@ -308,7 +312,10 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
           <Totals workout={workout} live />
         )}
         <div className="timers">
-          <WorkoutClock startedAt={workout.startedAt} />
+          <button className="clock-button" onClick={() => setWatchOpen(true)} aria-label="Workout time. Tap for a big stopwatch">
+            <Icon name="timer" size={16} />
+            <WorkoutClock startedAt={workout.startedAt} />
+          </button>
         </div>
       </div>
 
@@ -325,6 +332,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
         <button className="btn btn-danger-ghost btn-wide" onClick={discard}>Discard</button>
       </div>
 
+      {watchOpen && <Stopwatch watch={watch} onChange={setWatch} startedAt={workout.startedAt} onClose={() => setWatchOpen(false)} />}
       {workout.entries.length > 0 && <Tour id="workout" steps={WORKOUT_TOUR} />}
 
       {/* room so the rest timer (in App.jsx) never covers Finish */}
@@ -342,7 +350,7 @@ function PersonChip({ person, on, onClick }) {
     <button className={person.status === 'invited' ? 'person-chip waiting' : 'person-chip'} style={{ '--person': person.color }} aria-pressed={on} onClick={onClick}>
       <span className="person-chip-name">{person.name}</span>
       <span className="person-chip-totals">
-        {person.status || `${t.sets}/${t.planned} sets${t.volume > 0 ? ` · ${formatTotal(t.volume)} kg` : ''}`}
+        {person.status || `${t.sets}/${t.planned} sets`}
       </span>
     </button>
   );
@@ -421,5 +429,5 @@ function SameAsYou({ partner, you, yours }) {
 // second, not the whole workout.
 function WorkoutClock({ startedAt }) {
   const now = useNow();
-  return <span className="timer" aria-label="Workout duration">{formatClock(now - Date.parse(startedAt))}</span>;
+  return <span className="timer">{formatClock(now - Date.parse(startedAt))}</span>;
 }
