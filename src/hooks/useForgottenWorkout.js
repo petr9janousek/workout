@@ -8,7 +8,7 @@
 // The app can't run while it's closed, so it checks whenever it's opened or
 // comes back to the screen, and every minute while it's open.
 
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { useData } from '../data/DataProvider.jsx';
 import { closeWorkout } from '../model/partner.js';
 import { isForgotten, lastActivity } from '../model/workouts.js';
@@ -17,25 +17,28 @@ import { stopSharing } from './useFriend.js';
 export function useForgottenWorkout() {
   const { activeWorkout: workout, exercisesById, settings, actions } = useData();
 
+  const check = useEffectEvent(() => {
+    if (!workout || document.visibilityState !== 'visible' || !isForgotten(workout)) return;
+    const at = lastActivity(workout);
+    const { mine, waiting } = closeWorkout(workout, exercisesById, at);
+    if (waiting.length) actions.setSetting('outbox', [...settings.outbox, ...waiting]);
+    const friend = workout.together && settings.linkedFriends.find((f) => f.id === workout.together.friendId);
+    if (friend) stopSharing(friend, settings.name || 'Friend');
+    if (mine) actions.saveWorkout(mine);
+    else actions.deleteWorkout(workout.id);
+    actions.setSetting('autoFinished', { workoutId: mine?.id ?? null, name: workout.name || 'Your workout', at });
+  });
+
+  const running = Boolean(workout);
   useEffect(() => {
-    if (!workout) return;
-    function check() {
-      if (document.visibilityState !== 'visible' || !isForgotten(workout)) return;
-      const at = lastActivity(workout);
-      const { mine, waiting } = closeWorkout(workout, exercisesById, at);
-      if (waiting.length) actions.setSetting('outbox', [...settings.outbox, ...waiting]);
-      const friend = workout.together && settings.linkedFriends.find((f) => f.id === workout.together.friendId);
-      if (friend) stopSharing(friend, settings.name || 'Friend');
-      if (mine) actions.saveWorkout(mine);
-      else actions.deleteWorkout(workout.id);
-      actions.setSetting('autoFinished', { workoutId: mine?.id ?? null, name: workout.name || 'Your workout', at });
-    }
-    check();
-    const timer = setInterval(check, 60000);
-    document.addEventListener('visibilitychange', check);
+    if (!running) return;
+    const onCheck = () => check();
+    onCheck();
+    const timer = setInterval(onCheck, 60000);
+    document.addEventListener('visibilitychange', onCheck);
     return () => {
       clearInterval(timer);
-      document.removeEventListener('visibilitychange', check);
+      document.removeEventListener('visibilitychange', onCheck);
     };
-  }, [workout]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running]);
 }

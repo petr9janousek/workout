@@ -2,6 +2,7 @@ import CardTitle from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { useFriendsOnce } from '../../hooks/useFriend.js';
 import { friendColor, progressStats } from '../../model/together.js';
+import { DAY } from '../../model/calendar.js';
 
 // Progress: you next to the linked friends who share their progress numbers
 // with you (together.js progressStats; they send them from their Home), one
@@ -14,7 +15,6 @@ const ROWS = [
   ['Strength, last 4 weeks', (s) => (s.strength == null ? '–' : `${s.strength >= 0 ? '+' : '−'}${Math.abs(Math.round(s.strength * 100))}%`)],
   ['Records, last 30 days', (s) => s.records30],
 ];
-const DAY = 864e5;
 
 export default function FriendsStatsCard() {
   const { workouts, settings, activePlan, exercisesById } = useData();

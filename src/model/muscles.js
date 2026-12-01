@@ -8,6 +8,7 @@
 
 import { isDoneSet } from './sets.js';
 import { typeOf } from './exercises.js';
+import { DAY } from './calendar.js';
 
 export const MUSCLES = [
   { id: 'chest', label: 'Chest' },
@@ -117,7 +118,7 @@ export const plannedMuscleSets = (workout, exercisesById) =>
 
 // Sets per muscle over the last `days` days, including a workout in progress.
 export function recentMuscleSets(workouts, exercisesById, days = 7, now = Date.now()) {
-  const since = new Date(now - days * 864e5).toISOString();
+  const since = new Date(now - days * DAY).toISOString();
   return addLoads(workouts.filter((w) => w.startedAt >= since).map((w) => workoutMuscleSets(w, exercisesById)));
 }
 

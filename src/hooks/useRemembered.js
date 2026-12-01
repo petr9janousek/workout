@@ -1,25 +1,13 @@
 import { useState } from 'react';
+import { loadLocal, saveLocal } from '../data/local.js';
 
-// Like useState, but remembered on this phone between visits (localStorage).
+// Like useState, but remembered on this phone between visits (local.js).
 // For small conveniences only (e.g. a folded card); real data goes in the database.
 export function useRemembered(key, initial) {
-  const [value, setValue] = useState(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      return saved === null ? initial : JSON.parse(saved);
-    } catch {
-      return initial;
-    }
-  });
-
+  const [value, setValue] = useState(() => loadLocal(key, initial));
   function update(next) {
     setValue(next);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      // Storage unavailable (private mode…): just don't remember.
-    }
+    saveLocal(key, next);
   }
-
   return [value, update];
 }

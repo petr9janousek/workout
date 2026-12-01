@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import BackButton from '../../components/ui/BackButton.jsx';
 import QrCode from '../../components/ui/QrCode.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
+import { loadLocal, saveLocal } from '../../data/local.js';
 import { newKey, newPairId, readFriend, writeSlot } from '../../data/relay.js';
 import { useFriend } from '../../hooks/useFriend.js';
 import { back } from '../../hooks/useRoute.js';
 import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.js';
+import { DAY } from '../../model/calendar.js';
 import { shareFile } from '../../data/backup.js';
 
 // Linking a friend for training together on two phones (together.js), once:
@@ -68,63 +70,51 @@ export default function LinkFriend() {
 // week), so the same code still works if you leave this page first, or sent
 // it as a file: Home finishes the link later (useWaitingLink).
 const PENDING_KEY = 'together.pending';
-const WEEK = 7 * 24 * 3600 * 1000;
+const WEEK = 7 * DAY;
 function pendingPairing() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PENDING_KEY));
-    if (saved && Date.now() - saved.made < WEEK) return saved;
-  } catch {
-    // nothing saved, or no storage
-  }
-  return null;
+  const saved = loadLocal(PENDING_KEY);
+  return saved && Date.now() - saved.made < WEEK ? saved : null;
 }
-function setPending(pairing) {
-  try {
-    if (pairing) localStorage.setItem(PENDING_KEY, JSON.stringify(pairing));
-    else localStorage.removeItem(PENDING_KEY);
-  } catch {
-    // no storage: the code works only while its page is open
-  }
-}
+const setPending = (pairing) => saveLocal(PENDING_KEY, pairing);
 
 // Home: a code shown earlier that someone has scanned since → linked.
 export function useWaitingLink() {
   const { settings, actions } = useData();
+  const link = useEffectEvent((pairing, name) => {
+    if (settings.linkedFriends.some((f) => f.id === pairing.pair)) return;
+    setPending(null);
+    const friend = { ...newFriend({ ...pairing, name }), sentName: settings.name, color: freeColor(settings.linkedFriends) };
+    actions.setSetting('linkedFriends', [...settings.linkedFriends, friend]);
+    actions.setSetting('togetherWith', pairing.pair);
+  });
   useEffect(() => {
     const pairing = pendingPairing();
     if (!pairing) return;
     readFriend(pairing)
-      .then((read) => {
-        if (!read?.data?.name || settings.linkedFriends.some((f) => f.id === pairing.pair)) return;
-        setPending(null);
-        const friend = { ...newFriend({ ...pairing, name: read.data.name }), sentName: settings.name, color: freeColor(settings.linkedFriends) };
-        actions.setSetting('linkedFriends', [...settings.linkedFriends, friend]);
-        actions.setSetting('togetherWith', pairing.pair);
-      })
+      .then((read) => read?.data?.name && link(pairing, read.data.name))
       .catch(() => {});
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 }
 
 // Your code. The friend's phone writes its name to the pair after scanning,
 // and this page notices (useFriend: live).
 function MyCode({ name, onLinked }) {
-  const pairing = useMemo(() => {
-    const p = pendingPairing() || { pair: newPairId(), key: newKey(), slot: 'a', made: Date.now() };
-    setPending(p);
-    return p;
-  }, []);
+  const [pairing] = useState(() => pendingPairing() || { pair: newPairId(), key: newKey(), slot: 'a', made: Date.now() });
   const code = useMemo(() => makeLinkCode({ ...pairing, name }), [pairing, name]);
-  const { read, offline } = useFriend({ id: pairing.pair, ...pairing });
+  const { read, offline } = useFriend(pairing);
   const theirName = read?.data?.name;
-
-  useEffect(() => {
-    writeSlot(pairing, slotData({ name, exercisesById: new Map() })).catch(() => {});
-  }, [pairing]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!theirName) return;
+  const linked = useEffectEvent(() => {
     setPending(null);
     onLinked(newFriend({ ...pairing, name: theirName }));
-  }, [theirName]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+
+  useEffect(() => {
+    setPending(pairing);
+    writeSlot(pairing, slotData({ name })).catch(() => {});
+  }, [pairing, name]);
+  useEffect(() => {
+    if (theirName) linked();
+  }, [theirName]);
 
   return (
     <section className="card qr-card">
@@ -147,7 +137,7 @@ function ScanTheirs({ name, known, onLinked }) {
     if (known.some((f) => f.pair === code.pair)) throw new Error(`You're already linked with ${code.name}.`);
     const friend = newFriend({ ...code, slot: 'b' });
     try {
-      await writeSlot(friend, slotData({ name, exercisesById: new Map() }));
+      await writeSlot(friend, slotData({ name }));
     } catch {
       throw new Error('No connection, so the link didn’t go through. Check the internet and scan again.');
     }

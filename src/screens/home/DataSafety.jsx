@@ -4,6 +4,7 @@ import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { backupDue } from '../../data/backup.js';
 import { finishedWorkouts } from '../../model/workouts.js';
 import { formatDate } from '../../model/format.js';
+import { DAY } from '../../model/calendar.js';
 
 // One card on Home about keeping the data safe, at most one at a time:
 //   1. Install the app: on a phone where it's open in the browser. Safari
@@ -34,7 +35,7 @@ window.addEventListener('appinstalled', () => {
   changed();
 });
 
-const putOffFor = (iso, days) => Boolean(iso) && Date.now() - Date.parse(iso) < days * 864e5;
+const putOffFor = (iso, days) => Boolean(iso) && Date.now() - Date.parse(iso) < days * DAY;
 const putOffUntilWorkout = (iso, finished) => Boolean(iso) && !finished.some((w) => w.finishedAt > iso);
 
 export default function DataSafety() {

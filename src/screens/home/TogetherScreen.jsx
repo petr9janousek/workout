@@ -26,13 +26,11 @@ function ShowCode({ dayId }) {
   const { settings, activePlan, workouts, exercisesById, actions } = useData();
   const day = activePlan?.days.find((d) => d.id === dayId) || null;
   const [name, setName] = useState(settings.name);
-  const trimmed = settings.name; // the code uses the saved name
-
-  // Made once per name and day, not on every redraw (the code would be redrawn too).
+  // Made again only when the data changes (a new code would be drawn too).
+  // It uses the saved name, not the one being typed.
   const pass = useMemo(
-    () => trimmed && makePass({ name: trimmed, settings, exercisesById, workouts, plan: day && activePlan, day }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trimmed, day?.id],
+    () => settings.name && makePass({ name: settings.name, settings, exercisesById, workouts, plan: day && activePlan, day }),
+    [settings, exercisesById, workouts, activePlan, day],
   );
 
   return (
