@@ -216,15 +216,28 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
-/* Covers the iPhone status-bar area above the pinned bar */
-.sticky-bar::before {
+/* Covers the iPhone status-bar area, so pages scroll under it (on every screen) */
+body::before {
   content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: 100%;
+  position: fixed; z-index: 10;
+  left: 0; right: 0; top: 0;
   height: env(safe-area-inset-top);
   background: var(--bg);
 }
 .timers { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+
+/* The workout clock: a button, it opens the big stopwatch. Orange like the
+   tab bar's clock and the app's other tappable words (Add set). */
+.clock-button { display: flex; align-items: center; gap: 6px; padding: 8px 0 8px 4px; background: none; border: 0; font-size: 1.2rem; color: var(--accent); }
+.stopwatch { justify-content: space-between; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.stopwatch-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.stopwatch-time {
+  background: none; border: 0; padding: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: min(32vw, 45vh); line-height: 1; font-variant-numeric: tabular-nums; color: var(--muted);
+}
+.stopwatch-time.running { color: var(--text); }
+.stopwatch-actions { display: flex; gap: 12px; padding: 0 16px; }
+.stopwatch-actions .btn { flex: 1; }
 
 .totals { display: flex; gap: 16px; flex-wrap: wrap; margin: 4px 0 12px; }
 .sticky-bar .totals { margin: 0; gap: 14px; }
@@ -1210,12 +1223,15 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .friend-note { animation: none; } }
 
 /* Training together: everyone's page side by side (ActiveWorkout) */
-.people { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.people { flex: 1; display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .people::-webkit-scrollbar { display: none; }
+/* Two share the width; more scroll sideways. Too long: "…" */
 .person-chip {
-  display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left;
-  padding: 6px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); white-space: nowrap;
+  flex: 1 1 0; min-width: 100px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left;
+  padding: 6px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); white-space: nowrap;
 }
+.person-chip > span { overflow: hidden; text-overflow: ellipsis; }
 .person-chip::before { content: ''; grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--person); }
 .person-chip[aria-pressed='true'] { border-color: var(--person); box-shadow: inset 0 0 0 1px var(--person); }
 .person-chip-name { font-weight: 700; font-size: 0.95rem; }
