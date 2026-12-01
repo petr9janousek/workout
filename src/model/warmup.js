@@ -23,7 +23,7 @@ const move = (kind) => (id, name, muscles, extra, cues, avoid) => ({ id, name, k
 const warm = move('warmup');
 const stretch = move('stretch');
 
-export const EASY_CARDIO = {
+const EASY_CARDIO = {
   id: 'easy-cardio',
   name: 'Easy cardio',
   kind: 'cardio',

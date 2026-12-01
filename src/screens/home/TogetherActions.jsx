@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useRemembered } from '../../hooks/useRemembered.js';
 import Icon from '../../components/ui/Icon.jsx';
 import FriendAvatar from '../../components/ui/FriendAvatar.jsx';
@@ -118,11 +118,13 @@ function TogetherWith({ plan = null, day = null }) {
 // - a new name of yours, and your progress numbers: to your friends
 export function useTogetherHome() {
   const { settings } = useData();
-  useEffect(() => {
-    if (!relayReady) return;
+  const tidyUp = useEffectEvent(() => {
     const id = sharingWith();
     if (id) stopSharing(settings.linkedFriends.find((f) => f.id === id), settings.name);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (relayReady) tidyUp();
+  }, []);
   useWaitingLink();
   useSendMyName();
   useShareStats();

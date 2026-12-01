@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import WorkoutEditor, { useNewEntry } from '../../components/workout/WorkoutEditor.jsx';
 import Totals from '../../components/workout/Totals.jsx';
 import MovesCard from '../../components/workout/MovesCard.jsx';
@@ -6,11 +6,12 @@ import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import Tour from '../../components/ui/Tour.jsx';
 import FriendPage from '../../components/workout/FriendPage.jsx';
 import TogetherRow from '../../components/workout/TogetherRow.jsx';
-import Stopwatch, { useWatch } from '../../components/workout/Stopwatch.jsx';
+import Stopwatch, { NEW_WATCH } from '../../components/workout/Stopwatch.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { useData, DataOverride } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
+import { firstTimeThisSession, setSessionState, useSessionState } from '../../hooks/useSessionState.js';
 import { stopSharing } from '../../hooks/useFriend.js';
 import { useTogetherLive } from '../../components/workout/TogetherLive.jsx';
 import { go, back } from '../../hooks/useRoute.js';
@@ -24,10 +25,10 @@ import { friendColor, friendScope, trainingNow } from '../../model/together.js';
 import { formatDate, formatClock, keepLastWord } from '../../model/format.js';
 import { countEvent } from '../../analytics.js';
 
-// Whose page is on screen ('me', a partner's id, or 'friend'), remembered while you
-// look at other screens: { workoutId, person }.
-let shown = { workoutId: null, person: 'me' };
-export const showPerson = (workoutId, person) => (shown = { workoutId, person });
+// Whose page is on screen ('me', a partner's id, or 'friend'), kept while you
+// look at other screens (useSessionState).
+const personKey = (workoutId) => `workout.${workoutId}.person`;
+export const showPerson = (workoutId, person) => setSessionState(personKey(workoutId), person);
 
 // The first workout's walkthrough (Tour.jsx).
 const WORKOUT_TOUR = [
@@ -40,15 +41,6 @@ const WORKOUT_TOUR = [
 // Colours for training partners' pages (you are orange); see styles.css.
 const PARTNER_COLORS = ['var(--person-2)', 'var(--person-3)', 'var(--person-4)'];
 export const partnerColor = (i) => PARTNER_COLORS[i % PARTNER_COLORS.length];
-
-// The turn (workout.turn) the pages last switched for, so reopening the
-// workout doesn't switch again.
-let switchedFor = null;
-
-// The workout last opened, so a new one opens at the top (it may start from
-// further down Home, e.g. Train together), but coming back to it from an
-// exercise's page keeps your place.
-let openedWorkout = null;
 
 // The workout in progress: totals and timers pinned on top, muscle map,
 // the warm-up, the exercises, stretches, notes, and Finish / Discard.
@@ -63,18 +55,16 @@ let openedWorkout = null;
 export default function ActiveWorkout({ workout, picking, swapping }) {
   const { exercises, exercisesById, plans, settings, actions } = useData();
   useWakeLock(settings.keepAwake);
-  const [watch, setWatch] = useWatch(workout.id);
+  const [watch, setWatch] = useSessionState(`workout.${workout.id}.stopwatch`, NEW_WATCH); // runs on while closed
   const [watchOpen, setWatchOpen] = useState(false);
   const partners = workout.partners || [];
-  const [person, setPerson] = useState(() => (shown.workoutId === workout.id ? shown.person : 'me'));
-  const choose = (id) => {
-    showPerson(workout.id, id);
-    setPerson(id);
-  };
+  const [person, choose] = useSessionState(personKey(workout.id), 'me');
 
+  // A workout opens at the top the first time (it may start from further down
+  // Home, e.g. Train together), but coming back to it from an exercise's page
+  // keeps your place.
   useLayoutEffect(() => {
-    if (openedWorkout === workout.id) return;
-    openedWorkout = workout.id;
+    if (!firstTimeThisSession(`workout.${workout.id}.opened`)) return;
     window.scrollTo(0, 0);
     setTimeout(() => window.scrollTo(0, 0), 60); // after the browser puts back Home's scroll position
   }, [workout.id]);
@@ -86,9 +76,11 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   const friendTraining = trainingNow(read);
   const theirScope = useMemo(() => friendTraining && friendScope(friendTraining), [friendTraining]);
   const joined = Boolean(workout.together?.joined); // they were here: no training now means they finished
+  const markJoined = useEffectEvent(() => actions.saveWorkout({ ...workout, together: { ...workout.together, joined: true } }));
+  const theyTrain = Boolean(friendTraining);
   useEffect(() => {
-    if (friendTraining && !joined) actions.saveWorkout({ ...workout, together: { ...workout.together, joined: true } });
-  }, [Boolean(friendTraining)]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (theyTrain && !joined) markJoined();
+  }, [theyTrain, joined]);
 
   // Train together on top of your page: share this workout with a friend now.
   function withFriend(f) {
@@ -97,7 +89,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   }
   function trainAlone() {
     stopSharing(friend, yourName);
-    const { together, ...alone } = workout; // eslint-disable-line no-unused-vars
+    const { together, ...alone } = workout;
     actions.saveWorkout(alone);
     choose('me');
   }
@@ -175,9 +167,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   // A new turn: show that person's page, with the exercise at the same
   // height on screen as it was on the page before.
   const turn = workout.turn;
-  useEffect(() => {
-    if (!turn || turn.at === switchedFor) return;
-    switchedFor = turn.at;
+  const showTurn = useEffectEvent(() => {
     const index = (id) => people.findIndex((p) => p.id === id);
     if (index(turn.person) < 0) return;
     const card = (id) => document.querySelectorAll('.person-page')[index(id)]?.querySelector(`[data-exercise="${CSS.escape(turn.exercise)}"]`);
@@ -187,7 +177,10 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       const to = card(turn.person);
       if (to && top != null) window.scrollBy({ top: to.getBoundingClientRect().top - top, behavior: 'smooth' });
     }, 80);
-  }, [turn?.at]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (turn && firstTimeThisSession(`turn.${turn.at}`)) showTurn(); // not again when the workout reopens
+  }, [turn?.at]);
 
   function removePartner(partner) {
     if (!confirm(`Remove ${partner.name} from this workout? Their sets from today will be lost.`)) return;
@@ -361,7 +354,9 @@ function PersonChip({ person, on, onClick }) {
 // shown: the person whose page is on screen; onSwipe(id) after a swipe.
 function PeoplePages({ people, shown, onSwipe, children }) {
   const box = useRef(null);
+  const settle = useRef(null); // the timer that waits for a swipe to stop
   const index = Math.max(0, people.findIndex((p) => p.id === shown));
+  useEffect(() => () => clearTimeout(settle.current), []);
 
   // Tapping a name (or opening the workout) brings that page into view.
   useEffect(() => {
@@ -384,8 +379,8 @@ function PeoplePages({ people, shown, onSwipe, children }) {
   // After a swipe settles, the page on screen becomes the chosen one.
   function onScroll() {
     const el = box.current;
-    clearTimeout(el.settle);
-    el.settle = setTimeout(() => {
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
       const i = Math.round(el.scrollLeft / el.clientWidth);
       if (people[i] && i !== index) onSwipe(people[i].id);
     }, 120);

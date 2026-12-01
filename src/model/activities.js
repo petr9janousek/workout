@@ -42,7 +42,7 @@ export const MIN_ACTIVE_MINUTES = 20;
 export const WHO_WEEKLY_MINUTES = 150;
 
 export const isActivity = (w) => w?.kind === 'activity';
-export const activityType = (w) => ACTIVITY_TYPES.find((t) => t.id === w.activity) || ACTIVITY_TYPES.at(-1);
+const activityType = (w) => ACTIVITY_TYPES.find((t) => t.id === w.activity) || ACTIVITY_TYPES.at(-1);
 
 // What to call it: the type, or the name you typed for "Other".
 export const activityLabel = (w) => (w.activity === 'other' && w.name?.trim()) || activityType(w).label;

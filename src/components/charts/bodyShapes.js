@@ -15,7 +15,7 @@ const FOREARM = 'M30,88 Q26,94 23.5,108.5 L29.5,110 Q34,100 35.5,89 Z';
 const UPPER_ARM = 'M35.5,61 Q30,63 29,72 Q28.5,80 30,85.5 L35.5,85.5 Q38.5,76 38,64 Z';
 const DELT = 'M42,37.5 Q34,37 30,44.5 Q28,52 30,59.5 L35.5,59 Q38,50 46.5,40.5 Z';
 
-export const FRONT = [
+const FRONT = [
   { muscle: null, d: NECK },
   { muscle: null, d: HAND },
   { muscle: null, d: KNEE },
@@ -34,11 +34,11 @@ export const FRONT = [
 ];
 
 // Thin lines drawn over the muscles for detail (six-pack, chest line).
-export const FRONT_LINES = [
+const FRONT_LINES = [
   'M52.5,73.5 L59.5,73', 'M52.3,82.5 L59.5,82', 'M52.6,91 L59.5,90.5',
 ];
 
-export const BACK = [
+const BACK = [
   { muscle: null, d: NECK },
   { muscle: null, d: HAND },
   { muscle: null, d: KNEE },
@@ -56,7 +56,7 @@ export const BACK = [
   { muscle: 'calves', d: 'M46.5,159.5 Q41.5,167 43.5,180 Q46.5,191 51.5,191 Q57,179 55,159.5 Z' },
 ];
 
-export const BACK_LINES = [];
+const BACK_LINES = [];
 
 export { HEAD };
 

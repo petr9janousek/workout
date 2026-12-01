@@ -10,7 +10,7 @@
 
 const DB_NAME = 'workout-app';
 const DB_VERSION = 2; // the database structure (2: plans); data changes are handled in migrations.js
-export const STORES = ['exercises', 'workouts', 'plans', 'settings'];
+const STORES = ['exercises', 'workouts', 'plans', 'settings'];
 
 let dbPromise = null;
 
@@ -42,7 +42,7 @@ async function transaction(stores, mode, work) {
   });
 }
 
-export const getAll = (store) => transaction(store, 'readonly', (tx) => tx.objectStore(store).getAll());
+const getAll = (store) => transaction(store, 'readonly', (tx) => tx.objectStore(store).getAll());
 export const put = (store, item) => transaction(store, 'readwrite', (tx) => tx.objectStore(store).put(item));
 export const remove = (store, id) => transaction(store, 'readwrite', (tx) => tx.objectStore(store).delete(id));
 

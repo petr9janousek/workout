@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { parseNumber, formatNumber } from '../../model/format.js';
 
 // A number field that works with numbers (or null when empty), while letting
@@ -6,12 +6,14 @@ import { parseNumber, formatNumber } from '../../model/format.js';
 // The text being typed is kept locally; only valid numbers go to onChange.
 function useNumberText(value, onChange) {
   const [text, setText] = useState(formatNumber(value));
+  const [lastValue, setLastValue] = useState(value);
 
-  // The value changed from outside (e.g. "Use last time"): show it.
-  useEffect(() => {
+  // The value changed from outside (e.g. "Use last time"): show it. (Adjusted
+  // while drawing, as React recommends, rather than in an effect afterwards.)
+  if (value !== lastValue) {
+    setLastValue(value);
     if (parseNumber(text) !== value) setText(formatNumber(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }
 
   function handleText(next) {
     setText(next);

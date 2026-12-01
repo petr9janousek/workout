@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import FriendAvatar from '../ui/FriendAvatar.jsx';
 import Firework from '../ui/Firework.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
+import { loadLocal, saveLocal } from '../../data/local.js';
 import { useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.js';
 import { newId } from '../../model/ids.js';
 import { MESSAGES_KEPT, friendColor, slotData } from '../../model/together.js';
@@ -36,11 +37,10 @@ export default function TogetherLive({ children }) {
   useShareSlot(friend, data);
   const { read, here, offline } = useFriend(friend);
   useNamesInStep(friend, read);
-  const [notes, setNotes] = useState([]); // [{ id, e?, text?, cheer? }], newest first
-  useNotes(friend, read, workout, (fresh) => setNotes((shown) => [...fresh, ...shown]));
-  useEffect(() => {
-    if (!workout?.together) setNotes([]); // the workout ended
-  }, [Boolean(workout?.together)]);
+  // [{ id, workoutId, e?, text?, cheer? }], newest first; only this workout's show
+  const [allNotes, setNotes] = useState([]);
+  const notes = friend ? allNotes.filter((n) => n.workoutId === workout.id) : [];
+  useNotes(friend, read, workout, (fresh) => setNotes([...fresh, ...notes]));
 
   // A message to the friend: it goes with your workout, with the ones before
   // it (so all arrive, also while their screen is off). Gone when the workout ends.
@@ -59,7 +59,7 @@ export default function TogetherLive({ children }) {
       {friend && notes.length > 0 && (
         <div className="friend-notes" style={{ '--person': friendColor(friend, friends) }}>
           {notes.slice(0, NOTES_SHOWN).map((note) => (
-            <button className="friend-note" key={note.id} onClick={() => setNotes((shown) => shown.filter((n) => n !== note))} aria-label={`From ${friend.name}. Tap to close.`}>
+            <button className="friend-note" key={note.id} onClick={() => setNotes(notes.filter((n) => n !== note))} aria-label={`From ${friend.name}. Tap to close.`}>
               <FriendAvatar friend={friend} friends={friends} />
               <span className="friend-note-text">
                 <strong>{friend.name}</strong>
@@ -88,37 +88,24 @@ export default function TogetherLive({ children }) {
   );
 }
 
-// Remembered on this phone, per friend: what was already shown.
-function seen(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null; // no storage: shown once per opening of the app
-  }
-}
-function remember(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // see above
-  }
-}
-
 // New messages from the friend (their slot's messages, oldest first):
-// the ones after the last seen, sent during this workout. show(newest first).
+// the ones after the last seen (remembered on this phone, per friend), sent
+// during this workout. show(newest first).
 function useNotes(friend, read, workout, show) {
   const messages = read?.data?.messages;
   const last = messages?.at(-1)?.id;
-  useEffect(() => {
-    if (!friend || !last) return;
+  const showNew = useEffectEvent(() => {
     const key = `together.seen.${friend.pair}`;
     const since = Date.parse(workout.startedAt) - 60000;
     const fresh = messages
-      .slice(messages.findIndex((m) => m.id === seen(key)) + 1)
+      .slice(messages.findIndex((m) => m.id === loadLocal(key)) + 1)
       .filter((m) => (m.e || m.text) && !(Date.parse(m.at) < since));
-    remember(key, last);
+    saveLocal(key, last);
     if (!fresh.length) return;
-    show(fresh.reverse().map((m) => ({ id: m.id, e: m.e, text: m.text?.slice(0, 80), cheer: Boolean(m.cheer) })));
+    show(fresh.reverse().map((m) => ({ id: m.id, workoutId: workout.id, e: m.e, text: m.text?.slice(0, 80), cheer: Boolean(m.cheer) })));
     if (fresh.some((m) => !m.cheer)) navigator.vibrate?.([60, 40, 60]); // (the firework buzzes for a cheer)
-  }, [friend?.id, last]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (friend && last) showNew();
+  }, [friend?.id, last]);
 }

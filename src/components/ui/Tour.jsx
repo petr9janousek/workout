@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useData } from '../../data/DataProvider.jsx';
 
@@ -12,7 +12,7 @@ import { useData } from '../../data/DataProvider.jsx';
 // works, this page's part ends, and the next page's part begins. That's how
 // one tour goes Home → Progress → Plans → Exercises (TOUR_PAGES).
 // Skip ends the whole tour, not just this page's part.
-export const TOUR_PAGES = ['home', 'progress', 'plans', 'exercises'];
+const TOUR_PAGES = ['home', 'progress', 'plans', 'exercises'];
 
 export default function Tour({ id, steps }) {
   const { settings, actions } = useData();
@@ -22,9 +22,12 @@ export default function Tour({ id, steps }) {
 
   // Only the steps with something to point at, once the screen is drawn.
   const [shown, setShown] = useState(null);
-  useLayoutEffect(() => {
+  const pickSteps = useEffectEvent(() => {
     if (!seen) setShown(steps.filter((s) => document.querySelector(s.target)));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useLayoutEffect(() => {
+    pickSteps();
+  }, []);
   const step = shown?.[index];
 
   const done = (ids) => actions.setSetting('toursSeen', [...new Set([...settings.toursSeen, ...ids])]);

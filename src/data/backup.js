@@ -2,6 +2,7 @@
 
 import { migrate, SCHEMA_VERSION } from './migrations.js';
 import { settingsToList } from '../model/settings.js';
+import { DAY } from '../model/calendar.js';
 
 // The backup object for { exercises, workouts, plans, settings } (settings as an object).
 export function createBackup({ exercises, workouts, plans, settings }) {
@@ -38,7 +39,7 @@ export function readBackup(text) {
 // backup or the last one is over two weeks old.
 export function backupDue(lastBackup, finishedCount, now = Date.now()) {
   if (finishedCount < 3) return false;
-  return !lastBackup || now - Date.parse(lastBackup) > 14 * 864e5;
+  return !lastBackup || now - Date.parse(lastBackup) > 14 * DAY;
 }
 
 // Hand the file to the phone: the share sheet where available (save to Files,

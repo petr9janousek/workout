@@ -11,7 +11,7 @@
 import { finishedWorkouts } from './workouts.js';
 import { countsAsActiveDay, isActivity, whoMinutes } from './activities.js';
 
-const DAY = 864e5;
+export const DAY = 24 * 3600 * 1000; // ms
 
 // Local date as "2026-10-25", for grouping by day.
 export function dayKey(date) {
@@ -88,7 +88,7 @@ export function weeklyCounts(workouts, count = 12, now = new Date()) {
 // days, today included.
 export function activeDaysSince(workouts, days = 30, now = new Date()) {
   const byDay = workoutsByDay(workouts);
-  return Array.from({ length: days }, (_, i) => dayKey(new Date(now.getTime() - i * 864e5))).filter((k) => isActiveDay(byDay[k])).length;
+  return Array.from({ length: days }, (_, i) => dayKey(new Date(now.getTime() - i * DAY))).filter((k) => isActiveDay(byDay[k])).length;
 }
 
 // Weeks in a row that reached the goal, counting back from last week.

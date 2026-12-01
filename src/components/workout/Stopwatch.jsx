@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
@@ -6,21 +5,10 @@ import { formatClock } from '../../model/format.js';
 
 // A big stopwatch, readable from across the room (a plank, a hold, a run
 // between sets): opens from the workout clock and keeps the screen on.
-// It keeps running while closed and on other tabs, for this workout (not
-// after a reload). Tap the numbers or Start/Pause.
-//   const [watch, setWatch] = useWatch(workout.id);
+// Tap the numbers or Start/Pause. The workout keeps `watch` (useSessionState),
+// so it runs on while closed and on other tabs.
 //   watch: { from: when it was started (ms) or null when paused, before: ms counted before that }
-const NEW_WATCH = { from: null, before: 0 };
-let kept = { id: null, watch: NEW_WATCH };
-
-export function useWatch(workoutId) {
-  const [watch, setWatch] = useState(() => (kept.id === workoutId ? kept.watch : NEW_WATCH));
-  const change = (w) => {
-    kept = { id: workoutId, watch: w };
-    setWatch(w);
-  };
-  return [watch, change];
-}
+export const NEW_WATCH = { from: null, before: 0 };
 
 export default function Stopwatch({ watch, onChange, startedAt, onClose }) {
   const now = useNow(200);

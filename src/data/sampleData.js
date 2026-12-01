@@ -11,7 +11,7 @@ import { createWorkout, createEntry } from '../model/workouts.js';
 import { createActivity } from '../model/activities.js';
 import { newId } from '../model/ids.js';
 import { weightStepFor, settingsToList, DEFAULT_SETTINGS } from '../model/settings.js';
-import { dayKey } from '../model/calendar.js';
+import { DAY, dayKey } from '../model/calendar.js';
 import { SCHEMA_VERSION } from './migrations.js';
 
 // Starting weights (kg) for a man; a woman's start at about 60%.
@@ -99,14 +99,14 @@ export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
     const thursday = day(3, 19);
     if (week % 3 === 1 && thursday <= now) workouts.push(createActivity({ activity: 'dance', minutes: 60, effort: 'hard', notes: 'Salsa' }, thursday.toISOString()));
   }
-  const walk = new Date(now.getTime() - 864e5);
+  const walk = new Date(now.getTime() - DAY);
   workouts.push(createActivity({ activity: 'walk', minutes: 15, effort: 'easy' }, walk.toISOString()));
 
   // Body weight about twice a week, drifting down slowly.
   const startWeight = body === 'female' ? 64 : 82;
   const bodyWeights = [];
   for (let d = 56; d >= 0; d -= 3 + (d % 2)) {
-    const date = new Date(now.getTime() - d * 864e5);
+    const date = new Date(now.getTime() - d * DAY);
     bodyWeights.push({ date: dayKey(date), weight: Math.round((startWeight - (56 - d) * 0.03 + (wobble(d * 7 + 3) - 0.5) * 1.2) * 10) / 10 });
   }
 

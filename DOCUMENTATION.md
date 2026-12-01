@@ -94,6 +94,8 @@ The app is a React app, written in plain JavaScript (no classes). The code is in
   Data is never changed in place: changes always build a new object (`{ ...workout, notes }`). React notices changes by checking whether it's a *different object*, so this is how the screen knows to update.
 - **screens/** and **components/** are the UI. A component is a function that gets data and returns what to show; React calls it again whenever the data changes.
 - **Navigation:** four tabs, each with one job: **Home** (today, and the workout itself while one runs; Settings at the bottom), **Progress** (you over time: calendar, all workouts, exercises), **Plans** and **Exercises**. Every screen has its own address after `#` (e.g. `#/progress/workout/<id>/edit`), so the phone's back button works. See `src/hooks/useRoute.js`; each tab's main file lists its addresses.
+- **Where state lives**, from lasting to short: the database (`actions.…`, real data); `useRemembered` (this phone, between visits: a folded card; `data/local.js`); `useSessionState` (until the app is closed: whose page a workout shows, the stopwatch); `useState` (while the screen is open).
+- **Effects** list everything they react to. What an effect only *reads* (the latest settings, a callback) goes in a `useEffectEvent` (React 19.2), so nothing is left out of the list by hand. A value that follows a prop is adjusted while drawing, not in an effect afterwards (`NumberInput`).
 
 ```
 index.html                 The page the browser loads first; shows errors instead of a blank page
@@ -139,16 +141,18 @@ src/
     sampleData.js          Sample data for testing (Settings → For testing; only on localhost / npm run dev)
     transfer.js            Data ⇄ a few hundred bytes for a QR code (JSON, deflated); the channel can change later
     relay.js               The relay for two phones (relay/README.md): encryption, writing your slot, the friend's live
+    local.js               Small things remembered on this phone (localStorage, as JSON; never throws): folded cards, what was seen
 
   hooks/                   ── small reusable React helpers ──
     useRoute.js            Navigation and the back button
     useNow.js              The current time, ticking (timers)
-    useRemembered.js       A setting remembered on this phone (e.g. folded cards)
+    useRemembered.js       State remembered on this phone between visits (e.g. folded cards; local.js)
+    useSessionState.js     State that outlives its screen until the app closes (whose page a workout shows, the stopwatch)
     useSaveBackup.js       Save a backup file (used by Settings and the reminder on Home)
     useStartWorkout.js     Start a workout from another screen (plan day, repeat); one at a time
     useWakeLock.js         Keep the screen on during a workout
     useForgottenWorkout.js A workout left running finishes by itself, 2 hours after anything last happened in it
-    useFriend.js           Train together on two phones: the friend's slot, read every few seconds; yours, written as you log
+    useFriend.js           Train together on two phones: the friend's slot, live; yours, written as you log
 
   components/              ── pieces used by several screens ──
     ui/                    Tour (the walkthrough overlay), Icon, ChipGroup (pill buttons), NumberInput (+ ± input), BackButton, Suggestion, FitHeading, Firework, DaysPicker, CardTitle (title + "?" hint), FoldCard (a card that folds open), FriendAvatar (a linked friend's initial in their colour),
@@ -160,7 +164,7 @@ src/
     workout/               WorkoutEditor → ExerciseCard → CoachLine + SetRow; RestTimer; ExercisePicker; CreateExercise; Totals;
                            WorkoutSummary (totals, change since last time, records); SessionRow (a workout or activity in a list);
                            MovesCard (the warm-up / stretching checklist); FriendPage (around a linked friend's page: live or away, messages);
-                           TogetherRow (Train together on top of your page); TogetherLive (the shared workout for the
+                           TogetherRow (Train together on top of your page); Stopwatch (the big one, from the workout clock); TogetherLive (the shared workout for the
                            whole app: sending, reading, the friend's notes on top)
 
   screens/                 ── one folder per tab, plus the screens they share ──

@@ -11,22 +11,26 @@
 // closed in the background; it catches up when it comes back. A write or a
 // connection that fails is tried again a few seconds later.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useData } from '../data/DataProvider.jsx';
+import { loadLocal, saveLocal } from '../data/local.js';
 import { connectFriend, readFriend, relayReady, writeSlot, writeStats } from '../data/relay.js';
 import { progressStats, slotData } from '../model/together.js';
 
 // read: what readFriend() returns; here: their app is open right now;
-// offline: no connection to the relay.
+// offline: no connection to the relay. The connection follows the pair
+// (pair, key, slot), not the rest of the friend (a new name or colour).
 export function useFriend(friend) {
   const [read, setRead] = useState(null);
   const [here, setHere] = useState(false);
   const [offline, setOffline] = useState(false);
+  const { pair, key, slot } = friend || {};
 
   useEffect(() => {
     setRead(null);
     setHere(false);
-    if (!friend || !relayReady) return;
+    if (!pair || !relayReady) return;
+    const room = { pair, key, slot };
     let stopped = false;
     let link = null;
     let timer = null;
@@ -41,7 +45,7 @@ export function useFriend(friend) {
     function connect() {
       clearTimeout(timer);
       if (link || stopped || document.visibilityState !== 'visible') return;
-      link = connectFriend(friend, {
+      link = connectFriend(room, {
         read: got,
         here: (h) => !stopped && setHere(h),
         closed() {
@@ -49,7 +53,7 @@ export function useFriend(friend) {
           setHere(false);
           tries++;
           // Meanwhile one plain read (also all there is from a relay that can't do live)
-          readFriend(friend).then(got, () => !stopped && setOffline(true));
+          readFriend(room).then(got, () => !stopped && setOffline(true));
           timer = setTimeout(connect, Math.min(2000 * tries, 30000));
         },
       });
@@ -69,7 +73,7 @@ export function useFriend(friend) {
       link?.close();
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [friend?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pair, key, slot]);
 
   return { read, here, offline };
 }
@@ -77,32 +81,23 @@ export function useFriend(friend) {
 // Which friend this phone is sharing a workout with, remembered so a workout
 // that ended without saying so (the app closed) is cleared later (Home).
 const LIVE_KEY = 'together.live';
-const remember = (id) => {
-  try {
-    if (id) localStorage.setItem(LIVE_KEY, id);
-    else localStorage.removeItem(LIVE_KEY);
-  } catch {
-    // no storage: nothing to clean up later either
-  }
-};
-export const sharingWith = () => {
-  try {
-    return localStorage.getItem(LIVE_KEY);
-  } catch {
-    return null;
-  }
-};
+const remember = (id) => saveLocal(LIVE_KEY, id);
+export const sharingWith = () => loadLocal(LIVE_KEY);
 
 export function useShareSlot(friend, data) {
+  const id = friend?.id;
   const json = data && JSON.stringify(data);
+  const write = useEffectEvent((value) => {
+    if (value.training) remember(friend.id);
+    return writeSlot(friend, value);
+  });
 
   useEffect(() => {
-    if (!friend || !relayReady || !json) return;
-    if (JSON.parse(json).training) remember(friend.id);
+    if (!id || !relayReady || !json) return;
     let stopped = false;
     let timer = null;
     const send = () =>
-      writeSlot(friend, JSON.parse(json)).catch(() => {
+      write(JSON.parse(json)).catch(() => {
         if (!stopped) timer = setTimeout(send, 5000);
       });
     timer = setTimeout(send, 400); // a burst of changes (typing) goes as one
@@ -110,7 +105,7 @@ export function useShareSlot(friend, data) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [friend?.id, json]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, json]);
 }
 
 // Names follow renames on both phones: their phone sends its name with
@@ -120,24 +115,31 @@ export function useShareSlot(friend, data) {
 export function useNamesInStep(friend, read) {
   const { settings, actions } = useData();
   const theirName = read?.data?.name;
-  useEffect(() => {
+  const rename = useEffectEvent(() => {
     if (!friend || !theirName || theirName === friend.name) return;
     actions.setSetting('linkedFriends', settings.linkedFriends.map((f) => (f.id === friend.id ? { ...f, name: theirName } : f)));
-  }, [friend?.id, theirName]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    rename();
+  }, [friend?.id, theirName]);
 }
 
+// The friends who haven't got your current name yet get it (once each time
+// that list changes: a new name, a new friend).
 export function useSendMyName() {
   const { settings, actions } = useData();
-  useEffect(() => {
-    if (!relayReady || !settings.name) return;
-    const stale = settings.linkedFriends.filter((f) => f.sentName !== settings.name);
-    if (!stale.length) return;
-    Promise.allSettled(stale.map((f) => writeSlot(f, slotData({ name: settings.name, exercisesById: new Map() })))).then((results) => {
+  const stale = settings.linkedFriends.filter((f) => f.sentName !== settings.name);
+  const staleIds = stale.map((f) => f.id).join();
+  const send = useEffectEvent(() => {
+    const name = settings.name;
+    Promise.allSettled(stale.map((f) => writeSlot(f, slotData({ name })))).then((results) => {
       const sent = new Set(stale.filter((f, i) => results[i].status === 'fulfilled').map((f) => f.id));
-      if (!sent.size) return;
-      actions.setSetting('linkedFriends', settings.linkedFriends.map((f) => (sent.has(f.id) ? { ...f, sentName: settings.name } : f)));
+      if (sent.size) actions.setSetting('linkedFriends', settings.linkedFriends.map((f) => (sent.has(f.id) ? { ...f, sentName: name } : f)));
     });
-  }, [settings.name, settings.linkedFriends.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (relayReady && settings.name && staleIds) send();
+  }, [settings.name, staleIds]);
 }
 
 // Tell the friend the workout is over (finished, discarded, or trained alone).
@@ -146,7 +148,7 @@ export async function stopSharing(friend, name) {
   if (!friend || !relayReady) return;
   for (let tries = 0; tries < 3; tries++) {
     try {
-      return await writeSlot(friend, slotData({ name, exercisesById: new Map() }));
+      return await writeSlot(friend, slotData({ name }));
     } catch {
       await new Promise((r) => setTimeout(r, 2000));
     }
@@ -163,26 +165,14 @@ export function useShareStats() {
     if (!relayReady || !settings.linkedFriends.length) return;
     const json = JSON.stringify(progressStats({ workouts, settings, activePlan, exercisesById }));
     for (const friend of settings.linkedFriends) {
-      let sent = null;
-      try {
-        sent = localStorage.getItem(statsKey(friend));
-      } catch {
-        // no storage: send every time
-      }
+      const sent = loadLocal(statsKey(friend));
       const share = friend.shareProgress !== false;
       if (share ? sent === json : sent == null) continue;
       writeStats(friend, share ? JSON.parse(json) : null)
-        .then(() => {
-          try {
-            if (share) localStorage.setItem(statsKey(friend), json);
-            else localStorage.removeItem(statsKey(friend));
-          } catch {
-            // nothing to remember it in
-          }
-        })
+        .then(() => saveLocal(statsKey(friend), share ? json : null))
         .catch(() => {}); // tried again next time Home opens
     }
-  }, [workouts, settings, activePlan]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [workouts, settings, activePlan, exercisesById]);
 }
 
 // Progress: each friend's slots, read once when the screen opens.
@@ -190,15 +180,17 @@ export function useShareStats() {
 export function useFriendsOnce(friends) {
   const [reads, setReads] = useState({});
   const ids = friends.map((f) => f.id).join();
+  const readAll = useEffectEvent(async () => {
+    const all = await Promise.all(friends.map((f) => readFriend(f).catch(() => null)));
+    return Object.fromEntries(friends.map((f, i) => [f.id, all[i]]));
+  });
   useEffect(() => {
-    if (!relayReady || !friends.length) return;
+    if (!relayReady || !ids) return;
     let stopped = false;
-    Promise.all(friends.map((f) => readFriend(f).catch(() => null))).then((all) => {
-      if (!stopped) setReads(Object.fromEntries(friends.map((f, i) => [f.id, all[i]])));
-    });
+    readAll().then((r) => !stopped && setReads(r));
     return () => {
       stopped = true;
     };
-  }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ids]);
   return reads;
 }

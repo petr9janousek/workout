@@ -34,7 +34,7 @@ function cryptoKey(text) {
   return keys.get(text);
 }
 
-export async function encrypt(data, key) {
+async function encrypt(data, key) {
   const iv = random(12);
   const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cryptoKey(key), new TextEncoder().encode(JSON.stringify(data))));
   const out = new Uint8Array(12 + sealed.length);
@@ -43,7 +43,7 @@ export async function encrypt(data, key) {
   return toB64(out);
 }
 
-export async function decrypt(text, key) {
+async function decrypt(text, key) {
   const bytes = fromB64(text);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, await cryptoKey(key), bytes.subarray(12));
   return JSON.parse(new TextDecoder().decode(plain));
@@ -55,9 +55,13 @@ async function request(path, options) {
   return res.json();
 }
 
-export async function writeSlot(friend, data) {
-  await request(`${friend.pair}/${friend.slot}`, { method: 'PUT', body: await encrypt(data, friend.key), headers: { 'Content-Type': 'text/plain' } });
-}
+// Your slots in the pair's room: what you share, and your progress numbers.
+const slotPath = (friend) => `${friend.pair}/${friend.slot}`;
+const statsPath = (friend) => `${friend.pair}/${friend.slot}p`;
+const put = async (path, value, key) => request(path, { method: 'PUT', body: await encrypt(value, key), headers: { 'Content-Type': 'text/plain' } });
+const drop = (path) => request(path, { method: 'DELETE' });
+
+export const writeSlot = (friend, data) => put(slotPath(friend), data, friend.key);
 
 // The other phone's slots: what it shares (data) and its progress numbers
 // (stats, if it shares them), each with how long ago it was written (ms, by
@@ -123,13 +127,9 @@ export function connectFriend(friend, on) {
   };
 }
 
-export async function writeStats(friend, stats) {
-  const path = `${friend.pair}/${friend.slot}p`;
-  if (stats) await request(path, { method: 'PUT', body: await encrypt(stats, friend.key), headers: { 'Content-Type': 'text/plain' } });
-  else await request(path, { method: 'DELETE' });
-}
+export const writeStats = (friend, stats) => (stats ? put(statsPath(friend), stats, friend.key) : drop(statsPath(friend)));
 
 export async function removeSlot(friend) {
-  await request(`${friend.pair}/${friend.slot}`, { method: 'DELETE' });
-  await request(`${friend.pair}/${friend.slot}p`, { method: 'DELETE' });
+  await drop(slotPath(friend));
+  await drop(statsPath(friend));
 }

@@ -38,12 +38,12 @@
 import { createExercise, indexById } from './exercises.js';
 import { DEFAULT_SETTINGS } from './settings.js';
 import { exerciseToWire, historyFromPast, pastToWire } from './partner.js';
-import { activeDaysSince, activeMinutesThisWeek, weekStreak, weeklyCounts, weeklyGoal } from './calendar.js';
+import { DAY, activeDaysSince, activeMinutesThisWeek, weekStreak, weeklyCounts, weeklyGoal } from './calendar.js';
 import { recentRecords } from './records.js';
 import { finishedWorkouts } from './workouts.js';
 import { estimated1RM, isDoneSet } from './sets.js';
 
-export const LINK_KIND = 'link';
+const LINK_KIND = 'link';
 export const EMOJI = ['💪', '🦾', '🥵', '💀', '😴', '💕'];
 const TRAINING_HOURS = 4; // a training older than this is over, even if the phone never said so
 const SHARED_SETTINGS = ['progression', 'weightStep', 'restSeconds', 'trackRpe', 'body', 'warmUp', 'stretching'];
@@ -75,8 +75,8 @@ export const friendColor = (friend, friends = []) =>
 
 // The workout in progress, as the friend's phone needs it (see above).
 // Only what's yours: partners on your phone and the sharing itself stay home.
-export function sharedTraining({ workout, exercisesById, workouts, settings }) {
-  const { partners, together, turn, ...yours } = workout; // eslint-disable-line no-unused-vars
+function sharedTraining({ workout, exercisesById, workouts, settings }) {
+  const { partners, together, turn, ...yours } = workout;
   const ids = [...new Set(workout.entries.map((e) => e.exerciseId))];
   return {
     workout: yours,
@@ -86,12 +86,13 @@ export function sharedTraining({ workout, exercisesById, workouts, settings }) {
   };
 }
 
-// What to write to your slot. workout: the together workout, or null.
+// What to write to your slot. workout: the together workout, or null (then
+// only your name goes: slotData({ name })).
 // 30 messages: far more than a workout needs, and the slot stays well under
 // the relay's size limit (relay/src/room.js: about 7 kB with a workout, 30 long
 // messages add 6).
 export const MESSAGES_KEPT = 30;
-export const slotData = ({ name, workout = null, exercisesById, workouts = [], settings = DEFAULT_SETTINGS, messages = [] }) => ({
+export const slotData = ({ name, workout = null, exercisesById = new Map(), workouts = [], settings = DEFAULT_SETTINGS, messages = [] }) => ({
   v: 2,
   name,
   training: workout ? sharedTraining({ workout, exercisesById, workouts, settings }) : null,
@@ -144,7 +145,7 @@ export function strengthChange(workouts, now = new Date(), days = 28) {
   const best = new Map(); // exerciseId → [before, recent]
   for (const w of finishedWorkouts(workouts)) {
     const t = Date.parse(w.startedAt);
-    const part = t > end - days * 864e5 && t <= end ? 1 : t > end - 2 * days * 864e5 && t <= end - days * 864e5 ? 0 : -1;
+    const part = t > end - days * DAY && t <= end ? 1 : t > end - 2 * days * DAY && t <= end - days * DAY ? 0 : -1;
     if (part < 0 || w.kind) continue;
     for (const e of w.entries) {
       const top = Math.max(0, ...e.sets.filter(isDoneSet).map(estimated1RM));

@@ -70,7 +70,7 @@ export function finishWorkout({ movesDone, movesSkipped, turn, together, touched
 // A forgotten workout (left running after training) finishes by itself: two
 // hours after anything last happened in it, it ends at that moment, as if
 // Finish had been tapped then (see useForgottenWorkout).
-export const FORGOTTEN_HOURS = 2;
+const FORGOTTEN_HOURS = 2;
 
 // When anything last happened in a running workout: the last change (any
 // tap or typing saves it), the last set ticked (also a partner's on this

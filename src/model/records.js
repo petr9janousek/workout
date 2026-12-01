@@ -14,11 +14,12 @@
 import { estimated1RM, isDoneSet, val } from './sets.js';
 import { recentSessions, finishedWorkouts } from './workouts.js';
 import { typeOf } from './exercises.js';
+import { DAY } from './calendar.js';
 
 const EMPTY = { weight: -Infinity, oneRM: 0, reps: 0, time: 0, repsAtTop: 0 };
 
 // The best so far, after adding one more set.
-export function addToBest(best, set, type) {
+function addToBest(best, set, type) {
   const weight = val(set.weight);
   return {
     weight: Math.max(best.weight, weight),
@@ -29,10 +30,10 @@ export function addToBest(best, set, type) {
   };
 }
 
-export const bestOf = (sets, type) => sets.reduce((best, s) => addToBest(best, s, type), EMPTY);
+const bestOf = (sets, type) => sets.reduce((best, s) => addToBest(best, s, type), EMPTY);
 
 // Does this set beat the best so far?
-export function beats(set, best, type) {
+function beats(set, best, type) {
   if (type === 'time') return val(set.time) > best.time;
   if (type === 'reps') return val(set.reps) > best.reps;
   const weight = val(set.weight);
@@ -77,7 +78,7 @@ export function workoutRecords(workout, workouts, exercisesById) {
 // Records from workouts in the last `days` days, newest workout first:
 // [{ workout, exerciseId, set }, …]
 export function recentRecords(workouts, exercisesById, days = 7, now = Date.now()) {
-  const since = now - days * 864e5;
+  const since = now - days * DAY;
   return finishedWorkouts(workouts)
     .filter((w) => !w.kind && Date.parse(w.startedAt) >= since)
     .flatMap((workout) => workoutRecords(workout, workouts, exercisesById).map((r) => ({ workout, ...r })));
