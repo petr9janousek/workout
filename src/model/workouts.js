@@ -5,7 +5,7 @@
 //   finishedAt: null while the workout is in progress
 //   name, planId, dayId: set when it was started from a plan day (see plans.js)
 //   movesDone, movesSkipped: warm-up and stretches ticked off or skipped while it runs (warmup.js)
-//   together: { friendId, emoji?, joined? } while it's shared live with a friend's phone (together.js)
+//   together: { friendId, messages?, joined?, cheered? } while it's shared live with a friend's phone (together.js)
 //   touchedAt: when it last changed while running (set by saving it), for finishing a forgotten one
 // An entry is one exercise inside a workout:
 //   { id, exerciseId, sets: [set, …], suggestion? }

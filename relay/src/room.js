@@ -1,14 +1,16 @@
 // One pair of linked phones: a tiny mailbox with a slot per phone.
 //
 // Each phone overwrites its own slot with what it wants the other to see
-// (its name, the workout in progress, an emoji). The text is encrypted on
-// the phones; here it's just a string with the time it arrived.
+// (its name, the workout in progress, its messages). The text is encrypted
+// on the phones; here it's just a string with the time it arrived.
 //
 //   GET    → { now, slots: { a: { data, at }, b: { data, at } } }
-//            since (ms): a slot not written after it comes as { at } only,
-//            so a phone checking every few seconds only downloads changes
 //   PUT    slot, data → { at }
 //   DELETE slot       → {}
+//
+// A phone with the app open also keeps a live connection (index.js), which
+// gets the messages below: everything when it connects, then each change
+// and who's connected, so it never has to ask.
 //
 // storage: a Durable Object's storage, or anything with the same get / put /
 // delete / list (the tests use a Map). now: the server's time in ms.
@@ -23,12 +25,8 @@ export class RoomError extends Error {
   }
 }
 
-export async function handleRoom(storage, method, slot, body, now, since = 0) {
-  if (method === 'GET') {
-    const slots = {};
-    for (const [key, value] of await storage.list({ prefix: 'slot:' })) slots[key.slice(5)] = value.at > since ? value : { at: value.at };
-    return { now, slots };
-  }
+export async function handleRoom(storage, method, slot, body, now) {
+  if (method === 'GET') return { now, slots: await allSlots(storage) };
   if (!SLOT.test(slot || '')) throw new RoomError(400, 'bad slot');
   if (method === 'DELETE') {
     await storage.delete(`slot:${slot}`);
@@ -44,3 +42,17 @@ export async function handleRoom(storage, method, slot, body, now, since = 0) {
   }
   throw new RoomError(405, 'method not allowed');
 }
+
+async function allSlots(storage) {
+  const slots = {};
+  for (const [key, value] of await storage.list({ prefix: 'slot:' })) slots[key.slice(5)] = value;
+  return slots;
+}
+
+// What a live connection gets (as JSON text):
+//   on connecting:     { type: 'slots', now, slots, here: [slots connected] }
+//   when a slot changes: { type: 'slot', now, slot, box: { data, at } | null }
+//   when a phone comes or goes: { type: 'here', now, slot, here: true | false }
+export const welcome = async (storage, here, now) => JSON.stringify({ type: 'slots', now, slots: await allSlots(storage), here });
+export const changed = (slot, box, now) => JSON.stringify({ type: 'slot', now, slot, box });
+export const presence = (slot, here, now) => JSON.stringify({ type: 'here', now, slot, here });

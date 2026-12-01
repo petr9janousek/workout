@@ -1177,8 +1177,7 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
   background: var(--surface); font-size: 1.2rem; line-height: 1;
 }
 .emoji-bar button:active { transform: scale(0.92); background: var(--surface-2); }
-.emoji-bar button:disabled { opacity: 0.35; }
-.emoji-bar.sent button.chosen { opacity: 1; border-color: var(--person); background: color-mix(in srgb, var(--person) 18%, var(--surface)); }
+.emoji-bar button.chosen { opacity: 1; border-color: var(--person); background: color-mix(in srgb, var(--person) 18%, var(--surface)); }
 .say { display: flex; gap: 8px; margin: 0 0 12px; }
 .say input {
   flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; box-sizing: border-box;
@@ -1188,9 +1187,16 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .say .btn-small { min-height: 44px; }
 .emoji-sent { margin: -6px 0 12px; text-align: center; color: var(--muted); }
 /* What the friend sends: a small note on top, until tapped (TogetherLive) */
-.friend-note {
+.friend-notes {
   position: fixed; z-index: 60; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%);
-  width: min(calc(100% - 24px), 520px); display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px;
+  width: min(calc(100% - 24px), 520px); display: flex; flex-direction: column; gap: 8px;
+}
+.friend-notes-more {
+  align-self: center; margin: 0; padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--border); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.friend-note {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px;
   background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--person) 55%, var(--border)); border-radius: 16px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); color: var(--text); text-align: left; font: inherit;
   animation: note-in 0.25s ease-out;
@@ -1200,7 +1206,7 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .friend-note-text strong { font-size: 0.85rem; color: var(--person); }
 .friend-note-emoji { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
 .friend-note .trophy { position: relative; display: inline-flex; color: #f7c948; flex-shrink: 0; }
-@keyframes note-in { from { opacity: 0; transform: translate(-50%, -12px); } }
+@keyframes note-in { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .friend-note { animation: none; } }
 
 /* Training together: everyone's page side by side (ActiveWorkout) */

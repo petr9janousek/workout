@@ -17,7 +17,7 @@ import { pickFriend, trainingNow } from '../../model/together.js';
 export default function TogetherRow({ onWithFriend }) {
   const { settings } = useData();
   const friend = relayReady ? pickFriend(settings.linkedFriends, settings.togetherWith) : null;
-  const { read } = useFriend(friend, 10000);
+  const { read } = useFriend(friend);
   const training = trainingNow(read);
 
   return (

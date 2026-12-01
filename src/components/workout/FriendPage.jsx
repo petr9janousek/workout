@@ -2,25 +2,23 @@ import { useEffect, useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import { EMOJI } from '../../model/together.js';
 
-// After sending something, the next can go after this long: about how often
-// the friend's phone looks, so everything sent is something they see.
-const COOLDOWN = 5000;
+// How long what was just sent shows as sent.
+const SENT_SHOWN = 2000;
 
 // A linked friend's page in your workout (together.js), around the page
 // itself (children: their workout drawn like yours, read-only, see
 // ActiveWorkout): on top whether it's live, then a message to send: an
-// emoji, or a few words (they pop up big on their phone; never saved).
+// emoji, or a few words (a note on their phone; never saved).
 // Before they join: a note that their phone is asking them to; after they
 // finish: that they did.
 //   training: theirs (trainingNow), or null; joined: they were here (so null = finished)
-//   age: ms since their phone wrote; onSend({ e } or { text }); onAlone(): stop training together
-// After sending, it shows as sent and the rest waits a few seconds.
-export default function FriendPage({ friend, you, training, joined, age, offline, onSend, onAlone, children }) {
+//   here: their app is open now; onSend({ e } or { text }); onAlone(): stop training together
+export default function FriendPage({ friend, you, training, joined, here, offline, onSend, onAlone, children }) {
   const [sent, setSent] = useState(null); // the emoji just sent, or 'text'
   const [text, setText] = useState('');
   useEffect(() => {
     if (!sent) return;
-    const t = setTimeout(() => setSent(null), COOLDOWN);
+    const t = setTimeout(() => setSent(null), SENT_SHOWN);
     return () => clearTimeout(t);
   }, [sent]);
 
@@ -46,21 +44,19 @@ export default function FriendPage({ friend, you, training, joined, age, offline
     );
   }
 
-  const minutes = Math.round((age ?? 0) / 60000);
-  const live = !offline && minutes < 2;
+  const live = here && !offline;
   return (
     <>
       <div className="friend-page-head">
         <span className={live ? 'friend-seen live' : 'friend-seen'}>
-          {offline ? 'No connection' : live ? `Live from ${friend.name}'s phone` : `${friend.name}'s phone: last seen ${minutes} min ago`}
+          {offline ? 'No connection' : live ? `Live from ${friend.name}'s phone` : `${friend.name} is away from the app`}
         </span>
       </div>
-      <div className={sent ? 'emoji-bar sent' : 'emoji-bar'} role="group" aria-label={`Send ${friend.name} an emoji`}>
+      <div className="emoji-bar" role="group" aria-label={`Send ${friend.name} an emoji`}>
         {EMOJI.map((e) => (
           <button
             key={e}
             className={e === sent ? 'chosen' : undefined}
-            disabled={Boolean(sent)}
             onClick={() => {
               setSent(e);
               onSend({ e });
@@ -75,14 +71,14 @@ export default function FriendPage({ friend, you, training, joined, age, offline
         className="say"
         onSubmit={(ev) => {
           ev.preventDefault();
-          if (!text.trim() || sent) return;
+          if (!text.trim()) return;
           setSent('text');
           onSend({ text: text.trim() });
           setText('');
         }}
       >
         <input value={text} onChange={(ev) => setText(ev.target.value)} maxLength={80} placeholder={`Say something to ${friend.name}`} aria-label={`Message to ${friend.name}`} enterKeyHint="send" />
-        <button className="btn btn-primary btn-small" disabled={!text.trim() || Boolean(sent)}>Send</button>
+        <button className="btn btn-primary btn-small" disabled={!text.trim()}>Send</button>
       </form>
       {sent && <p className="emoji-sent small" role="status">Sent to {friend.name}</p>}
       {children}

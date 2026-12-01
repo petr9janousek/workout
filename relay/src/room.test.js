@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleRoom, LIMITS } from './room.js';
+import { changed, handleRoom, LIMITS, presence, welcome } from './room.js';
 
 // Durable Object storage, as far as the room uses it.
 function memory() {
@@ -24,11 +24,12 @@ describe('The relay room', () => {
     });
   });
 
-  it('sends only what changed since the last look', async () => {
+  it('tells a live connection everything first, then each change and who comes and goes', async () => {
     const s = memory();
-    await handleRoom(s, 'PUT', 'a', 'old', 1000);
-    await handleRoom(s, 'PUT', 'b', 'new', 3000);
-    expect((await handleRoom(s, 'GET', undefined, null, 4000, 2000)).slots).toEqual({ a: { at: 1000 }, b: { data: 'new', at: 3000 } });
+    await handleRoom(s, 'PUT', 'a', 'hi', 1000);
+    expect(JSON.parse(await welcome(s, ['a'], 2000))).toEqual({ type: 'slots', now: 2000, slots: { a: { data: 'hi', at: 1000 } }, here: ['a'] });
+    expect(JSON.parse(changed('b', { data: 'yo', at: 3000 }, 3000))).toEqual({ type: 'slot', now: 3000, slot: 'b', box: { data: 'yo', at: 3000 } });
+    expect(JSON.parse(presence('b', false, 4000))).toEqual({ type: 'here', now: 4000, slot: 'b', here: false });
   });
 
   it('removes a slot', async () => {
