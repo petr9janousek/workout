@@ -17,7 +17,7 @@
 // their own (slot + 'p'), written from Home when they change.
 //
 // What a phone writes to its slot (encrypted, see relay.js):
-//   { v: 2, name, training, emoji }
+//   { v: 2, name, training, messages }
 //   training: null, or the workout in progress while it's together with this
 //     friend, everything the friend's phone needs to draw it as one of its own
 //     workout pages (read-only, in the friend's colour):
@@ -26,8 +26,9 @@
 //       exercises: the ones in it, with their ids ({ id, name, type, muscles… })
 //       past:      enough history for "last time" and records (partner.js)
 //       settings:  the ones the workout page uses (RPE, warm-up, stretching…)
-//   emoji: the last one sent, { e: '💪', id, at }; a new id is a new emoji
-//          (only the last one is kept: a burst of them arrives as one)
+//   messages: what was sent to the friend in this workout, oldest first, so
+//          none is lost while their screen is off (up to MESSAGES_KEPT):
+//          { e: '💪' } or { text } or { cheer: true, text }, each with { id, at }
 //
 // Starting together = writing your training to the friend's pair. The
 // friend's Home then shows "Join <you>"; once both phones write a training,
@@ -86,11 +87,15 @@ export function sharedTraining({ workout, exercisesById, workouts, settings }) {
 }
 
 // What to write to your slot. workout: the together workout, or null.
-export const slotData = ({ name, workout = null, exercisesById, workouts = [], settings = DEFAULT_SETTINGS, emoji = null }) => ({
+// 30 messages: far more than a workout needs, and the slot stays well under
+// the relay's size limit (relay/src/room.js: about 7 kB with a workout, 30 long
+// messages add 6).
+export const MESSAGES_KEPT = 30;
+export const slotData = ({ name, workout = null, exercisesById, workouts = [], settings = DEFAULT_SETTINGS, messages = [] }) => ({
   v: 2,
   name,
   training: workout ? sharedTraining({ workout, exercisesById, workouts, settings }) : null,
-  emoji,
+  messages,
 });
 
 // Is the friend training now? read: what readFriend() returned (or null).

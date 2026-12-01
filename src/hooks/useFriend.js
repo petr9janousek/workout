@@ -1,61 +1,77 @@
 // Training together (together.js) while a screen is open:
 //
-//   const { read, offline } = useFriend(friend, 4000);  // their slot, every 4 s
-//   useShareSlot(friend, data);                          // your slot follows `data`
-//   stopSharing(friend, name);                           // the workout is over
-//   useNamesInStep(friend, read);                        // renamed? both phones follow
-//   useShareStats();                                     // Home: your progress numbers to friends
-//   const reads = useFriendsOnce(friends);               // Progress: each friend's slots, once
+//   const { read, here, offline } = useFriend(friend); // their slot, live
+//   useShareSlot(friend, data);                         // your slot follows `data`
+//   stopSharing(friend, name);                          // the workout is over
+//   useNamesInStep(friend, read);                       // renamed? both phones follow
+//   useShareStats();                                    // Home: your progress numbers to friends
+//   const reads = useFriendsOnce(friends);              // Progress: each friend's slots, once
 //
-// Reading pauses while the app is in the background and catches up when it
-// comes back. A write that fails is tried again a few seconds later.
+// The live connection (connectFriend) is open while the app is on screen and
+// closed in the background; it catches up when it comes back. A write or a
+// connection that fails is tried again a few seconds later.
 
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../data/DataProvider.jsx';
-import { readFriend, relayReady, writeSlot, writeStats } from '../data/relay.js';
+import { connectFriend, readFriend, relayReady, writeSlot, writeStats } from '../data/relay.js';
 import { progressStats, slotData } from '../model/together.js';
 
-export function useFriend(friend, every = 4000) {
-  const [read, setRead] = useState(null); // { data, age } | null
+// read: what readFriend() returns; here: their app is open right now;
+// offline: no connection to the relay.
+export function useFriend(friend) {
+  const [read, setRead] = useState(null);
+  const [here, setHere] = useState(false);
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     setRead(null);
+    setHere(false);
     if (!friend || !relayReady) return;
     let stopped = false;
-    let busy = false;
+    let link = null;
     let timer = null;
+    let tries = 0;
+    const got = (r) => {
+      if (stopped) return;
+      tries = 0;
+      setRead(r);
+      setOffline(false);
+    };
 
-    async function tick() {
+    function connect() {
       clearTimeout(timer);
-      if (busy || stopped) return;
-      if (document.visibilityState === 'visible') {
-        busy = true;
-        try {
-          const r = await readFriend(friend);
-          if (!stopped) {
-            setRead(r);
-            setOffline(false);
-          }
-        } catch {
-          if (!stopped) setOffline(true);
-        }
-        busy = false;
-      }
-      if (!stopped) timer = setTimeout(tick, every);
+      if (link || stopped || document.visibilityState !== 'visible') return;
+      link = connectFriend(friend, {
+        read: got,
+        here: (h) => !stopped && setHere(h),
+        closed() {
+          link = null;
+          setHere(false);
+          tries++;
+          // Meanwhile one plain read (also all there is from a relay that can't do live)
+          readFriend(friend).then(got, () => !stopped && setOffline(true));
+          timer = setTimeout(connect, Math.min(2000 * tries, 30000));
+        },
+      });
     }
-    const onVisible = () => document.visibilityState === 'visible' && tick();
+    function onVisible() {
+      if (document.visibilityState === 'visible') return connect();
+      clearTimeout(timer);
+      link?.close();
+      link = null;
+    }
 
-    tick();
+    connect();
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       stopped = true;
       clearTimeout(timer);
+      link?.close();
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [friend?.id, every]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [friend?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { read, offline };
+  return { read, here, offline };
 }
 
 // Which friend this phone is sharing a workout with, remembered so a workout
@@ -77,9 +93,6 @@ export const sharingWith = () => {
   }
 };
 
-// Also sent again every minute while the app is open, so the friend's phone
-// can tell "on their phone now" from "last seen 5 min ago" (screen off).
-const HEARTBEAT = 60000;
 export function useShareSlot(friend, data) {
   const json = data && JSON.stringify(data);
 
@@ -88,28 +101,14 @@ export function useShareSlot(friend, data) {
     if (JSON.parse(json).training) remember(friend.id);
     let stopped = false;
     let timer = null;
-    const send = async () => {
-      if (document.visibilityState === 'visible') {
-        try {
-          await writeSlot(friend, JSON.parse(json));
-        } catch {
-          if (!stopped) timer = setTimeout(send, 5000);
-          return;
-        }
-      }
-      if (!stopped) timer = setTimeout(send, HEARTBEAT);
-    };
-    const onVisible = () => {
-      if (document.visibilityState !== 'visible') return;
-      clearTimeout(timer);
-      send();
-    };
+    const send = () =>
+      writeSlot(friend, JSON.parse(json)).catch(() => {
+        if (!stopped) timer = setTimeout(send, 5000);
+      });
     timer = setTimeout(send, 400); // a burst of changes (typing) goes as one
-    document.addEventListener('visibilitychange', onVisible);
     return () => {
       stopped = true;
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [friend?.id, json]); // eslint-disable-line react-hooks/exhaustive-deps
 }

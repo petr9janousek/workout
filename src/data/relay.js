@@ -7,6 +7,7 @@
 //   newPairId(), newKey()           when two phones link (in the QR code)
 //   await writeSlot(friend, data)   your slot = data (any JSON)
 //   await readFriend(friend)        { data, age, stats, statsAge } of their slots, or null
+//   connectFriend(friend, on)       the same, live: as it changes (see below)
 //   await writeStats(friend, stats) your progress numbers (null: stop sharing them)
 //   await removeSlot(friend)        when unlinking
 //
@@ -61,27 +62,65 @@ export async function writeSlot(friend, data) {
 // The other phone's slots: what it shares (data) and its progress numbers
 // (stats, if it shares them), each with how long ago it was written (ms, by
 // the relay's clock, so the phones' clocks don't matter). null: nothing yet.
-// What was read last is kept, and the relay sends a slot again only when it
-// has changed since (checking every few seconds stays small).
-const lastRead = new Map(); // pair → { since, values: { slot: value } }
-export async function readFriend(friend) {
-  const before = lastRead.get(friend.pair);
-  const { now, slots } = await request(before ? `${friend.pair}?since=${before.since}` : friend.pair);
-  const values = {};
-  let whole = true;
-  for (const [slot, box] of Object.entries(slots)) {
-    if (box.data) values[slot] = await decrypt(box.data, friend.key);
-    else if (before && slot in before.values) values[slot] = before.values[slot];
-    else whole = false; // unchanged but never read here: read everything next time
-  }
-  const newest = Math.max(0, ...Object.values(slots).map((b) => b.at));
-  if (whole) lastRead.set(friend.pair, { since: newest, values });
-  else lastRead.delete(friend.pair);
-
+function view(friend, boxes, now) {
   const slot = theirSlot(friend);
-  if (!(slot in values)) return null;
-  const stats = values[`${slot}p`] ?? null;
-  return { data: values[slot], age: now - slots[slot].at, stats, statsAge: stats ? now - slots[`${slot}p`].at : null };
+  const live = boxes[slot];
+  if (!live) return null;
+  const stats = boxes[`${slot}p`];
+  return { data: live.value, age: now - live.at, stats: stats?.value ?? null, statsAge: stats ? now - stats.at : null };
+}
+const opened = async (friend, box) => ({ value: await decrypt(box.data, friend.key), at: box.at });
+const theirs = (friend, slot) => slot === theirSlot(friend) || slot === `${theirSlot(friend)}p`;
+
+export async function readFriend(friend) {
+  const { now, slots } = await request(friend.pair);
+  const boxes = {};
+  for (const [slot, box] of Object.entries(slots)) if (theirs(friend, slot)) boxes[slot] = await opened(friend, box);
+  return view(friend, boxes, now);
+}
+
+// A live connection to the pair's room: the relay sends the friend's slots
+// when it opens and again each time they change, and says whether their
+// phone is connected right now (has the app open). Nothing is asked for.
+//   on: { read(what readFriend returns), here(true | false), closed() }
+//   returns { close() }; closed() is called only when it drops by itself
+export function connectFriend(friend, on) {
+  const ws = new WebSocket(`${RELAY.replace(/^http/, 'ws')}/v1/pair/${friend.pair}/live/${friend.slot}`);
+  const boxes = {};
+  let offset = 0; // the relay's clock minus this phone's
+  let queue = Promise.resolve(); // messages in order, though opening them takes a moment
+  const show = () => on.read(view(friend, boxes, Date.now() + offset));
+
+  async function handle(message) {
+    if (message === 'pong') return;
+    const m = JSON.parse(message);
+    offset = m.now - Date.now();
+    if (m.type === 'slots') {
+      for (const [slot, box] of Object.entries(m.slots)) if (theirs(friend, slot)) boxes[slot] = await opened(friend, box);
+      on.here(m.here.includes(theirSlot(friend)));
+      show();
+    } else if (m.type === 'slot' && theirs(friend, m.slot)) {
+      if (m.box) boxes[m.slot] = await opened(friend, m.box);
+      else delete boxes[m.slot];
+      show();
+    } else if (m.type === 'here' && m.slot === theirSlot(friend)) on.here(m.here);
+  }
+
+  ws.onmessage = (e) => {
+    queue = queue.then(() => handle(e.data)).catch(() => {});
+  };
+  const ping = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('ping'), 30000); // keeps it open
+  ws.onclose = () => {
+    clearInterval(ping);
+    on.closed();
+  };
+  return {
+    close() {
+      clearInterval(ping);
+      ws.onclose = null;
+      ws.close();
+    },
+  };
 }
 
 export async function writeStats(friend, stats) {

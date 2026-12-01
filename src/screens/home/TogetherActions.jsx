@@ -32,7 +32,7 @@ function TogetherWith({ plan = null, day = null }) {
   const friend = pickFriend(friends, settings.togetherWith);
   const [open, setOpen] = useRemembered('home.together.open', false);
   const [picking, setPicking] = useState(false);
-  const { read } = useFriend(friend, 10000);
+  const { read } = useFriend(friend);
   useNamesInStep(friend, read);
   const invite = trainingNow(read); // the friend is training: Join them
 

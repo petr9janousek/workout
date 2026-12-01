@@ -77,7 +77,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
 
   // The linked friend this workout is shared with, if any (sending and
   // reading happen for the whole app, TogetherLive).
-  const { friend, read, offline, send, cheer } = useTogetherLive();
+  const { friend, read, here, offline, send, cheer } = useTogetherLive();
   const yourName = settings.name || 'Friend';
   const friendTraining = trainingNow(read);
   const theirScope = useMemo(() => friendTraining && friendScope(friendTraining), [friendTraining]);
@@ -226,7 +226,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     (!p.partner || p.partner.turns) && <MovesCard part={part} workout={workout} onChange={(w) => change('me', w)} settings={settings} exercisesById={exercisesById} />;
   const page = (p) =>
     p.friend ? (
-      <FriendPage friend={friend} you={yourName} training={friendTraining} joined={joined} age={read?.age} offline={offline} onSend={send} onAlone={trainAlone}>
+      <FriendPage friend={friend} you={yourName} training={friendTraining} joined={joined} here={here} offline={offline} onSend={send} onAlone={trainAlone}>
         {p.workout && theirPage(p)}
       </FriendPage>
     ) : (

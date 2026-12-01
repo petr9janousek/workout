@@ -5,6 +5,7 @@ import ScanCode from '../../components/ui/ScanCode.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { newKey, newPairId, readFriend, writeSlot } from '../../data/relay.js';
+import { useFriend } from '../../hooks/useFriend.js';
 import { back } from '../../hooks/useRoute.js';
 import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.js';
 import { shareFile } from '../../data/backup.js';
@@ -105,7 +106,7 @@ export function useWaitingLink() {
 }
 
 // Your code. The friend's phone writes its name to the pair after scanning,
-// and this page notices (every 2 s).
+// and this page notices (useFriend: live).
 function MyCode({ name, onLinked }) {
   const pairing = useMemo(() => {
     const p = pendingPairing() || { pair: newPairId(), key: newKey(), slot: 'a', made: Date.now() };
@@ -113,31 +114,17 @@ function MyCode({ name, onLinked }) {
     return p;
   }, []);
   const code = useMemo(() => makeLinkCode({ ...pairing, name }), [pairing, name]);
-  const [offline, setOffline] = useState(false);
+  const { read, offline } = useFriend({ id: pairing.pair, ...pairing });
+  const theirName = read?.data?.name;
 
   useEffect(() => {
-    let stopped = false;
-    let timer = null;
     writeSlot(pairing, slotData({ name, exercisesById: new Map() })).catch(() => {});
-    async function look() {
-      try {
-        const read = await readFriend(pairing);
-        setOffline(false);
-        if (read?.data?.name && !stopped) {
-          setPending(null);
-          return onLinked(newFriend({ ...pairing, name: read.data.name }));
-        }
-      } catch {
-        setOffline(true);
-      }
-      if (!stopped) timer = setTimeout(look, 2000);
-    }
-    look();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
   }, [pairing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!theirName) return;
+    setPending(null);
+    onLinked(newFriend({ ...pairing, name: theirName }));
+  }, [theirName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="card qr-card">

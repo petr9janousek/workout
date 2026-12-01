@@ -2,37 +2,93 @@
 // one Durable Object ("room") per pair of phones.
 //
 //   GET  /v1/health                 "ok"
-//   GET  /v1/pair/<id>[?since=ms]   both slots (unchanged since then: just their time)
+//   GET  /v1/pair/<id>              both slots
 //   PUT  /v1/pair/<id>/<slot>       write your slot (body: the encrypted text)
 //   DELETE /v1/pair/<id>/<slot>     remove your slot (unlinking)
+//   GET  /v1/pair/<id>/live/<slot>  a live connection (WebSocket) for the phone
+//                                   with that slot: the other slots as they
+//                                   change, and who's connected (room.js)
 //
 // <id> is a long random id made by the phones when they link; knowing it is
 // what lets you in, and everything stored is encrypted with a key the
 // server never sees.
 
-import { handleRoom, RoomError } from './room.js';
+import { changed, handleRoom, presence, RoomError, welcome } from './room.js';
 
 const PAIR = /^[A-Za-z0-9_-]{22,64}$/;
+const SLOT = /^[a-z0-9]{1,12}$/;
 const FORGET_AFTER = 60 * 24 * 3600 * 1000; // a room unused this long is wiped
 
 export class Room {
   constructor(state) {
     this.state = state;
+    // The phones send "ping" now and then to keep the connection open; the
+    // answer comes without waking the room (and without counting).
+    state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
   async fetch(request) {
-    const url = new URL(request.url);
-    const slot = url.pathname.split('/')[4];
+    const [, , , , part, liveSlot] = new URL(request.url).pathname.split('/');
+    if (part === 'live') return this.connect(liveSlot);
     try {
       const body = request.method === 'PUT' ? await request.text() : null;
-      const since = Number(url.searchParams.get('since')) || 0;
-      const result = await handleRoom(this.state.storage, request.method, slot, body, Date.now(), since);
-      if (request.method !== 'GET') await this.state.storage.setAlarm(Date.now() + FORGET_AFTER);
+      const result = await handleRoom(this.state.storage, request.method, part, body, Date.now());
+      if (request.method !== 'GET') {
+        await this.state.storage.setAlarm(Date.now() + FORGET_AFTER);
+        const box = request.method === 'PUT' ? { data: body, at: result.at } : null;
+        this.tell(changed(part, box, Date.now()), part);
+      }
       return Response.json(result);
     } catch (err) {
       if (err instanceof RoomError) return Response.json({ error: err.message }, { status: err.status });
       throw err;
     }
+  }
+
+  // A live connection, kept by the room while it sleeps (hibernation): tagged
+  // with the phone's slot, so a change goes to the other phones only.
+  async connect(slot) {
+    if (!SLOT.test(slot || '')) return new Response('bad slot', { status: 400 });
+    const [phone, room] = Object.values(new WebSocketPair());
+    this.state.acceptWebSocket(room, [slot]);
+    room.send(await welcome(this.state.storage, this.connected(), Date.now()));
+    this.tell(presence(slot, true, Date.now()), slot);
+    return new Response(null, { status: 101, webSocket: phone });
+  }
+
+  connected() {
+    return [...new Set(this.state.getWebSockets().flatMap((ws) => this.state.getTags(ws)))];
+  }
+
+  // To every live connection but those of `from`.
+  tell(message, from) {
+    for (const ws of this.state.getWebSockets()) {
+      if (this.state.getTags(ws).includes(from)) continue;
+      try {
+        ws.send(message);
+      } catch {
+        // closing already
+      }
+    }
+  }
+
+  async webSocketMessage() {
+    // nothing to do: the phones write with PUT, and pings are answered above
+  }
+
+  async webSocketClose(ws) {
+    const [slot] = this.state.getTags(ws);
+    try {
+      ws.close();
+    } catch {
+      // already closed
+    }
+    const stillHere = this.state.getWebSockets(slot).some((other) => other !== ws);
+    if (!stillHere) this.tell(presence(slot, false, Date.now()), slot);
+  }
+
+  async webSocketError(ws) {
+    await this.webSocketClose(ws);
   }
 
   async alarm() {
@@ -62,12 +118,11 @@ export default {
     if (!ok) return new Response('origin not allowed', { status: 403, headers });
 
     const [, version, what, id] = new URL(request.url).pathname.split('/');
-    let response;
-    if (version === 'v1' && what === 'health') response = new Response('ok');
-    else if (version === 'v1' && what === 'pair' && PAIR.test(id || '')) {
-      response = await env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(request);
-    } else response = new Response('not found', { status: 404 });
+    if (version === 'v1' && what === 'health') return new Response('ok', { headers });
+    if (version !== 'v1' || what !== 'pair' || !PAIR.test(id || '')) return new Response('not found', { status: 404, headers });
 
+    const response = await env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(request);
+    if (response.webSocket) return response; // a live connection goes back as it is
     const out = new Response(response.body, response);
     for (const [k, v] of Object.entries(headers)) out.headers.set(k, v);
     out.headers.set('Cache-Control', 'no-store');

@@ -9,13 +9,13 @@ import { showPerson } from '../workout/ActiveWorkout.jsx';
 
 // Joining a linked friend's workout (together.js), from Join on Home:
 // #/home/together/join/<friend id>. While the friend isn't training yet, it
-// waits (checking every 3 s), so it doesn't matter who taps first.
+// waits (live), so it doesn't matter who taps first.
 // Joining starts your own workout: your plan's next day, the friend's
 // exercises, or an empty one.
 export default function JoinFriend({ friendId }) {
   const { settings, activePlan, workouts, actions } = useData();
   const friend = settings.linkedFriends.find((f) => f.id === friendId);
-  const { read, offline } = useFriend(friend, 3000);
+  const { read, offline } = useFriend(friend);
   const training = trainingNow(read);
 
   if (!friend) {
