@@ -76,15 +76,6 @@ export default function Home() {
 
       <RecentRecords />
 
-      <LinkCard
-        className="friends-link"
-        icon="people"
-        title="Friends"
-        sub={settings.linkedFriends.length ? settings.linkedFriends.map((f) => f.name).join(', ') : relayReady ? 'Train together, each on your own phone' : 'Train together on one phone'}
-        onClick={() => go('home', 'friends')}
-      />
-      <LinkCard className="settings-link" icon="settings" title="Settings" sub="Backup, rest time, progression and more" onClick={() => go('home', 'settings')} />
-
       <Tour id="home" steps={HOME_TOUR} />
     </div>
   );
@@ -96,13 +87,12 @@ const HOME_TOUR = [
   { target: '.plan-hero-more', text: "Its exercises, and whether to do the warm-up, the healthy extras and stretching. The ticks are remembered." },
   { target: '.plan-hero .btn-big', text: 'At the gym, start it here.' },
   {
-    target: relayReady ? '.together-start, .together-link' : '.friends-link',
+    target: '.together-start, .together-link',
     text: relayReady
       ? 'Training with a friend? Link your phones once. Then one taps Start together, the other Join: you each log your own workout and see each other’s sets.'
       : 'Training with someone? One phone can log you both: in the workout, Train together on top. Their workout goes to their phone afterwards.',
   },
   { target: '.start-actions', text: 'Or start an empty workout and pick exercises as you go. Runs, swims and other activities go in Log activity.' },
-  { target: '.settings-link', text: 'Settings: your name, rest time, how the suggestions work, and backups. Everything is only on this phone, so save a backup now and then.' },
   { target: '.tabbar .tab:nth-child(2)', text: 'Now tap Progress to see where your training shows up.', tap: true },
 ];
 

@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import ChipGroup from '../../components/ui/ChipGroup.jsx';
 import CardTitle from '../../components/ui/CardTitle.jsx';
 import BackupSettings from './BackupSettings.jsx';
 import { APP_VERSION } from '../../version.js';
-import BackButton from '../../components/ui/BackButton.jsx';
+import FriendsSection from './FriendsSection.jsx';
+import TogetherScreen from '../home/TogetherScreen.jsx';
 import { openTab } from '../../hooks/useRoute.js';
 import { useData } from '../../data/DataProvider.jsx';
 import { PROGRESSION_MODES } from '../../model/progression.js';
@@ -12,18 +12,24 @@ import { formatClock } from '../../model/format.js';
 import { STRETCHING } from '../../model/warmup.js';
 import { WARMUP_HINT, STRETCH_HINT } from '../../components/workout/MovesCard.jsx';
 
-// Settings, opened from the bottom of Home.
-// Address: #/home/settings
-export default function SettingsScreen() {
+// The Settings tab. Addresses (after #/settings):
+//   (nothing)        Friends (a fold), then everything you can set
+//   together/…       linking a friend, the one-phone codes (TogetherScreen)
+export default function SettingsScreen({ path = [] }) {
+  if (path[0] === 'together') return <TogetherScreen path={path.slice(1)} from="settings" />;
+  return <Settings />;
+}
+
+function Settings() {
   const { settings } = useData();
   const mode = PROGRESSION_MODES.find((m) => m.id === settings.progression);
 
   return (
     <div>
-      <BackButton label="Home" fallback={['home']} />
       <h1>Settings</h1>
 
-      <NameSetting />
+      <FriendsSection />
+
 
       <Setting
         name="body"
@@ -105,7 +111,7 @@ export default function SettingsScreen() {
         hint={
           <>
             How much heavier the app suggests when you're ready to go up. Auto suits the weight: +1 kg under 10 kg,
-            +2 kg under 25 kg, +2.5 kg under 80 kg, then +5 kg. An exercise can have its own jump: Exercises, open it, Edit.
+            +2 kg under 25 kg, +2.5 kg under 80 kg, then +5 kg. An exercise can have its own jump: Plans → Exercises, open it, Edit.
           </>
         }
       />
@@ -157,26 +163,6 @@ function ShowTourAgain() {
     >
       Show the walkthrough again
     </button>
-  );
-}
-
-// Your name or nickname, for training together (partner.js). Saved when you
-// leave the field.
-function NameSetting() {
-  const { settings, actions } = useData();
-  const [name, setName] = useState(settings.name);
-  return (
-    <section className="card">
-      <CardTitle title="Your name" hint="Only for training together: when someone logs your sets on their phone, it shows whose are whose." />
-      <input
-        className="search"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onBlur={() => name.trim() !== settings.name && actions.setSetting('name', name.trim())}
-        placeholder="Name or nickname"
-        aria-label="Your name"
-      />
-    </section>
   );
 }
 

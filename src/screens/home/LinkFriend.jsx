@@ -3,20 +3,21 @@ import BackButton from '../../components/ui/BackButton.jsx';
 import QrCode from '../../components/ui/QrCode.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import Icon from '../../components/ui/Icon.jsx';
+import Segmented from '../../components/ui/Segmented.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { loadLocal, saveLocal } from '../../data/local.js';
 import { newKey, newPairId, readFriend, writeSlot } from '../../data/relay.js';
 import { useFriend } from '../../hooks/useFriend.js';
-import { back } from '../../hooks/useRoute.js';
+import { back, TAB_LABELS } from '../../hooks/useRoute.js';
 import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.js';
 import { DAY } from '../../model/calendar.js';
 import { shareFile } from '../../data/backup.js';
 
 // Linking a friend for training together on two phones (together.js), once:
 // one phone shows its code, the other scans it, and both remember each other.
-// (The friends linked so far are on the Friends page.)
-// #/home/together/link
-export default function LinkFriend() {
+// (The friends linked so far are in Settings → Friends.)
+// #/home/together/link or #/settings/together/link (from: the tab it's in)
+export default function LinkFriend({ from = 'home' }) {
   const { settings, actions } = useData();
   const [mode, setMode] = useState('code'); // 'code' | 'scan'
   const [linked, setLinked] = useState(null); // the friend just linked
@@ -31,10 +32,10 @@ export default function LinkFriend() {
 
   return (
     <div className="together link-friend">
-      <BackButton label="Home" fallback={['home']} />
+      <BackButton label={TAB_LABELS[from]} fallback={[from]} />
       <h1>Link a friend</h1>
       <p className="lead">Once, then you start together with one tap, each on your own phone. One of you shows the code, the other scans it.</p>
-      <p className="muted small">You also see a few of each other's progress numbers in Progress (this week, streak, records). Each of you can turn that off in Friends.</p>
+      <p className="muted small">You also see a few of each other's progress numbers in Progress (this week, streak, records). Each of you can turn that off in Settings → Friends.</p>
 
       {!settings.name ? (
         <section className="card welcome-step">
@@ -50,14 +51,19 @@ export default function LinkFriend() {
           <span className="link-done-icon"><Icon name="check" size={28} /></span>
           <h2>Linked with {linked.name}</h2>
           <p className="muted small">Next time: Start together, under Start on Home. {linked.name}'s Join button then says “Join {settings.name}”.</p>
-          <button className="btn btn-primary btn-wide" onClick={() => back('home')}>Done</button>
+          <button className="btn btn-primary btn-wide" onClick={() => back(from)}>Done</button>
         </section>
       ) : (
         <>
-          <div className="segmented" role="group" aria-label="Show or scan">
-            <button aria-pressed={mode === 'code'} onClick={() => setMode('code')}><Icon name="qr" size={18} /> My code</button>
-            <button aria-pressed={mode === 'scan'} onClick={() => setMode('scan')}><Icon name="scan" size={18} /> Scan theirs</button>
-          </div>
+          <Segmented
+            label="Show or scan"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'code', label: 'My code', icon: 'qr' },
+              { value: 'scan', label: 'Scan theirs', icon: 'scan' },
+            ]}
+          />
           {mode === 'code' ? <MyCode name={settings.name} onLinked={keep} /> : <ScanTheirs name={settings.name} known={settings.linkedFriends} onLinked={keep} />}
         </>
       )}

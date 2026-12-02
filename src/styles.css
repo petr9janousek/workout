@@ -1084,8 +1084,13 @@ h1, h2, .day-title { text-wrap: balance; }
 .together-row .friend-avatar { width: 22px; height: 22px; font-size: 0.75rem; }
 .together-row .live-dot { width: 9px; height: 9px; right: -3px; bottom: -3px; }
 /* Friends (Home → Friends) */
-.friends .friend-card { display: flex; flex-direction: column; gap: 12px; }
+/* Settings → Friends: each friend, between lines */
+.friends { display: flex; flex-direction: column; gap: 12px; }
+.friends > p { margin: 0; }
+.friends-name { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.friends .friend-card { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 .friends .friend-row { padding: 0; border: 0; }
+.friends-one-phone { display: flex; flex-direction: column; gap: 8px; }
 .friend-colors { display: flex; gap: 10px; }
 .swatch {
   width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid transparent;
@@ -1093,8 +1098,7 @@ h1, h2, .day-title { text-wrap: balance; }
 }
 .swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--swatch); }
 .friend-share-label { margin: 0 0 -4px; color: var(--muted); }
-.friends-section { margin: 28px 0 4px; font-size: 1.1rem; }
-.friends > .muted { margin: 0 0 12px; }
+.friends-section { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 1rem; }
 /* Progress: you next to friends */
 .friends-stats-scroll { overflow-x: auto; margin: 0 -4px; }
 .friends-stats table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
