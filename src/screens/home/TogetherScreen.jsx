@@ -4,25 +4,26 @@ import QrCode from '../../components/ui/QrCode.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { shareFile } from '../../data/backup.js';
-import { openTab } from '../../hooks/useRoute.js';
+import { openTab, TAB_LABELS } from '../../hooks/useRoute.js';
 import { makePass } from '../../model/partner.js';
 import LinkFriend from './LinkFriend.jsx';
 import JoinFriend from './JoinFriend.jsx';
 
-// Train together, the pages behind the buttons on Home (TogetherActions):
+// Train together, the pages behind the buttons on Home (TogetherActions) and
+// in Settings → Friends (from: which tab, for Back):
 //   #/home/together/link                link a friend for two phones (together.js)
 //   #/home/together/join/<friend id>    join a linked friend's workout
 //   #/home/together/code/<day id|none>  one phone: your code for the other phone (partner.js)
 //   #/home/together/get                 one phone: after training, get your workout from their phone
-export default function TogetherScreen({ path = [] }) {
+export default function TogetherScreen({ path = [], from = 'home' }) {
   const [page, id] = path;
-  if (page === 'link') return <LinkFriend />;
+  if (page === 'link') return <LinkFriend from={from} />;
   if (page === 'join') return <JoinFriend friendId={id} />;
-  if (page === 'get') return <GetWorkout />;
-  return <ShowCode dayId={page === 'code' && id !== 'none' ? id : null} />;
+  if (page === 'get') return <GetWorkout from={from} />;
+  return <ShowCode dayId={page === 'code' && id !== 'none' ? id : null} from={from} />;
 }
 
-function ShowCode({ dayId }) {
+function ShowCode({ dayId, from }) {
   const { settings, activePlan, workouts, exercisesById, actions } = useData();
   const day = activePlan?.days.find((d) => d.id === dayId) || null;
   const [name, setName] = useState(settings.name);
@@ -35,7 +36,7 @@ function ShowCode({ dayId }) {
 
   return (
     <div className="together">
-      <BackButton label="Home" fallback={['home']} />
+      <BackButton label={TAB_LABELS[from]} fallback={[from]} />
       <h1>My code</h1>
 
       {pass ? (
@@ -67,7 +68,7 @@ function ShowCode({ dayId }) {
   );
 }
 
-function GetWorkout() {
+function GetWorkout({ from }) {
   const { settings, actions } = useData();
 
   function receive(data) {
@@ -81,7 +82,7 @@ function GetWorkout() {
 
   return (
     <div className="together">
-      <BackButton label="Home" fallback={['home']} />
+      <BackButton label={TAB_LABELS[from]} fallback={[from]} />
       <h1>Get my workout</h1>
       <p className="lead">On their phone, after finishing: open your workout's code, and point this camera at it.</p>
       <ScanCode onData={receive} />

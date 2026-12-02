@@ -1,8 +1,8 @@
-import BackButton from '../../components/ui/BackButton.jsx';
+import { useState } from 'react';
 import ChipGroup from '../../components/ui/ChipGroup.jsx';
+import FoldCard from '../../components/ui/FoldCard.jsx';
 import FriendAvatar from '../../components/ui/FriendAvatar.jsx';
 import Icon from '../../components/ui/Icon.jsx';
-import LinkCard from '../../components/ui/LinkCard.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { relayReady, removeSlot } from '../../data/relay.js';
 import { go } from '../../hooks/useRoute.js';
@@ -10,14 +10,13 @@ import { FRIEND_COLORS, friendColor } from '../../model/together.js';
 import { nextDayIndex } from '../../model/plans.js';
 import { shortWhen } from '../../model/format.js';
 
-// Friends (Home → Friends): who you train with.
-// With the relay: your linked friends, each with their colour (how they look
+// Settings → Friends, a fold: who you train with. First your name (how
+// friends and training partners see you). With the relay: your linked friends, each with their colour (how they look
 // on this phone), whether they get your progress numbers (Progress shows
 // theirs next to yours), and Unlink; then Link a friend.
 // Always: training on someone else's phone (one phone for both, partner.js):
 // your code for their phone, and getting your workout from it afterwards.
-// #/home/friends
-export default function FriendsScreen() {
+export default function FriendsSection() {
   const { settings, activePlan, workouts, actions } = useData();
   const friends = settings.linkedFriends;
   const day = activePlan?.days.length ? activePlan.days[nextDayIndex(activePlan, workouts)] : null;
@@ -31,41 +30,65 @@ export default function FriendsScreen() {
   }
 
   return (
-    <div className="friends">
-      <BackButton label="Home" fallback={['home']} />
-      <h1>Friends</h1>
+    <FoldCard id="friends" title="Friends" count={friends.length || null}>
+      <div className="friends">
+        <YourName />
+        {relayReady && (
+          <>
+            <p className="muted small">
+              {friends.length
+                ? 'Train together, each on your own phone: Start together or Join, under Start on Home.'
+                : 'Link a friend once, and you train together each on your own phone, seeing each other’s sets.'}
+            </p>
+            {friends.map((f) => (
+              <Friend key={f.id} friend={f} friends={friends} onChange={(c) => change(f, c)} onUnlink={() => unlink(f)} />
+            ))}
+            <button className={friends.length ? 'btn btn-secondary btn-wide' : 'btn btn-primary btn-wide'} onClick={() => go('settings', 'together', 'link')}>
+              <Icon name="link" size={18} /> Link a friend
+            </button>
+          </>
+        )}
 
-      {relayReady && (
-        <>
-          <p className="lead">
-            {friends.length
-              ? 'Train together, each on your own phone: Start together or Join, under Start on Home.'
-              : 'Link a friend once, and you train together each on your own phone, seeing each other’s sets.'}
-          </p>
-          {friends.map((f) => (
-            <FriendCard key={f.id} friend={f} friends={friends} onChange={(c) => change(f, c)} onUnlink={() => unlink(f)} />
-          ))}
-          <button className={friends.length ? 'btn btn-secondary btn-wide' : 'btn btn-primary btn-wide'} onClick={() => go('home', 'together', 'link')}>
-            <Icon name="link" size={18} /> Link a friend
+        <h3 className="friends-section">On one phone</h3>
+        <p className="muted small">One phone logs you both. On the phone that logs: in the workout, Train together → On this phone. On the other one:</p>
+        <div className="friends-one-phone">
+          <button className="btn btn-secondary btn-wide" onClick={() => go('settings', 'together', 'code', day?.id ?? 'none')}>
+            <Icon name="qr" size={18} /> Show my code
           </button>
-        </>
-      )}
+          <button className="btn btn-secondary btn-wide" onClick={() => go('settings', 'together', 'get')}>
+            <Icon name="scan" size={18} /> Get my workout
+          </button>
+        </div>
+      </div>
+    </FoldCard>
+  );
+}
 
-      <h2 className="friends-section">On one phone</h2>
-      <p className="muted small">
-        One phone logs you both. On the phone that logs: in the workout, Train together → On this phone. On the other one:
-      </p>
-      <LinkCard icon="qr" title="Show my code" sub="Their phone logs your plan's day too" onClick={() => go('home', 'together', 'code', day?.id ?? 'none')} />
-      <LinkCard icon="scan" title="Get my workout" sub="After training on their phone" onClick={() => go('home', 'together', 'get')} />
-    </div>
+// Saved when you leave the field.
+function YourName() {
+  const { settings, actions } = useData();
+  const [name, setName] = useState(settings.name);
+  return (
+    <label className="friends-name">
+      <span className="small">
+        <strong>Your name</strong> <span className="muted">· how friends and partners see you</span>
+      </span>
+      <input
+        className="search"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onBlur={() => name.trim() !== settings.name && actions.setSetting('name', name.trim())}
+        placeholder="Name or nickname"
+      />
+    </label>
   );
 }
 
 // One friend: their colour, sharing your progress numbers, Unlink.
-function FriendCard({ friend, friends, onChange, onUnlink }) {
+function Friend({ friend, friends, onChange, onUnlink }) {
   const color = friendColor(friend, friends);
   return (
-    <section className="card friend-card">
+    <div className="friend-card">
       <div className="friend-row">
         <FriendAvatar friend={friend} friends={friends} big />
         <span className="friend-row-text">
@@ -90,6 +113,6 @@ function FriendCard({ friend, friends, onChange, onUnlink }) {
         value={friend.shareProgress !== false}
         onChange={(v) => onChange({ shareProgress: v })}
       />
-    </section>
+    </div>
   );
 }

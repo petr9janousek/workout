@@ -6,19 +6,22 @@
 // goes back to the previous screen instead of closing the app.
 //
 //   const { tab, path, go, switchTab, openTab, back } = useRoute();
-//   tab:  'home' | 'progress' | 'plans' | 'exercises'
+//   tab:  'home' | 'progress' | 'plans' | 'settings'
 //   path: the rest of the address, as a list: ['workout', 'abc123']
 
 import { useEffect, useState } from 'react';
 
-export const TABS = ['home', 'progress', 'plans', 'exercises'];
+export const TABS = ['home', 'progress', 'plans', 'settings'];
+export const TAB_LABELS = { home: 'Home', progress: 'Progress', plans: 'Plans', settings: 'Settings' };
 
-// Addresses from before v0.12 (bookmarks, an app reopened on an old page).
+// Older addresses (bookmarks, an app reopened on an old page): before v0.12,
+// and the Exercises tab, Settings and Friends from before they moved.
 function upgrade(parts) {
   const [first, ...rest] = parts;
-  if (first === 'workout') return rest[0] === 'plans' || rest[0] === 'exercises' ? rest : ['home', ...rest];
+  if (first === 'workout') return rest[0] === 'plans' || rest[0] === 'exercises' ? upgrade(rest) : ['home', ...rest];
   if (first === 'history') return rest.length ? ['progress', 'workout', ...rest] : ['progress'];
-  if (first === 'settings') return ['home', 'settings'];
+  if (first === 'exercises') return rest[0] === 'move' ? ['plans', ...rest] : rest.length ? ['plans', 'exercise', ...rest] : ['plans'];
+  if (first === 'home' && (rest[0] === 'settings' || rest[0] === 'friends')) return ['settings'];
   return parts;
 }
 

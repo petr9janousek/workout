@@ -4,11 +4,9 @@ import Welcome from './Welcome.jsx';
 import FinishSummary from './FinishSummary.jsx';
 import ActiveWorkout from '../workout/ActiveWorkout.jsx';
 import ActivityForm from '../activities/ActivityForm.jsx';
-import SettingsScreen from '../settings/SettingsScreen.jsx';
 import ExercisePage from '../exercises/ExercisePage.jsx';
 import MovePage from '../exercises/MovePage.jsx';
 import TogetherScreen from './TogetherScreen.jsx';
-import FriendsScreen from './FriendsScreen.jsx';
 import HandOverScreen from './HandOverScreen.jsx';
 import PartnerJoin from '../workout/PartnerJoin.jsx';
 
@@ -20,8 +18,6 @@ import PartnerJoin from '../workout/PartnerJoin.jsx';
 //   move/<id>              a warm-up move or stretch from the workout's checklist
 //   done/<workout id>       the summary right after finishing
 //   activity                log a run, a swim…
-//   settings
-//   friends                 linked friends, and training on one phone (FriendsScreen)
 //   together[/…]            train together: start, show your code, get your workout (see TogetherScreen)
 //   partner                 add a training partner to the workout in progress
 //   send/<id>               a partner's finished workout, as a code for her phone
@@ -29,10 +25,8 @@ export default function HomeScreen({ path }) {
   const { activeWorkout, workouts, plans, settings } = useData();
   const [first, second] = path;
 
-  if (first === 'settings') return <SettingsScreen />;
   if (first === 'activity') return <ActivityForm />;
   if (first === 'together') return <TogetherScreen path={path.slice(1)} />;
-  if (first === 'friends') return <FriendsScreen />;
   if (first === 'send') return <HandOverScreen id={second} />;
   if (first === 'partner' && activeWorkout) return <PartnerJoin workout={activeWorkout} />;
   if (first === 'done') return <FinishSummary workoutId={second} />;

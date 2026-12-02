@@ -12,13 +12,14 @@ import { MOVES, doseOf } from '../../model/warmup.js';
 
 // The walkthrough's last part (Tour.jsx).
 const EXERCISES_TOUR = [
-  { target: '.screen > div > .search', text: 'Find any exercise by name. A name that isn\u2019t here becomes a new exercise of your own.' },
+  { target: '.exercise-search', text: 'Find any exercise by name. A name that isn\u2019t here becomes a new exercise of your own.' },
   { target: '.filter-row', text: 'Or pick a muscle to see the exercises for it, the main ones first.' },
   { target: '.library-item', text: 'Tap an exercise for how to do it: three tips, the common mistake and a video. Your progress on it is one tap further.' },
+  { target: '.tabbar .tab:nth-child(4)', text: 'Settings: your name, friends, rest time, how the suggestions work, and backups. Everything is only on this phone, so save a backup now and then.' },
   { target: '.tabbar .tab:nth-child(1)', text: "That's it. Your next workout waits on Home. In Settings you can show this walkthrough again." },
 ];
 
-// The Exercises tab: everything in the app, searchable and filterable by
+// Plans → Exercises (PlansHome): everything in the app, searchable and filterable by
 // muscle. Tap an exercise to see how to do it and your progress; type a new
 // name to create one.
 export default function ExerciseLibrary() {
@@ -33,13 +34,11 @@ export default function ExerciseLibrary() {
   const list = moving ? [] : findExercises(exercises, { query, muscle, musclesOf });
   const moves = moving || (q && !muscle) ? MOVES.filter((m) => m.name.toLowerCase().includes(q)) : [];
   const exactMatch = [...exercises, ...MOVES].some((e) => e.name.toLowerCase() === q);
-  const open = (exercise) => go('exercises', exercise.id);
+  const open = (exercise) => go('plans', 'exercise', exercise.id);
 
   return (
-    <div>
-      <h1>Exercises</h1>
-
-      <input className="search" placeholder="Search, or type a new exercise" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search exercises" />
+    <>
+      <input className="search exercise-search" placeholder="Search, or type a new exercise" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search exercises" />
 
       <div className="filter-row" role="radiogroup" aria-label="Filter by muscle">
         {[{ id: null, label: 'All' }, { id: 'moves', label: 'Warm-up & stretch' }, ...MUSCLES].map((m) => (
@@ -87,7 +86,7 @@ export default function ExerciseLibrary() {
 
       {moves.length > 0 && <MoveList moves={moves} titled={!moving} />}
       <Tour id="exercises" steps={EXERCISES_TOUR} />
-    </div>
+    </>
   );
 }
 
@@ -107,7 +106,7 @@ function MoveList({ moves, titled }) {
           <ul className="library">
             {list.map((m) => (
               <li key={m.id}>
-                <button className="library-item" onClick={() => go('exercises', 'move', m.id)}>
+                <button className="library-item" onClick={() => go('plans', 'move', m.id)}>
                   <span className="library-text">
                     <strong>{m.name}</strong>
                     <span className="muted small">{m.muscles.map(muscleLabel).join(', ') || 'The whole body'}</span>

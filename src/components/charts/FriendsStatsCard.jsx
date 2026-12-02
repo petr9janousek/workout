@@ -33,7 +33,7 @@ export default function FriendsStatsCard() {
     <section className="card friends-stats">
       <CardTitle
         title="You and friends"
-        hint="The friends who share their progress with you (Home → Friends). Their numbers come from their phone whenever they open the app. Strength: how much the best set of each exercise changed, compared with the 4 weeks before."
+        hint="The friends who share their progress with you (Settings → Friends). Their numbers come from their phone whenever they open the app. Strength: how much the best set of each exercise changed, compared with the 4 weeks before."
       />
       <div className="friends-stats-scroll">
         <table>

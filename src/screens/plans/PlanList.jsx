@@ -19,7 +19,7 @@ const PLANS_TOUR = [
   { target: '.screen .link-card', text: 'Your plans. Tap one to change its days and exercises, or to make it the one on Home.' },
   { target: '.plans-library', text: 'Ready-made plans for 2 to 6 days a week, with healthy extras for core, grip and balance.' },
   { target: '.plans-new', text: 'Or make your own: name it, then add exercises to each day.' },
-  { target: '.tabbar .tab:nth-child(4)', text: 'Last one: tap Exercises.', tap: true },
+  { target: '.plans-switch button:nth-child(2)', text: 'Now tap Exercises, for every exercise and how to do it.', tap: true },
 ];
 
 export default function PlanList() {
@@ -41,9 +41,7 @@ export default function PlanList() {
   }
 
   return (
-    <div>
-      <h1>Plans</h1>
-
+    <>
       <h2 className="section-title">My plans</h2>
       {plans.length === 0 && <p className="empty">No plans yet. Pick a ready-made one or make your own.</p>}
       {plans.map((plan) => (
@@ -72,7 +70,7 @@ export default function PlanList() {
       <Tour id="plans" steps={PLANS_TOUR} />
 
       <RecentWorkouts />
-    </div>
+    </>
   );
 }
 

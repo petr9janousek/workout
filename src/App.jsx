@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import { DataProvider, useData } from './data/DataProvider.jsx';
 import { useForgottenWorkout } from './hooks/useForgottenWorkout.js';
-import { useRoute, TABS } from './hooks/useRoute.js';
+import { useRoute, TABS, TAB_LABELS } from './hooks/useRoute.js';
 import { useNow } from './hooks/useNow.js';
 import Icon from './components/ui/Icon.jsx';
 import RestTimer from './components/workout/RestTimer.jsx';
@@ -13,11 +13,10 @@ import TogetherLive from './components/workout/TogetherLive.jsx';
 import HomeScreen from './screens/home/HomeScreen.jsx';
 import ProgressScreen from './screens/progress/ProgressScreen.jsx';
 import PlansScreen from './screens/plans/PlansScreen.jsx';
-import ExercisesScreen from './screens/exercises/ExercisesScreen.jsx';
+import SettingsScreen from './screens/settings/SettingsScreen.jsx';
 import { formatClock } from './model/format.js';
 
-const SCREENS = { home: HomeScreen, progress: ProgressScreen, plans: PlansScreen, exercises: ExercisesScreen };
-const LABELS = { home: 'Home', progress: 'Progress', plans: 'Plans', exercises: 'Exercises' };
+const SCREENS = { home: HomeScreen, progress: ProgressScreen, plans: PlansScreen, settings: SettingsScreen };
 
 export default function App() {
   return (
@@ -68,7 +67,7 @@ function Shell() {
             ) : (
               <>
                 <Icon name={t} />
-                <span>{LABELS[t]}</span>
+                <span>{TAB_LABELS[t]}</span>
               </>
             )}
           </button>
