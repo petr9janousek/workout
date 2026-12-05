@@ -6,7 +6,7 @@ import FriendsSection from './FriendsSection.jsx';
 import TogetherScreen from '../home/TogetherScreen.jsx';
 import { openTab } from '../../hooks/useRoute.js';
 import { useData } from '../../data/DataProvider.jsx';
-import { PROGRESSION_MODES } from '../../model/progression.js';
+import { PROGRESSION_MODES, REP_RANGES } from '../../model/progression.js';
 import { WEIGHT_STEPS, REST_OPTIONS } from '../../model/settings.js';
 import { formatClock } from '../../model/format.js';
 import { STRETCHING } from '../../model/warmup.js';
@@ -23,13 +23,13 @@ export default function SettingsScreen({ path = [] }) {
 function Settings() {
   const { settings } = useData();
   const mode = PROGRESSION_MODES.find((m) => m.id === settings.progression);
+  const range = REP_RANGES.find((r) => r.id === settings.repRange);
 
   return (
     <div>
       <h1>Settings</h1>
 
       <FriendsSection />
-
 
       <Setting
         name="body"
@@ -70,8 +70,8 @@ function Settings() {
         options={onOff('Show RPE column', 'Hide')}
         hint={
           <>
-            Rate each set from 1 to 10: 10 = couldn't do another rep, 9 = one left in the tank, 8 = two left.
-            Optional. When filled in, it makes the "try heavier" suggestions smarter.
+            How hard a set was, by the reps you had left: 10 = not one more, 9 = one left, 8 = two left, 7 = three left.
+            Optional. When filled in, the suggestions go up faster after easy sets and wait when you were at your limit.
           </>
         }
       />
@@ -82,10 +82,24 @@ function Settings() {
         options={PROGRESSION_MODES.map((m) => ({ value: m.id, label: m.label }))}
         hint={
           <>
-            {mode?.help}{' '}In every style: after a set at RPE 9.5+ it suggests repeating; a set 4+ reps above the time before means the weight got
-            easy, so it goes heavier; and if your reps drop twice in a row, or stop improving for 4 sessions, it suggests going a step
-            lighter. The suggestion is filled in grey: tick ✓ to take it, type what you really did, or tap the line above the sets for
-            "Same as last time instead".
+            {mode?.help}{' '}In both: your sets are planned from the weight you did most sets with, and how many reps you had left. When most sets
+            were at RPE 9.5+, or your reps dropped, it suggests the same again; a clearly weaker day is taken as an off day; two weak
+            sessions in a row, or 4 without progress, mean a step lighter. The suggestion is filled in grey: tick ✓ to take it, type what
+            you really did, or tap the line above the sets for "Same as last time instead".
+          </>
+        }
+      />
+
+      <Setting
+        name="repRange"
+        title="Rep range"
+        label="Reps to aim for"
+        options={REP_RANGES.map((r) => ({ value: r.id, label: r.label }))}
+        hint={
+          <>
+            {range && `${range.big[0]}–${range.big[1]} reps on big lifts (squats, presses, rows, pull-ups…), ${range.other[0]}–${range.other[1]} on the rest. `}
+            Muscles grow about as well anywhere from about 5 to 30 reps when sets are hard; heavier sets (8 reps or fewer) build the most
+            strength, lighter ones are easier on the joints. Standard is in between.
           </>
         }
       />

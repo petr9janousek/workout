@@ -72,7 +72,7 @@ export default function ExerciseProgress({ exercise }) {
   const history = exerciseHistory(workouts, exercise.id);
   if (!history.length) return null;
 
-  const next = suggestNext(recentSessions(workouts, exercise.id), type, settingsFor(settings, exercise));
+  const next = suggestNext(recentSessions(workouts, exercise.id), exercise, settingsFor(settings, exercise));
   const metric = metrics.find((m) => m.id === metricId) || metrics[0];
   const best = (field) => history.reduce((a, b) => (b[field] > a[field] ? b : a));
 

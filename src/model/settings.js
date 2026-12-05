@@ -6,7 +6,8 @@ import { isBigLift } from './exercises.js';
 export const DEFAULT_SETTINGS = {
   trackRpe: true, // show the RPE column when logging
   weightStep: 'auto', // how much heavier a "try heavier" suggestion is: 'auto' or a number, see weightStepFor()
-  progression: 'double', // suggestion style, see PROGRESSION_MODES in progression.js
+  progression: 'double', // suggestion style: 'double' | 'linear', see PROGRESSION_MODES in progression.js
+  repRange: 'standard', // reps to aim for: 'standard' | 'heavy' | 'light', see REP_RANGES in progression.js
   lastBackup: null, // when a backup was last saved (ISO date text)
   installHintHidden: null, // when "Install the app" on Home was put off (DataSafety)
   backupReminderHidden: null, // when "Save a backup" on Home was put off (DataSafety)
@@ -73,6 +74,8 @@ export function settingsFromList(list = []) {
     if (Array.isArray(DEFAULT_SETTINGS[key]) && !Array.isArray(value)) continue;
     settings[key] = value;
   }
+  // The "By RPE" style became part of "Reps, then weight" (which uses RPE when logged).
+  if (settings.progression === 'rpe') settings.progression = 'double';
   return settings;
 }
 

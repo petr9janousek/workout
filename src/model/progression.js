@@ -1,28 +1,47 @@
-// Progression: what to try today, based on your recent sessions of an exercise.
+// Progression: what to try next time, from your recent sessions of an exercise.
 //
-// Three styles, chosen in Settings (PROGRESSION_MODES). None of them needs a
-// rep range: the "starting reps" are the reps you did the first time at your
-// current weight. With the default style a cycle looks like:
-//   60×8 → 60×9 → 60×10 → 60×10 (2nd time, confirmed) → 62.5×8 → …
+// How a session is read (summarize):
+//   - your weight: the weight of most of your sets (on a tie, the heavier), so
+//     a lighter warm-up set, a heavier first set or a drop set doesn't steer it
+//   - your reps: what every set at that weight reached (the lowest)
+//   - your level: an estimated max from weight × reps plus the reps you had
+//     left, by RPE (RPE 8 = 2 left; without RPE, 2 assumed), with the Epley
+//     formula: the average of your sets at that weight. The weakest of them
+//     is what every set can do, used to plan a new weight.
 //
-// In every style:
-//   - any set at RPE 9.5+ last time            → repeat it (you were at your limit)
-//   - a set 4+ reps above the session before    → heavier: it was easier than expected
-//     (as much heavier as that set shows; high reps on their own are fine)
-//   - reps 2+ below the starting reps, twice    → one step lighter
-//   - no progress over 4 sessions at one weight → one step lighter, build back up
+// "Reps, then weight" (the default; PROGRESSION_MODES):
+//   - one more rep on each set at your weight, inside your rep range
+//     (REP_RANGES, Settings); 2 when it felt easy (RPE 7 or less). A set at
+//     your limit (RPE 9.5+) stays as it was; one far below the best catches
+//     up a little
+//   - at the top of the range: heavier, with the reps your level allows there
+//     (about 2 left), up to 3 steps. Without RPE (reps left unknown): once
+//     more first to be sure (the 2-for-2 rule), then one step. One step too
+//     when your weight was a single set (the top of a ramp or pyramid)
+//   - RPE showing the top of the range is already in reach: heavier now
+//   - a weight step too big for now (light dumbbells): a rep more first
+// "Weight only": the same reps every time, heavier once every set gets them.
+// In both:
+//   - most sets at RPE 9.5+: the same again; fewer reps than the time before
+//     at the same weight: the better session again
+//   - a clearly weaker session (level 7%+ below the one before, at the same
+//     or a lighter weight, within 2 weeks) counts as an off day once: do the
+//     session before again. (After a longer break a dip is normal.)
+//   - two weak sessions in a row, or no progress over 4 sessions at one
+//     weight: one step lighter, then build back up
+// Timed holds and bodyweight reps grow in small steady steps.
 //
 // suggestNext() returns { kind, title, text, sets }:
-//   kind:  'up' (heavier / longer) | 'reps' (+1 rep) | 'confirm' (repeat once to confirm)
+//   kind:  'up' (heavier / longer) | 'reps' (more reps) | 'confirm' (repeat once to confirm)
 //          | 'hold' (repeat) | 'down' (lighter)
-//   title: what to do today, with the numbers ("One more rep: 42.5 kg × 11, 11, 10")
+//   title: what to do today, with the numbers ("One more rep: 42.5 kg × 11, 11, 11")
 //   text:  why, and what comes next
 //   sets:  the suggested sets for today (new, unticked). In a workout they
 //          become the grey planned values (see sets.js).
 
-import { copySets, emptySets, nextSet, val, asTarget, formatSetList } from './sets.js';
+import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList } from './sets.js';
 import { recentSessions, createEntry, createWorkout } from './workouts.js';
-import { typeOf } from './exercises.js';
+import { isBigLift, typeOf } from './exercises.js';
 import { formatNumber, formatSigned } from './format.js';
 import { settingsFor, weightStepFor } from './settings.js';
 
@@ -30,176 +49,223 @@ export const PROGRESSION_MODES = [
   {
     id: 'double',
     label: 'Reps, then weight',
-    help: 'Add a rep each session. Once you do 2 more reps than you started that weight with, two sessions in a row, add weight and go back to the starting reps. What most coaches recommend ("double progression", the 2-for-2 rule).',
+    help: 'Add reps until every set reaches the top of your rep range, then add weight; the reps start lower and build up again. What most coaches use ("double progression"). With RPE logged it moves faster when sets felt easy.',
   },
   {
     id: 'linear',
     label: 'Weight only',
-    help: 'Keep the reps the same. Once you get all your reps two sessions in a row, add weight. Simple, good when starting out.',
-  },
-  {
-    id: 'rpe',
-    label: 'By RPE',
-    help: 'Uses how hard the sets felt. Easy (RPE 7 or less): add weight. Moderate: add a rep, or weight once you are 2 reps up. 9.5+: repeat. Without RPE it works like "Reps, then weight".',
+    help: 'Keep the same reps every time and add weight once every set gets them. Simple, good when starting out or for sets of 5.',
   },
 ];
 
-// Reps above the plan (or the session before) that mean "this was easy".
-export const WAY_ABOVE = 4;
-// Without a plan (the first time), a set this long asks "felt easy?".
-export const HIGH_REPS = 15;
+// Reps to aim for: big lifts (squats, presses, rows, pull-ups…) and the rest.
+// Muscles grow about as well anywhere from ~5 to 30 reps when sets are hard;
+// heavier sets (8 reps or fewer) build the most strength.
+export const REP_RANGES = [
+  { id: 'standard', label: 'Standard', big: [8, 12], other: [10, 15] },
+  { id: 'heavy', label: 'Heavier', big: [5, 8], other: [8, 12] },
+  { id: 'light', label: 'Lighter', big: [12, 15], other: [15, 20] },
+];
 
-const round1 = (n) => Math.round(n * 10) / 10;
-const lowest = (list) => Math.min(...list);
-const total = (list) => list.reduce((a, b) => a + b, 0);
-
-// After a set of `reps` at `weight` that was easy: the weight for sets of
-// `targetReps` (by estimated 1-rep max), in whole weight steps, 1 to 3.
-// For assisted exercises (where the 1RM formula doesn't apply): one step.
-export function heavierFor(weight, reps, targetReps, type, settings) {
-  const step = weightStepFor(weight, settings);
-  if (type === 'assisted' || weight <= 0) return round1(weight + step);
-  const wanted = (weight * (1 + reps / 30)) / (1 + targetReps / 30);
-  const steps = Math.min(3, Math.max(1, Math.round((wanted - weight) / step)));
-  return round1(weight + steps * step);
+export function repRangeFor(exercise, settings = {}) {
+  const range = REP_RANGES.find((r) => r.id === settings.repRange) || REP_RANGES[0];
+  return isBigLift(exercise) ? range.big : range.other;
 }
 
-// Reps to aim for at a new, heavier weight: where you started, if that's a
-// usual number, otherwise 10.
-const repsAfterJump = (startReps) => (startReps >= 6 && startReps <= 15 ? startReps : 10);
+const TARGET_LEFT = 2; // plans aim for sets that end with about 2 reps left (RPE 8)
+const OFF_DAY = 0.93; // a level 7%+ below the session before…
+const OFF_DAY_WITHIN = 14 * 24 * 3600 * 1000; // …up to 2 weeks after it
+const MAX_STEPS = 3; // at most this many weight steps at once…
+const MAX_JUMP = 1.1; // …and at most 10% heavier (but always at least one step)
+// Without a plan (the first time), a set this long asks "felt easy?" (ExerciseCard).
+export const HIGH_REPS = 15;
+// Reps above the plan that mean "this was easy" (ExerciseCard).
+export const WAY_ABOVE = 4;
 
-// settings: { weightStep, progression } (weightStep: a number or 'auto',
-// see weightStepFor() in settings.js; use settingsFor() for an exercise's own step)
-export function suggestNext(sessions, type, settings = {}) {
+const round1 = (n) => Math.round(n * 10) / 10;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+// Reps left in the tank, by RPE (RPE 8 = 2 left), or null when not logged.
+const repsLeft = (rpe) => (val(rpe) ? clamp(10 - val(rpe), 0, 4) : null);
+
+// A set's estimated max: weight × (1 + (reps + reps left) / 30), the Epley
+// formula, counting at most 25 reps. 0 for sets without weight.
+export function setLevel(set) {
+  const weight = val(set.weight);
+  const reps = val(set.reps);
+  if (weight <= 0 || reps <= 0) return 0;
+  return weight * (1 + Math.min(25, reps + (repsLeft(set.rpe) ?? TARGET_LEFT)) / 30);
+}
+
+// Reps at `weight` that leave about 2 in the tank, for a level.
+const repsAt = (level, weight) => Math.round(30 * (level / weight - 1)) - TARGET_LEFT;
+
+// One session, read as described at the top. Levels only for weight × reps.
+export function summarize(sets, type = 'weight') {
+  const counts = new Map();
+  for (const s of sets) counts.set(val(s.weight), (counts.get(val(s.weight)) || 0) + 1);
+  const weight = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+  const main = sets.filter((s) => val(s.weight) === weight);
+  const rpes = main.map((s) => val(s.rpe)).filter(Boolean);
+  const levels = type === 'weight' && weight > 0 ? main.map(setLevel) : null;
+  return {
+    weight,
+    main,
+    count: sets.length,
+    reps: Math.min(...main.map((s) => val(s.reps))),
+    best: Math.max(...main.map((s) => val(s.reps))),
+    hardest: rpes.length ? Math.max(...rpes) : null,
+    atLimit: main.filter((s) => val(s.rpe) >= 9.5).length * 2 > main.length,
+    level: levels ? levels.reduce((a, b) => a + b, 0) / levels.length : null,
+    floor: levels ? Math.min(...levels) : null,
+  };
+}
+
+// settings: { weightStep, progression, repRange } (use settingsFor() for an
+// exercise's own weight step). exercise: { name, type } (for the rep range).
+export function suggestNext(sessions, exercise, settings = {}) {
   if (!sessions?.length) return null;
-  const mode = settings.progression || 'double';
+  const type = typeOf(exercise);
   const list = (sets) => formatSetList(sets, type);
-
-  const last = sessions[0].sets;
-  const copy = copySets(last);
-  const rpes = last.map((s) => val(s.rpe)).filter(Boolean);
-  const maxRpe = rpes.length ? Math.max(...rpes) : null;
-
-  if (maxRpe != null && maxRpe >= 9.5) {
-    return { kind: 'hold', title: 'Same as last time: you were at your limit', text: `A set was at RPE ${formatNumber(maxRpe)}. Repeat it before going up`, sets: copy };
-  }
+  const lastSets = sessions[0].sets;
 
   // Timed holds and plain bodyweight reps: small steady steps.
-  if (type === 'time') {
-    const add = Math.max(...last.map((s) => val(s.time))) >= 60 ? 10 : 5;
-    const sets = copy.map((s) => ({ ...s, time: val(s.time) + add }));
-    return { kind: 'up', title: `Hold ${add} s longer: ${list(sets)}`, text: 'Holds grow by 5 s at a time (10 s past a minute)', sets };
-  }
-  if (type === 'reps') {
-    const sets = copy.map((s) => ({ ...s, reps: val(s.reps) + 1 }));
+  if (type === 'time' || type === 'reps') {
+    const maxRpe = Math.max(0, ...lastSets.map((s) => val(s.rpe)));
+    if (maxRpe >= 9.5) return { kind: 'hold', title: 'Same as last time: you were at your limit', text: `A set was at RPE ${formatNumber(maxRpe)}. Repeat it before going up`, sets: copySets(lastSets) };
+    if (type === 'time') {
+      const add = Math.max(...lastSets.map((s) => val(s.time))) >= 60 ? 10 : 5;
+      const sets = copySets(lastSets).map((s) => ({ ...s, time: val(s.time) + add }));
+      return { kind: 'up', title: `Hold ${add} s longer: ${list(sets)}`, text: 'Holds grow by 5 s at a time (10 s past a minute)', sets };
+    }
+    const sets = copySets(lastSets).map((s) => ({ ...s, reps: val(s.reps) + 1 }));
     return { kind: 'reps', title: `One more rep: ${list(sets)}`, text: 'Bodyweight exercises grow a rep at a time', sets };
   }
 
   // Weight × reps, and assisted/weighted (where the weight can be negative).
-  const topOf = (sets) => Math.max(...sets.map((s) => val(s.weight)));
-  const top = topOf(last);
-  const step = weightStepFor(top, settings);
-  const isTop = (s) => val(s.weight) === top;
-  const repsAtTop = (sets) => sets.filter(isTop).map((s) => val(s.reps));
-
-  // Sessions in a row at the current weight, newest first.
-  const run = [];
-  for (const session of sessions) {
-    if (topOf(session.sets) !== top) break;
-    run.push(session);
-  }
-  const startReps = lowest(repsAtTop(run[run.length - 1].sets));
-  const lastReps = repsAtTop(last);
-  const prevReps = run[1] ? repsAtTop(run[1].sets) : null;
-
-  // "45 kg (+2.5)" / "less assistance: −25 kg (+2.5)"
+  const [lo, hi] = repRangeFor(exercise, settings);
+  const [last, prev, before] = sessions.slice(0, 3).map((s) => summarize(s.sets, type));
+  const W = last.weight;
+  const step = weightStepFor(W, settings);
+  const even = (weight, reps) => Array.from({ length: last.count }, () => newSet({ weight, reps }));
+  // These sets (copied), plus copies of the last one up to today's number of sets.
+  const padded = (sets) => {
+    const copy = copySets(sets);
+    while (copy.length < last.count) copy.push(newSet(copy.at(-1)));
+    return copy;
+  };
+  const kg = (w) => (type === 'assisted' ? formatSigned(w, 'kg') : `${formatNumber(w)} kg`);
+  // "45 kg (+2.5)" / "less assistance, −25 kg (+2.5)"
   const weightChange = (w) => {
-    const change = `(${formatSigned(round1(w - top))})`;
+    const change = `(${formatSigned(round1(w - W))})`;
     if (type !== 'assisted') return `${formatNumber(w)} kg ${change}`;
     if (w < 0) return `less assistance, ${formatSigned(w, 'kg')} ${change}`;
     if (w === 0) return 'no assistance';
     return `${formatSigned(w, 'kg')} ${change}`;
   };
-  // The top sets with a new weight (and optionally new reps); other sets unchanged.
-  const withWeight = (weight, reps) =>
-    copy.map((s) => (isTop(s) ? { ...s, weight, ...(reps != null ? { reps } : {}) } : s));
-  const withReps = (fn) => copy.map((s) => (isTop(s) ? { ...s, reps: fn(val(s.reps)) } : s));
+  const rpeNote = last.hardest != null ? ` (RPE ${formatNumber(last.hardest)})` : '';
 
-  const heavier = (next, reps, why, extra = reps != null ? `, back to ${reps} reps` : '') => ({
-    kind: 'up',
-    title: `Heavier: ${weightChange(next)}${extra}`,
-    text: why,
-    sets: withWeight(next, reps),
-  });
-  const up = (why, reps) => heavier(round1(top + step), reps, why);
-  const down = (why, reps) => {
-    const next = round1(top - step);
-    return { kind: 'down', title: `A bit lighter: ${weightChange(next)}, then build back up`, text: why, sets: withWeight(next, reps) };
+  // An off day: the better session before, again (once).
+  const offDay = (i) => {
+    const [a, b] = [[last, prev, before][i], [last, prev, before][i + 1]];
+    const soon = Date.parse(sessions[i].date) - Date.parse(sessions[i + 1]?.date) <= OFF_DAY_WITHIN;
+    return Boolean(a?.level && b?.level && soon && b.main.length > 1 && a.weight <= b.weight && a.level < b.level * OFF_DAY);
   };
-  const confirm = (why) => ({ kind: 'confirm', title: 'Same again: once more, then heavier', text: why, sets: copy });
-  const plusOne = (goal, why) => {
-    const sets = withReps((r) => (r >= goal ? r : r + 1));
-    return { kind: 'reps', title: `One more rep: ${list(sets)}`, text: why, sets };
+  if (offDay(0) && !offDay(1)) {
+    const sets = copySets(sessions[1].sets);
+    return { kind: 'hold', title: `Like the time before: ${list(sets)}`, text: 'Last time was clearly weaker than the session before (off days happen), so do the better one again', sets };
+  }
+
+  // Lighter: two weak sessions in a row, or 4 sessions at one weight with no progress.
+  const weak = (a, b) => (b && a.weight === b.weight && a.reps < b.reps) || (a.reps < lo && a.atLimit);
+  const run = [];
+  for (const s of sessions.slice(0, 4)) {
+    const sum = summarize(s.sets, type);
+    if (sum.weight !== W) break;
+    run.push(sum);
+  }
+  const score = (s) => s.level ?? s.reps;
+  const twoWeak = prev && prev.weight === W && weak(last, prev) && weak(prev, before);
+  const notBetter = (key) => Math.max(run[0][key], run[1][key]) <= run[3][key];
+  const stuck = run.length >= 4 && notBetter('reps') && Math.max(score(run[0]), score(run[1])) <= score(run[3]) * 1.01;
+  const lighter = round1(W - step);
+  if ((twoWeak || stuck) && !(type === 'weight' && lighter <= 0)) {
+    const reps = last.floor ? clamp(repsAt(last.floor, lighter), lo, hi) : clamp(last.best, lo, hi);
+    const why = twoWeak ? `Two harder sessions in a row at ${kg(W)}` : `No progress in 4 sessions at ${kg(W)}`;
+    return { kind: 'down', title: `A bit lighter: ${weightChange(lighter)} × ${reps}, then build back up`, text: `${why}. A step back now makes the next weeks go up again`, sets: even(lighter, reps) };
+  }
+
+  // At your limit, or fewer reps than the time before: the same again.
+  if (last.atLimit) {
+    const sets = copySets(lastSets);
+    return { kind: 'hold', title: `Same as last time: ${list(sets)}`, text: 'Most sets were at RPE 9.5 or more. Repeat it, a bit easier, before adding more', sets };
+  }
+  if (prev && prev.weight === W && last.reps < prev.reps) {
+    const sets = padded(prev.main);
+    return { kind: 'hold', title: `Like the time before: ${list(sets)}`, text: `Fewer reps than the time before at ${kg(W)}, so that again before adding more`, sets };
+  }
+
+  // Heavier by k steps, with these reps on every set.
+  const heavier = (why, reps, k = 1) => {
+    const w = round1(W + k * step);
+    return { kind: 'up', title: `Heavier: ${weightChange(w)} × ${reps}`, text: why, sets: even(w, reps) };
+  };
+  // Heavier by as many steps (up to 3) as your level allows, still in the range.
+  const goHeavier = (why) => {
+    if (!last.floor) return heavier(`${why}: more weight, the reps start lower and build up again`, clamp(last.reps - 2, lo, hi));
+    let k = 1;
+    // One step at a time without RPE, or when your weight was a single set (a ramp or pyramid).
+    const most = last.hardest == null || last.main.length < 2 ? 1 : MAX_STEPS;
+    while (k < most && W + (k + 1) * step <= W * MAX_JUMP && repsAt(last.floor, W + (k + 1) * step) >= lo) k++;
+    const reps = clamp(repsAt(last.floor, W + k * step), lo, hi);
+    return heavier(`${why}. At ${formatNumber(round1(W + k * step))} kg about ${reps} reps leave 2 in the tank`, reps, k);
   };
 
-  // A set far above the session before: it was easier than expected.
-  if (prevReps) {
-    const most = Math.max(...lastReps);
-    const more = most - Math.max(...prevReps);
-    if (more >= WAY_ABOVE) {
-      const reps = repsAfterJump(startReps);
-      const next = heavierFor(top, most, reps, type, settings);
-      return heavier(next, reps, `${most} reps was ${more} more than the time before, so the weight is easy for you now`, `. ${most} reps was ${more} more than before`);
+  if (settings.progression === 'linear') {
+    const target = last.best;
+    if (last.reps < target) return { kind: 'hold', title: `Same weight: ${target} reps on every set`, text: 'Get all your reps first, then the weight goes up', sets: even(W, target) };
+    const confirmed = last.hardest != null || (prev && prev.weight === W && prev.reps >= target);
+    if (!confirmed) return { kind: 'confirm', title: 'Same again: once more, then heavier', text: 'All your reps done. Do it once more to be sure (or log RPE and it goes up straight away)', sets: even(W, target) };
+    return heavier(`All ${target} reps on every set${rpeNote}`, target, last.hardest != null && last.hardest <= 6 ? 2 : 1);
+  }
+
+  // "Reps, then weight"
+  const canDo = last.floor ? repsAt(last.floor, W) : null; // reps at this weight with ~2 left
+  const easy = last.hardest != null && canDo != null && canDo >= hi;
+  if (last.reps >= hi || easy) {
+    // A weight step too big for now: a rep more first (up to 3 past the range).
+    if (last.floor && repsAt(last.floor, W + step) < lo - 1 && last.reps < hi + 3) {
+      const sets = even(W, last.reps + 1);
+      return { kind: 'reps', title: `One more rep: ${list(sets)}`, text: `${kg(round1(W + step))} would be a big jump from ${kg(W)} for now, so one more rep first`, sets };
     }
-  }
-
-  // Struggling at this weight two sessions in a row.
-  if (prevReps && lowest(lastReps) <= startReps - 2 && lowest(prevReps) <= startReps - 2) {
-    return down('Your reps dropped two sessions in a row. A step back now makes the next weeks go up again', startReps);
-  }
-  // Plateau: 4+ sessions at this weight and neither of the last two beat the
-  // session 3 back. (Two sessions, so one bad day doesn't count.)
-  if (run.length >= 4 && Math.max(total(lastReps), total(prevReps)) <= total(repsAtTop(run[3].sets))) {
-    return down('No progress in 4 sessions at this weight. A step back, then build up again', Math.max(...lastReps));
-  }
-
-  // "Reps, then weight": the goal is 2 reps above where you started this weight.
-  const double = () => {
-    const goal = startReps + 2;
-    const lastHit = lowest(lastReps) >= goal;
-    const prevHit = prevReps && lowest(prevReps) >= goal;
-    if (lastHit && prevHit) return up(`${goal}+ reps on every set, two sessions in a row. More weight now; the reps start lower and build up again`, startReps);
-    if (lastHit) return confirm(`You got ${goal} reps on every set. Do it once more to be sure, then the weight goes up`);
-    return plusOne(goal, `You're building reps at this weight. At ${goal} reps on every set, two sessions in a row, the weight goes up`);
-  };
-
-  if (mode === 'linear') {
-    const target = Math.max(...lastReps);
-    const steady = (reps) => reps.every((r) => r >= reps[0]);
-    const tooHard = maxRpe != null && maxRpe > 8.5;
-    if (steady(lastReps) && !tooHard) {
-      if (prevReps && steady(prevReps) && lowest(prevReps) >= lowest(lastReps)) return heavier(round1(top + step), null, 'All your reps, two sessions in a row');
-      return confirm('All your reps done. Do it once more, then the weight goes up');
+    if (last.reps >= hi && last.hardest == null && !(prev && prev.weight === W && prev.reps >= hi)) {
+      return { kind: 'confirm', title: 'Same again: once more, then heavier', text: `${last.reps} reps on every set, the top of ${lo}–${hi}. Do it once more to be sure (or log RPE and it goes up straight away)`, sets: even(W, last.reps) };
     }
-    return {
-      kind: 'hold',
-      title: `Same weight: ${target} reps on every set`,
-      text: tooHard ? `It was hard work (RPE ${formatNumber(maxRpe)}), so stay at this weight` : 'Get all your reps first, then the weight goes up',
-      sets: withReps(() => target),
-    };
+    return goHeavier(last.reps >= hi ? `${last.reps} reps on every set, the top of ${lo}–${hi}${rpeNote}` : `It felt easy${rpeNote}: ${hi} reps were already in reach`);
   }
 
-  if (mode === 'rpe') {
-    if (maxRpe == null) {
-      const fallback = double();
-      return { ...fallback, text: `${fallback.text} (no RPE logged)` };
-    }
-    if (maxRpe <= 7) return heavier(round1(top + step), null, `It felt easy (RPE ${formatNumber(maxRpe)})`);
-    if (lowest(lastReps) >= startReps + 2) return up(`${startReps + 2} reps at RPE ${formatNumber(maxRpe)}`, startReps);
-    return plusOne(Infinity, `Moderate effort (RPE ${formatNumber(maxRpe)}), so add a rep`);
-  }
+  // More reps on each set (2 when it felt easy, RPE 7 or less), in the range;
+  // a set at your limit (RPE 9.5+) stays as it was; a set far below the best
+  // catches up a little (at most 2 below it).
+  const more = last.hardest != null && last.hardest <= 7 ? 2 : 1;
+  const wanted = last.main.map((s) => Math.min(hi, val(s.reps) + (val(s.rpe) >= 9.5 ? 0 : more)));
+  const top = Math.max(...wanted);
+  const catchUp = (s, i) => (val(s.rpe) >= 9.5 ? wanted[i] : Math.max(wanted[i], Math.min(top - 2, val(s.reps) + 2)));
+  const sets = padded(last.main.map((s, i) => ({ ...s, reps: catchUp(s, i) })));
+  const goal = `At ${hi} on every set, the weight goes up`;
+  const why = more > 1 ? `It felt easy (RPE ${formatNumber(last.hardest)}), so 2 more. ${goal}` : `Building reps at ${kg(W)} (aim ${lo}–${hi}). ${goal}`;
+  return { kind: 'reps', title: `${more > 1 ? '2 more reps' : 'One more rep'}: ${list(sets)}`, text: why, sets };
+}
 
-  return double();
+// After a set of `reps` at `weight` that was easy: the weight for sets of
+// `targetReps` (by estimated max), in whole weight steps, 1 to 3.
+// For assisted exercises (where the formula doesn't apply): one step.
+export function heavierFor(weight, reps, targetReps, type, settings) {
+  const step = weightStepFor(weight, settings);
+  if (type === 'assisted' || weight <= 0) return round1(weight + step);
+  const wanted = (weight * (1 + reps / 30)) / (1 + targetReps / 30);
+  const steps = Math.min(MAX_STEPS, Math.max(1, Math.round((wanted - weight) / step)));
+  return round1(weight + steps * step);
 }
 
 // ---- Planning today's workout -------------------------------------------------
@@ -213,7 +279,7 @@ export function suggestNext(sessions, type, settings = {}) {
 export function planEntry(exercise, { workouts, settings, startedAt }, done = false, setCount = null) {
   const sessions = recentSessions(workouts, exercise.id, startedAt);
   if (!sessions.length) return createEntry(exercise.id, emptySets(setCount || 3, done));
-  const suggestion = suggestNext(sessions, typeOf(exercise), settingsFor(settings, exercise));
+  const suggestion = suggestNext(sessions, exercise, settingsFor(settings, exercise));
   const sets = resizeSets(suggestion.sets, setCount).map((s) => (done ? { ...s, done: true } : asTarget({ ...s, done: false })));
   return createEntry(exercise.id, sets, done ? null : suggestion);
 }

@@ -101,7 +101,7 @@ function ExerciseList() {
   const tracked = exercises
     .map((exercise) => ({ exercise, history: exerciseHistory(workouts, exercise.id) }))
     .filter((t) => t.history.length > 0)
-    .map((t) => ({ ...t, next: suggestNext(recentSessions(workouts, t.exercise.id), typeOf(t.exercise), settingsFor(settings, t.exercise)) }))
+    .map((t) => ({ ...t, next: suggestNext(recentSessions(workouts, t.exercise.id), t.exercise, settingsFor(settings, t.exercise)) }))
     .sort((a, b) => b.history.at(-1).date.localeCompare(a.history.at(-1).date));
 
   return (
