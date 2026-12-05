@@ -38,7 +38,8 @@
 import { createExercise, indexById } from './exercises.js';
 import { DEFAULT_SETTINGS } from './settings.js';
 import { exerciseToWire, historyFromPast, pastToWire } from './partner.js';
-import { DAY, activeDaysSince, activeMinutesThisWeek, weekStreak, weeklyCounts, weeklyGoal } from './calendar.js';
+import { DAY, activeDaysSince, activeMinutesThisWeek, weekStreak, bestWeekStreak, weeklyCounts, weeklyGoal, workoutsByDay, dayMarks } from './calendar.js';
+import { recentMuscleSets } from './muscles.js';
 import { recentRecords } from './records.js';
 import { finishedWorkouts } from './workouts.js';
 import { estimated1RM, isDoneSet } from './sets.js';
@@ -119,23 +120,49 @@ export function friendScope(training) {
   };
 }
 
-// A few numbers about your training, for friends you share progress with
-// (the Progress tab shows them next to theirs):
-//   { v: 1, week: { days, goal }, streak, activeDays30, activeMinutes, records30, strength }
-//   week: active days this week and the weekly goal; streak: weeks in a row;
+// A summary of your training, for friends you share progress with (their
+// Progress tab shows it on your tab there). Never your workouts themselves:
+//   { v: 1, week: { days, goal }, streak, best, activeDays30, activeMinutes, records30, strength, days, muscles, body }
+//   week: active days this week and the weekly goal; streak: weeks in a row
+//   (best: the longest);
 //   activeMinutes: WHO minutes of activities this week; strength: see below
+//   days: your training days of the last 12 weeks, { '2026-12-01': 'g' }
+//     ('g' gym, 'a' another activity of 20+ min, 'b' both), for the calendar
+//   muscles: sets per muscle in the last 7 days ({ chest: 9.5 }), for the map
+//   body: 'male' / 'female', for drawing it
+// (best, days, muscles and body came later: a phone with an older version sends
+// only the numbers.)
+const SHARED_DAYS = 84;
 export function progressStats({ workouts, settings, activePlan = null, exercisesById, now = new Date() }) {
   const goal = weeklyGoal(settings, activePlan);
   return {
     v: 1,
     week: { days: weeklyCounts(workouts, 1, now)[0].days, goal },
     streak: weekStreak(workouts, goal, now),
+    best: bestWeekStreak(workouts, goal, now),
     activeDays30: activeDaysSince(workouts, 30, now),
     activeMinutes: Math.round(activeMinutesThisWeek(workouts, now)),
     records30: recentRecords(workouts, exercisesById, 30, now.getTime()).length,
     strength: strengthChange(workouts, now),
+    days: sharedDays(workouts, now),
+    muscles: Object.fromEntries(Object.entries(recentMuscleSets(workouts, exercisesById, 7, now.getTime())).map(([m, n]) => [m, Math.round(n * 2) / 2])),
+    body: settings.body,
   };
 }
+
+function sharedDays(workouts, now) {
+  const since = now.getTime() - SHARED_DAYS * DAY;
+  const days = {};
+  for (const [key, list] of Object.entries(workoutsByDay(workouts.filter((w) => Date.parse(w.startedAt) >= since)))) {
+    const { gym, active } = dayMarks(list);
+    if (gym || active) days[key] = gym && active ? 'b' : gym ? 'g' : 'a';
+  }
+  return days;
+}
+
+// A friend's shared days back into calendar marks: key → { gym, active }.
+export const marksFromShared = (days = {}) =>
+  Object.fromEntries(Object.entries(days).map(([key, c]) => [key, { gym: c !== 'a', active: c !== 'g' }]));
 
 // Strength over the last 4 weeks: for each exercise done both in the last 4
 // weeks and the 4 before, how much its best set (estimated 1RM) changed; the

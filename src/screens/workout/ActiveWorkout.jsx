@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useState } from 'react';
 import WorkoutEditor, { useNewEntry } from '../../components/workout/WorkoutEditor.jsx';
 import Totals from '../../components/workout/Totals.jsx';
 import MovesCard from '../../components/workout/MovesCard.jsx';
@@ -8,6 +8,7 @@ import FriendPage from '../../components/workout/FriendPage.jsx';
 import TogetherRow from '../../components/workout/TogetherRow.jsx';
 import Stopwatch, { NEW_WATCH } from '../../components/workout/Stopwatch.jsx';
 import Icon from '../../components/ui/Icon.jsx';
+import { PeopleBar, PeoplePages } from '../../components/ui/People.jsx';
 import { useData, DataOverride } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
@@ -210,7 +211,11 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
           status: friendTraining ? null : joined ? 'finished' : 'invited',
         }]
       : []),
-  ];
+  ].map((p) => {
+    // The name on top says their sets so far (a friend: invited / finished).
+    const t = p.workout && workoutTotals(p.workout);
+    return { ...p, detail: p.status || `${t.sets}/${t.planned} sets`, waiting: p.status === 'invited' };
+  });
 
   // A partner's exercise as one of yours (same name), for its how-to page.
   const yourByName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
@@ -296,11 +301,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       {/* Stays at the top while you scroll */}
       <div className="sticky-bar">
         {partners.length || friend ? (
-          <div className="people" role="group" aria-label="Whose page">
-            {people.map((p) => (
-              <PersonChip key={p.id} person={p} on={person === p.id} onClick={() => choose(p.id)} />
-            ))}
-          </div>
+          <PeopleBar people={people} shown={person} onChoose={choose} />
         ) : (
           <Totals workout={workout} live />
         )}
@@ -313,7 +314,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       </div>
 
       {people.length > 1 ? (
-        <PeoplePages people={people} shown={person} onSwipe={choose}>
+        <PeoplePages people={people} shown={person} onSwipe={choose} label={(p) => `${p.name}'s exercises`}>
           {(p) => (p.scope ? <DataOverride changes={p.scope}>{page(p)}</DataOverride> : page(p))}
         </PeoplePages>
       ) : (
@@ -330,69 +331,6 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
 
       {/* room so the rest timer (in App.jsx) never covers Finish */}
       <div className="rest-space" aria-hidden="true" />
-    </div>
-  );
-}
-
-// A name on top: whose page it is, with their sets and weight so far.
-// A linked friend's (together.js) spins while they're invited, and says
-// "finished" after (status).
-function PersonChip({ person, on, onClick }) {
-  const t = person.workout && workoutTotals(person.workout);
-  return (
-    <button className={person.status === 'invited' ? 'person-chip waiting' : 'person-chip'} style={{ '--person': person.color }} aria-pressed={on} onClick={onClick}>
-      <span className="person-chip-name">{person.name}</span>
-      <span className="person-chip-totals">
-        {person.status || `${t.sets}/${t.planned} sets`}
-      </span>
-    </button>
-  );
-}
-
-// Everyone's pages side by side; swipe sideways between them. The pages are
-// as tall as the one on screen, so Finish sits right below it.
-// shown: the person whose page is on screen; onSwipe(id) after a swipe.
-function PeoplePages({ people, shown, onSwipe, children }) {
-  const box = useRef(null);
-  const settle = useRef(null); // the timer that waits for a swipe to stop
-  const index = Math.max(0, people.findIndex((p) => p.id === shown));
-  useEffect(() => () => clearTimeout(settle.current), []);
-
-  // Tapping a name (or opening the workout) brings that page into view.
-  useEffect(() => {
-    const el = box.current;
-    const left = index * el.clientWidth;
-    if (Math.abs(el.scrollLeft - left) > 2) el.scrollTo({ left, behavior: 'smooth' });
-  }, [index]);
-
-  // Height follows the page on screen, also when it grows (a set added).
-  useLayoutEffect(() => {
-    const el = box.current;
-    const page = el.children[index];
-    const fit = () => (el.style.height = `${page.offsetHeight}px`);
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(page);
-    return () => watch.disconnect();
-  }, [index]);
-
-  // After a swipe settles, the page on screen becomes the chosen one.
-  function onScroll() {
-    const el = box.current;
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => {
-      const i = Math.round(el.scrollLeft / el.clientWidth);
-      if (people[i] && i !== index) onSwipe(people[i].id);
-    }, 120);
-  }
-
-  return (
-    <div className="people-pages" ref={box} onScroll={onScroll}>
-      {people.map((p) => (
-        <section key={p.id} className="person-page" style={{ '--person': p.color }} aria-label={`${p.name}'s exercises`}>
-          {children(p)}
-        </section>
-      ))}
     </div>
   );
 }

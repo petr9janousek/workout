@@ -57,14 +57,18 @@ export default function CoachLine({ suggestion, last, type, onChoose }) {
 // like the one above, with the flask. Open: what to do, and "Not today" (a
 // normal set; the test waits for the next workout). Gone once the set is
 // ticked; what it showed is in Plans → Coach.
-// index: the test set's number, rpe: the RPE column is on.
-export function TestLine({ index, rpe, onSkip }) {
+// index: the test set's number, hold: a timed hold (max time, not reps),
+// rpe: the RPE column is on.
+export function TestLine({ index, hold = false, rpe, onSkip }) {
   const [open, setOpen] = useState(false);
   return (
-    <Line kind="test" icon={<Icon name="test" size={16} />} title={`Set ${index} is a test: max reps`} open={open} onToggle={() => setOpen(!open)}>
+    <Line kind="test" icon={<Icon name="test" size={16} />} title={`Set ${index} is a test: max ${hold ? 'time' : 'reps'}`} open={open} onToggle={() => setOpen(!open)}>
       <p>
-        As many reps as you can with good form: stop when the next one wouldn't make it{rpe ? ' (RPE 10)' : ''}. Real reps show your
-        real level, so the suggestions fit you better{rpe ? ', and they check your RPE' : ''}. Once, from Plans → Coach, where the result shows.
+        {hold
+          ? 'Hold as long as you can with good form. '
+          : `As many reps as you can with good form: stop when the next one wouldn't make it${rpe ? ' (RPE 10)' : ''}. `}
+        It shows your real level, so the suggestions fit you better{rpe && !hold ? ', and it checks your RPE' : ''}. Once, from Plans → Coach,
+        where the result shows.
       </p>
       <button className="btn-text small-link coach-switch" onClick={onSkip}>Not today</button>
     </Line>

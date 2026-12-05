@@ -1,17 +1,32 @@
 import { useState } from 'react';
 import Icon from '../../components/ui/Icon.jsx';
+import CardTitle from '../../components/ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { putOff } from '../../model/coach.js';
+import { formatSet } from '../../model/sets.js';
 import { formatNumber, shortWhen } from '../../model/format.js';
 
 // The Coach page in Plans: tips from your plan and your training (coach.js),
 // what you applied (with a way back), what tests showed, and what's going
 // well. Nothing changes until a button is tapped; "Not now" hides a tip for
-// 4 weeks. Hidden altogether with Settings → Coach.
+// 4 weeks. Tests and Going well are always there (empty at first, saying
+// what will show up); each part has a "?". Hidden with Settings → Coach.
 // report: coachReport(…), worked out by PlansHome (it also counts the tips).
 
 const TIP_ICONS = { stuck: 'progress', volume: 'plans', rpe: 'info', test: 'test' };
 const percent = (change) => `${change > 0 ? '+' : '−'}${Math.round(Math.abs(change) * 100)}%`;
+
+const TIPS_HINT =
+  'Tips come when your training gives a reason: an exercise in your plan that stopped improving (4 weeks at other reps), ' +
+  'a muscle with too few or too many sets a week, a test now and then, and your RPE when tests show it is off. ' +
+  'They look at your active plan and your last 8 weeks.';
+const TESTS_HINT =
+  'A test is one set, once: as many reps as you can (or as long as you can hold) with good form. For weights, the max is ' +
+  'an estimate of the most you could lift once, from the weight and reps. The % compares with your test before.';
+const GOING_WELL_HINT =
+  'The exercises whose level rose most in the last 8 weeks: your last 2 sessions against your first 2. Jumps over 40% are ' +
+  'left out: that is usually finding the right weight, not getting stronger.';
+const APPLIED_HINT = 'What you applied from tips and is still running. Each stops by itself, or tap Stop or Cancel.';
 
 export default function CoachView({ report }) {
   const { settings, actions } = useData();
@@ -36,11 +51,10 @@ export default function CoachView({ report }) {
       {tips.length ? (
         <p className="muted small">From your plan and your training. Nothing changes until you tap a button.</p>
       ) : (
-        <section className="card coach-empty">
-          <h3>Nothing to change right now</h3>
-          <p className="muted small">
-            The coach keeps an eye on your plan and your last 8 weeks: exercises that stop improving, the sets a week for each
-            muscle, and when a test set would help. New tips show up here.
+        <section className="card">
+          <CardTitle title="No tips right now" hint={TIPS_HINT} />
+          <p className="muted small coach-empty">
+            Tips show up here as your training gives a reason. Keep logging your workouts.
             {!plan && ' Make one of your plans active for tips on it.'}
           </p>
         </section>
@@ -70,56 +84,55 @@ export default function CoachView({ report }) {
       ))}
 
       {planned.length > 0 && (
-        <>
-          <h2 className="section-title">Applied</h2>
-          <section className="card coach-list">
-            {planned.map((p) => (
-              <div key={p.id} className="coach-row">
-                <span className="small">{p.text}</span>
-                <button className="btn-text small-link" onClick={() => apply(p.undo.change)}>
-                  {p.undo.label}
-                </button>
-              </div>
-            ))}
-          </section>
-        </>
+        <section className="card coach-list">
+          <CardTitle title="Applied" hint={APPLIED_HINT} />
+          {planned.map((p) => (
+            <div key={p.id} className="coach-row">
+              <span className="small">{p.text}</span>
+              <button className="btn-text small-link" onClick={() => apply(p.undo.change)}>
+                {p.undo.label}
+              </button>
+            </div>
+          ))}
+        </section>
       )}
 
-      {results.length > 0 && (
-        <>
-          <h2 className="section-title">Tests</h2>
-          <section className="card coach-list">
-            {results.map((r) => (
-              <div key={`${r.exerciseId}-${r.date}`} className="coach-row">
-                <span className="coach-row-main">
-                  <span>{r.name}</span>
-                  <span className="muted small">
-                    {shortWhen(r.date)} · {formatNumber(r.weight)} kg × {r.reps} · 1-rep max ≈ {formatNumber(Math.round(r.level))} kg
-                  </span>
+      <section className="card coach-list">
+        <CardTitle title="Tests" hint={TESTS_HINT} />
+        {results.length ? (
+          results.map((r) => (
+            <div key={`${r.exerciseId}-${r.date}`} className="coach-row">
+              <span className="coach-row-main">
+                <span>{r.name}</span>
+                <span className="muted small">
+                  {shortWhen(r.date)} · {formatSet(r.set, r.type)}
+                  {r.type === 'weight' && ` · max ≈ ${formatNumber(Math.round(r.level))} kg`}
                 </span>
-                {r.change != null && <span className={r.change >= 0 ? 'coach-change up' : 'coach-change'}>{percent(r.change)}</span>}
-              </div>
-            ))}
-          </section>
-        </>
-      )}
+              </span>
+              {r.change != null && <span className={r.change >= 0 ? 'coach-change up' : 'coach-change'}>{percent(r.change)}</span>}
+            </div>
+          ))
+        ) : (
+          <p className="muted small coach-empty">No tests yet. Now and then a tip suggests one, and the results show here.</p>
+        )}
+      </section>
 
-      {goingWell.length > 0 && (
-        <>
-          <h2 className="section-title">Going well</h2>
-          <section className="card coach-list">
-            {goingWell.map((g) => (
-              <div key={g.name} className="coach-row">
-                <span className="coach-row-main">
-                  <span>{g.name}</span>
-                  <span className="muted small">stronger since {shortWhen(g.since)}</span>
-                </span>
-                <span className="coach-change up">{percent(g.change)}</span>
-              </div>
-            ))}
-          </section>
-        </>
-      )}
+      <section className="card coach-list">
+        <CardTitle title="Going well" hint={GOING_WELL_HINT} />
+        {goingWell.length ? (
+          goingWell.map((g) => (
+            <div key={g.name} className="coach-row">
+              <span className="coach-row-main">
+                <span>{g.name}</span>
+                <span className="muted small">stronger since {shortWhen(g.since)}</span>
+              </span>
+              <span className="coach-change up">{percent(g.change)}</span>
+            </div>
+          ))
+        ) : (
+          <p className="muted small coach-empty">Shows up once an exercise has 4 sessions in the last 8 weeks and is getting stronger.</p>
+        )}
+      </section>
     </div>
   );
 }

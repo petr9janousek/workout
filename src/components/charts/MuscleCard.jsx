@@ -5,8 +5,8 @@ import { useRemembered } from '../../hooks/useRemembered.js';
 
 // A card with the body map that can be folded away (tap the title).
 // Folded or not is remembered on this phone, separately for each `id`.
-// note: the explanation behind the "?".
-export default function MuscleCard({ id, title, sets, scale, note }) {
+// note: the explanation behind the "?". body: whose drawing (a friend's).
+export default function MuscleCard({ id, title, sets, scale, note, body }) {
   const [open, setOpen] = useRemembered(`muscleCard.${id}.open`, true);
 
   return (
@@ -22,7 +22,7 @@ export default function MuscleCard({ id, title, sets, scale, note }) {
           </span>
         }
       />
-      {open && <BodyMap sets={sets} scale={scale} />}
+      {open && <BodyMap sets={sets} scale={scale} body={body} />}
     </section>
   );
 }

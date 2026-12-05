@@ -412,6 +412,9 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
   background: var(--surface-2); border: 1px solid var(--border);
   font-size: 0.9rem;
 }
+.chips.small { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.chips.small::-webkit-scrollbar { display: none; }
+.chips.small .chip { flex: 1 0 auto; min-height: 32px; padding: 0 10px; font-size: 0.82rem; white-space: nowrap; }
 .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
 
 .chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
@@ -1106,7 +1109,6 @@ h1, h2, .day-title { text-wrap: balance; }
 .friend-share-label { margin: 0 0 -4px; color: var(--muted); }
 .friends-section { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 1rem; }
 /* Progress: you next to friends */
-.friends-stats-scroll { overflow-x: auto; margin: 0 -4px; }
 .friends-stats table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .friends-stats th, .friends-stats td { padding: 8px 4px; text-align: right; white-space: nowrap; border-top: 1px solid var(--border); }
 .friends-stats thead th { border-top: 0; font-weight: 700; padding-top: 0; }
@@ -1235,11 +1237,13 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .person-chip-name { font-weight: 700; font-size: 0.95rem; }
 .person-chip-totals { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 .people-pages {
-  display: flex; align-items: flex-start; margin: 0 -16px;
+  /* relative: also clips what's positioned inside (e.g. a .visually-hidden label) */
+  position: relative; display: flex; align-items: flex-start; margin: 0 -16px;
   overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
 }
 .people-pages::-webkit-scrollbar { display: none; }
 .person-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 16px 0 12px; border-left: 4px solid var(--person); }
+.people-pages.plain .person-page { border-left: 0; padding: 0 16px; }
 .same-as-you { margin-bottom: 12px; }
 .remove-partner { display: block; margin: 4px auto 0; }
 .together-option { display: flex; flex-direction: column; gap: 8px; }
@@ -1325,12 +1329,26 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .coach-tip h3 svg { flex-shrink: 0; margin-top: 1px; color: var(--accent); }
 .coach-tip p { margin: 0 0 12px; line-height: 1.4; }
 .coach-tip-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.coach-empty h3 { margin: 0 0 6px; }
-.coach-empty p { margin: 0; line-height: 1.4; }
+.coach-empty { margin: 0; line-height: 1.4; }
 .coach-applied { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; color: var(--done); }
-.coach-list { padding-top: 4px; padding-bottom: 4px; }
+.coach-list { padding-bottom: 6px; }
+.coach-list .card-title { margin-bottom: 2px; }
+.coach-list > .coach-empty { padding-bottom: 8px; }
 .coach-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .coach-row + .coach-row { border-top: 1px solid var(--border); }
 .coach-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .coach-change { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
 .coach-change.up { color: var(--done); }
+
+/* Progress → Exercises: a row that opens into its chart */
+.exercise-row { border-bottom: 1px solid var(--border); }
+.exercise-row:last-child { border-bottom: 0; }
+.exercise-row > .list-row { border-bottom: 0; }
+.exercise-row .list-row > .chevron { justify-self: center; }
+.exercise-row-more { padding: 0 0 12px; }
+.exercise-row-more .small-link { padding: 4px 0 0; }
+.exercise-row-table { width: 100%; border-collapse: collapse; margin: 6px 0 2px; }
+.exercise-row-table th, .exercise-row-table td { padding: 6px 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
+.exercise-row-table th { width: 6.5em; font-weight: 400; color: var(--muted); }
+.progress-people { display: flex; margin: 0 0 12px; }
+.friend-progress-none { margin: 0; line-height: 1.4; }

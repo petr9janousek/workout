@@ -134,3 +134,42 @@ export function activeMinutesThisWeek(workouts, now = new Date()) {
 // The weekly goal: set in Settings, or the number of days in the active plan,
 // or 2 (the WHO minimum for strength training).
 export const weeklyGoal = (settings, activePlan) => settings.weeklyGoal || activePlan?.days.length || 2;
+
+// The training habit card's numbers (HabitCard): this week against the goal,
+// the last 12 weeks, the streak and the best one, days since the last active
+// day and this week's active minutes. From your workouts…
+//   → { goal, weeks: [{ start, days }] × 12, streak, best, since, minutes }
+export function habitOf(workouts, goal, now = new Date()) {
+  return {
+    goal,
+    weeks: weeklyCounts(workouts, 12, now),
+    streak: weekStreak(workouts, goal, now),
+    best: bestWeekStreak(workouts, goal, now),
+    since: daysSinceLast(workouts, now),
+    minutes: activeMinutesThisWeek(workouts, now),
+  };
+}
+
+// …or from what a linked friend shares (together.js progressStats: their
+// active days of the last 12 weeks and their numbers). best: null from an
+// older app that doesn't send it.
+export function habitFromShared(stats, now = new Date()) {
+  const keys = Object.keys(stats.days || {}).sort();
+  const current = weekStart(now);
+  const weeks = Array.from({ length: 12 }, (_, i) => {
+    const start = addDays(current, -7 * (11 - i));
+    const week = new Set(Array.from({ length: 7 }, (_, d) => dayKey(addDays(start, d))));
+    return { start, days: keys.filter((k) => week.has(k)).length };
+  });
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const last = keys.filter((k) => k <= dayKey(now)).at(-1);
+  return {
+    goal: stats.week.goal,
+    weeks,
+    streak: stats.streak,
+    best: stats.best ?? null,
+    since: last ? Math.round((today - new Date(`${last}T00:00`)) / DAY) : null,
+    minutes: stats.activeMinutes,
+  };
+}

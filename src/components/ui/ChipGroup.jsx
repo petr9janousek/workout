@@ -1,10 +1,11 @@
 // A row of pill buttons where one is selected (like radio buttons).
 //   <ChipGroup options={[{ value: 'female', label: 'Woman' }, …]} value={body} onChange={setBody} />
 // options may also be plain values: [2, 3, 4]
-export default function ChipGroup({ options, value, onChange, label }) {
+// small: smaller pills that fit on one line (e.g. a chart's switch)
+export default function ChipGroup({ options, value, onChange, label, small = false }) {
   const items = options.map((o) => (typeof o === 'object' ? o : { value: o, label: String(o) }));
   return (
-    <div className="chips" role="radiogroup" aria-label={label}>
+    <div className={small ? 'chips small' : 'chips'} role="radiogroup" aria-label={label}>
       {items.map((o) => (
         <button
           key={String(o.value)}

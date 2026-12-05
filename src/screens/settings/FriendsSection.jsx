@@ -106,10 +106,10 @@ function Friend({ friend, friends, onChange, onUnlink }) {
         ))}
       </div>
 
-      <p className="friend-share-label small">Your progress numbers (this week, streak, records…)</p>
+      <p className="friend-share-label small">Your progress: numbers (this week, streak, records…), training days and muscles this week. Never your workouts.</p>
       <ChipGroup
         label={`Share your progress with ${friend.name}`}
-        options={[{ value: true, label: `${friend.name} sees them` }, { value: false, label: 'Not shared' }]}
+        options={[{ value: true, label: `${friend.name} sees it` }, { value: false, label: 'Not shared' }]}
         value={friend.shareProgress !== false}
         onChange={(v) => onChange({ shareProgress: v })}
       />

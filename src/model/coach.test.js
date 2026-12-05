@@ -153,7 +153,7 @@ describe('Coach: tests (a rep-out set, once)', () => {
   it('the result: your level from the test set, and how your RPE compared', () => {
     const tested = workout(daysAgo(2), [['squat', [done(80, 10, 8), done(80, 10, 8), done(80, 15, null, { test: true })]]]);
     const [r] = testResults([tested], byId());
-    expect(r).toMatchObject({ name: 'Squat', weight: 80, reps: 15, gap: 3 }); // RPE 8 at 10 reps said 12 were possible
+    expect(r).toMatchObject({ name: 'Squat', set: { weight: 80, reps: 15 }, gap: 3 }); // RPE 8 at 10 reps said 12 were possible
     expect(r.level).toBeCloseTo(80 * (1 + 15 / 30));
   });
 
@@ -164,6 +164,43 @@ describe('Coach: tests (a rep-out set, once)', () => {
     expect(tip.apply.change.setting).toEqual({ key: 'rpeOffset', value: 3 });
     expect(setLevel({ weight: 80, reps: 10, rpe: 8 }, 3)).toBeCloseTo(80 * (1 + 15 / 30));
     expect(report(balanced(), [tested], settings({ rpeOffset: 3 })).tips.some((t) => t.kind === 'rpe')).toBe(false);
+  });
+});
+
+describe('Tests for bodyweight exercises and holds', () => {
+  const pullup = ex('pullup', 'Pull-up', { type: 'reps' });
+  const plank = ex('plank', 'Plank', { type: 'time' });
+  const list = [...EXERCISES, pullup, plank];
+  const p = plan([['Upper', [item('pullup', 3), item('plank', 3)]]]);
+  const reps = (days, n) => workout(daysAgo(days), [['pullup', [done(0, n), done(0, n), done(0, n)]]]);
+  const hold = (days, t, more = {}) => ({ id: Math.random().toString(36), weight: null, reps: null, time: t, rpe: null, done: true, ...more });
+
+  it('a bodyweight exercise or a hold in the plan can get a test too', () => {
+    const r = report(p, [reps(2, 8), reps(9, 8), reps(16, 7)], settings(), list);
+    const tip = r.tips.find((t) => t.kind === 'test');
+    expect(tip.title).toBe('A test for Pull-up');
+    expect(tip.text).toMatch(/as many reps as you can/);
+    const holds = [2, 9, 16].map((d) => workout(daysAgo(d), [['plank', [hold(0, 40), hold(0, 40)]]]));
+    expect(report(p, holds, settings(), list).tips.find((t) => t.kind === 'test').text).toMatch(/hold as long as you can/);
+  });
+
+  it("a hold's test leaves its time open, and the next plan doesn't start from the max", () => {
+    const holds = [workout(daysAgo(2), [['plank', [hold(0, 40), hold(0, 40), hold(0, 95, { test: true })]]])];
+    const s = settings({ coachTests: [{ exerciseId: 'plank', at: daysAgo(30) }] });
+    const tested = planEntry(plank, { workouts: [], settings: s, startedAt: daysAgo(1) });
+    expect(tested.sets).toHaveLength(3); // first time: nothing to plan from, so no test either
+    const next = planEntry(plank, { workouts: holds, settings: settings(), startedAt: new Date(NOW).toISOString() });
+    expect(next.sets.map((x) => x.target.time)).toEqual([45, 45, 45]); // 40 s + 5, not 95 + 5
+    const [r] = testResults(holds, byId(list));
+    expect(r).toMatchObject({ name: 'Plank', type: 'time', level: 95 });
+  });
+
+  it('a planned test on a hold: the last set has no time to aim for ("max")', () => {
+    const holds = [workout(daysAgo(40), [['plank', [hold(0, 40), hold(0, 40)]]])];
+    const s = settings({ coachTests: [{ exerciseId: 'plank', at: daysAgo(30) }] });
+    const entry = planEntry(plank, { workouts: holds, settings: s, startedAt: new Date(NOW).toISOString() });
+    expect(entry.sets.at(-1)).toMatchObject({ test: true, target: { time: null } });
+    expect(entry.sets[0].target.time).toBe(45);
   });
 });
 

@@ -156,12 +156,12 @@ src/
     useFriend.js           Train together on two phones: the friend's slot, live; yours, written as you log
 
   components/              ── pieces used by several screens ──
-    ui/                    Tour (the walkthrough overlay), Icon, ChipGroup (pill buttons), NumberInput (+ ± input), BackButton, Suggestion, FitHeading, Firework, DaysPicker, CardTitle (title + "?" hint), FoldCard (a card that folds open), FriendAvatar (a linked friend's initial in their colour),
+    ui/                    Tour (the walkthrough overlay), Icon, ChipGroup (pill buttons), NumberInput (+ ± input), BackButton, Suggestion, FitHeading, Firework, DaysPicker, CardTitle (title + "?" hint), FoldCard (a card that folds open), FriendAvatar (a linked friend's initial in their colour), People (names on top and pages side by side: workouts with partners, Progress with friends),
                            LinkCard (a card that opens another page), NotFound (a deleted plan, exercise or workout),
                            QrCode (show a code), ScanCode (camera, or a file instead; the QR libraries load only when used);
                            sportIcons.js (activity icons from Tabler Icons, MIT license)
     charts/                BodyFigure (the drawing, + bodyShapes.js with the female version) used by BodyMap (heat map) and MusclePicker (tap to pick muscles);
-                           MuscleCard, LineChart; WeekStrip, MonthCalendar, WeeksChart, HabitCard (training habit); BodyWeightCard; FriendsStatsCard (you and friends, in Progress)
+                           MuscleCard, LineChart; WeekStrip, MonthCalendar, WeeksChart, HabitCard (training habit); BodyWeightCard; FriendStatsCard (a friend's numbers next to yours, on their Progress page)
     workout/               WorkoutEditor → ExerciseCard → CoachLine + SetRow; RestTimer; ExercisePicker; CreateExercise; Totals;
                            WorkoutSummary (totals, change since last time, records); SessionRow (a workout or activity in a list);
                            MovesCard (the warm-up / stretching checklist); FriendPage (around a linked friend's page: live or away, messages);
@@ -173,7 +173,7 @@ src/
                            LinkFriend (link a friend's phone), JoinFriend (join their workout),
                            HandOverScreen (a partner's finished workout as a code); or the workout
     workout/               ActiveWorkout (the workout in progress, shown on Home), PartnerJoin (add a training partner)
-    progress/              ProgressScreen (calendar, all workouts, exercises) → WorkoutDetail
+    progress/              ProgressScreen (you and linked friends side by side; calendar, exercises that open into a chart, all workouts) → WorkoutDetail, FriendProgress (a friend's page)
     plans/                 PlansScreen → PlansHome (the Plans | Coach | Exercises switch) → PlanList (my plans), CoachView (the coach's tips), PlanLibrary (ready-made), NewPlan (my own), PlanOverview, DayEditor
     exercises/             ExerciseLibrary (Plans → Exercises) → ExercisePage (How to page ⇄ Progress page) → ExerciseEditor; MovePage (a warm-up move or stretch)
     activities/            ActivityForm (log or edit an activity), ActivityDetail
@@ -252,6 +252,7 @@ Run them before pushing a change to the rules in `model/`. When a test fails, it
 
 Everything the app does, roughly newest first. Planned next: see [ROADMAP.md](ROADMAP.md).
 
+- **Not released yet, Progress with friends and opening exercises.** With linked friends, Progress works like a workout with partners (the same parts, `components/ui/People.jsx`): names on top in each person's colour with this week against the goal ("2/3 this week"), and everyone's page side by side: tap a name or swipe. A friend's page has the same parts as yours, in the same order: the **training habit** card with their calendar and last 12 weeks, their **muscles this week** (their figure), then their **numbers next to yours**. All from what their phone shares, never their workouts or exercises: `progressStats` in `model/together.js` sends a summary (`best`, `days`, `muscles` and `body` added to the numbers; an older app sends only the numbers and the page says so). Your page: habit, body weight, muscles, **Exercises**, then All workouts last. An exercise opens in place: its chart with the same switch as its page (Heaviest set, Est. 1-rep max, Volume, Total reps…; the choice is remembered), Next and Last time, and "Show more" for its page (records, every session). Coach: Tests and Going well are always shown, with a "?" and what will show up; with no tips, a card says so. Tests for every kind of exercise: bodyweight and assisted get max reps, holds max time; the next plan starts from the normal sets, not the test.
 - **Not released yet, the coach.** Plans has a third view, **Plans | Coach | Exercises**; Coach shows a number when it has tips. It's a recommendation list, not a chat: each tip says what and why, with one button to apply it and **Not now** (hides it for 4 weeks). Nothing changes until you tap. It looks at your active plan and your last 8 weeks (`model/coach.js`):
   - **Stuck:** a plan exercise with no better level over its last 4 sessions (3+ weeks): 4 weeks at another rep range (Standard ↔ Heavier) for that exercise only, then back by itself. A change of reps is the usual coach's fix for a plateau.
   - **Sets a week per muscle:** too few for a main muscle (by the plan's own targets for a ready-made plan, else 8–20): a set more on up to 2 of its exercises, or one of its exercises added to the lightest day; far too many: a set less.

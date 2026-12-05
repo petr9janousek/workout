@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRIEND_COLORS, freeColor, friendColor, friendExercises, friendScope, makeLinkCode, newFriend, pickFriend, progressStats, readLinkCode, slotData, strengthChange, theirSlot, trainingNow } from './together.js';
+import { FRIEND_COLORS, freeColor, friendColor, friendExercises, friendScope, makeLinkCode, newFriend, pickFriend, progressStats, marksFromShared, readLinkCode, slotData, strengthChange, theirSlot, trainingNow } from './together.js';
 import { DEFAULT_SETTINGS } from './settings.js';
 import { lastSession } from './workouts.js';
 
@@ -104,5 +104,15 @@ describe('Training together: progress numbers', () => {
     const stats = progressStats({ workouts, settings: { ...DEFAULT_SETTINGS, weeklyGoal: 2 }, exercisesById: byId, now });
     expect(stats).toMatchObject({ v: 1, week: { days: 2, goal: 2 }, streak: 1, activeDays30: 2, activeMinutes: 0 });
     expect(stats.records30).toBeGreaterThan(0);
+  });
+
+  it('shares training days (12 weeks) and muscles this week for the calendar and map, never the workouts', () => {
+    const stats = progressStats({ workouts, settings: { ...DEFAULT_SETTINGS, body: 'female' }, exercisesById: byId, now });
+    expect(Object.keys(stats.days).sort()).toEqual(['2026-10-20', '2026-11-25', '2026-11-27']);
+    expect(Object.values(stats.days)).toEqual(['g', 'g', 'g']);
+    expect(stats.muscles.quads).toBeGreaterThan(0); // squats in the last 7 days
+    expect(stats.body).toBe('female');
+    expect(JSON.stringify(stats)).not.toMatch(/Squat|sets|entries/);
+    expect(marksFromShared({ a: 'g', b: 'a', c: 'b' })).toEqual({ a: { gym: true, active: false }, b: { gym: false, active: true }, c: { gym: true, active: true } });
   });
 });

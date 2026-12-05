@@ -9,7 +9,8 @@ import { formatSets } from '../../model/format.js';
 // compact: just the small picture, no tapping, legend or list (for previews)
 // onSelect(muscleId | null): called when a muscle is tapped (or tapped off)
 // children: shown under the readout (e.g. ideas for the tapped muscle)
-export default function BodyMap({ sets, scale = 'workout', compact = false, onSelect, children }) {
+// body: whose drawing ('male' / 'female'; default: Settings → About you)
+export default function BodyMap({ sets, scale = 'workout', compact = false, onSelect, body, children }) {
   const [selected, setSelected] = useState(null);
   const steps = SCALES[scale];
   const trained = MUSCLES.filter((m) => sets[m.id] > 0).sort((a, b) => sets[b.id] - sets[a.id]);
@@ -19,7 +20,7 @@ export default function BodyMap({ sets, scale = 'workout', compact = false, onSe
   if (compact) {
     return (
       <div className="body-map compact">
-        <BodyFigure levelOf={levelOf} captions={false} label={label} />
+        <BodyFigure levelOf={levelOf} captions={false} label={label} body={body} />
       </div>
     );
   }
@@ -29,6 +30,7 @@ export default function BodyMap({ sets, scale = 'workout', compact = false, onSe
       <BodyFigure
         levelOf={levelOf}
         selected={selected}
+        body={body}
         onTap={(m) => {
           const next = selected === m ? null : m;
           setSelected(next);
