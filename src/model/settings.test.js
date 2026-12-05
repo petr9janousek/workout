@@ -51,4 +51,10 @@ describe('Saved settings', () => {
     expect(s.linkedFriends).toEqual([]);
     expect(s.outbox).toEqual([{ id: 'x' }]);
   });
+
+  it('the old "By RPE" style becomes "Reps, then weight", which uses RPE anyway', () => {
+    expect(settingsFromList([{ key: 'progression', value: 'rpe' }]).progression).toBe('double');
+    expect(settingsFromList([{ key: 'progression', value: 'linear' }]).progression).toBe('linear');
+    expect(settingsFromList([]).repRange).toBe('standard');
+  });
 });

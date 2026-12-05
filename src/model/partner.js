@@ -73,6 +73,7 @@ export function makePass({ name, settings, exercisesById, workouts, plan = null,
     name,
     settings: {
       progression: settings.progression,
+      repRange: settings.repRange,
       weightStep: settings.weightStep,
       restSeconds: settings.restSeconds,
       trackRpe: settings.trackRpe,

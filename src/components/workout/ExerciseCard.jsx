@@ -6,7 +6,7 @@ import CoachLine from './CoachLine.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { typeOf, exerciseName, startsNegative } from '../../model/exercises.js';
 import { nextSet, formatSetList, compareSets, asTarget, tickSet, planBelow, shown, val } from '../../model/sets.js';
-import { heavierFor, HIGH_REPS, WAY_ABOVE } from '../../model/progression.js';
+import { heavierFor, repRangeFor, HIGH_REPS, WAY_ABOVE } from '../../model/progression.js';
 import { settingsFor } from '../../model/settings.js';
 import { formatDate, formatNumber } from '../../model/format.js';
 import { recordSetIds } from '../../model/records.js';
@@ -85,13 +85,14 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
   const records = recordSetIds(entry.sets, earlier, type);
   const weighted = type === 'weight' || type === 'assisted';
   const tooLight = weighted && !finished ? tooLightSet(entry.sets, dismissed) : null;
-  const heavierWeight = tooLight && heavierFor(val(tooLight.weight), val(tooLight.reps), 10, type, settingsFor(settings, exercise));
+  const [startReps] = repRangeFor(exercise, settings); // the heavier sets start at the bottom of the rep range
+  const heavierWeight = tooLight && heavierFor(val(tooLight.weight), val(tooLight.reps), startReps, type, settingsFor(settings, exercise));
 
   // The sets after the too-light one become plans at the heavier weight.
   function goHeavier() {
     setSets((sets) => {
       const after = sets.findIndex((s) => s.id === tooLight.id);
-      return sets.map((s, i) => (i > after && !s.done ? { ...s, weight: null, reps: null, target: { ...s.target, weight: heavierWeight, reps: 10 } } : s));
+      return sets.map((s, i) => (i > after && !s.done ? { ...s, weight: null, reps: null, target: { ...s.target, weight: heavierWeight, reps: startReps } } : s));
     });
   }
 
@@ -203,7 +204,7 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
           suggestion={{
             kind: 'up',
             title: tooLight.target?.reps ? `${val(tooLight.reps)} reps, ${val(tooLight.reps) - tooLight.target.reps} more than planned` : `${val(tooLight.reps)} reps. Felt easy?`,
-            text: 'Go heavier for the next sets, about 10 reps each?',
+            text: `Go heavier for the next sets, about ${startReps} reps each?`,
           }}
         >
           <span className="hint-actions">

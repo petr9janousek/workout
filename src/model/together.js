@@ -46,7 +46,7 @@ import { estimated1RM, isDoneSet } from './sets.js';
 const LINK_KIND = 'link';
 export const EMOJI = ['💪', '🦾', '🥵', '💀', '😴', '💕'];
 const TRAINING_HOURS = 4; // a training older than this is over, even if the phone never said so
-const SHARED_SETTINGS = ['progression', 'weightStep', 'restSeconds', 'trackRpe', 'body', 'warmUp', 'stretching'];
+const SHARED_SETTINGS = ['progression', 'repRange', 'weightStep', 'restSeconds', 'trackRpe', 'body', 'warmUp', 'stretching'];
 
 export const makeLinkCode = ({ pair, key, name }) => ({ kind: LINK_KIND, v: 1, pair, key, name });
 
