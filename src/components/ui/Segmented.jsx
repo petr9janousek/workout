@@ -7,7 +7,7 @@ export default function Segmented({ label, options, value, onChange, className =
   return (
     <div className={`segmented ${className}`.trim()} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        <button key={o.value} data-value={o.value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.icon && <Icon name={o.icon} size={18} />} {o.label}
         </button>
       ))}

@@ -117,6 +117,7 @@ src/
     sets.js                Sets: creating, showing ("60 kg × 8 @8"), comparing with last time, planned (grey) values
     workouts.js            Workouts: finishing, totals, history of an exercise
     progression.js         "What to try next time": reading a session (your weight, reps, level), the two styles, rep ranges
+    coach.js               The coach in Plans: tips from your plan and training (stuck exercises, sets per muscle, tests, RPE), test results, going well
     plans.js               Plans: days in order, which day is next, starting a plan day, minutes per session
     planTemplates.js       The ready-made plans, and the research they're based on (~10 sets per muscle a week)
     extras.js              Healthy extras: the core / grip / upper back / balance finisher
@@ -173,7 +174,7 @@ src/
                            HandOverScreen (a partner's finished workout as a code); or the workout
     workout/               ActiveWorkout (the workout in progress, shown on Home), PartnerJoin (add a training partner)
     progress/              ProgressScreen (calendar, all workouts, exercises) → WorkoutDetail
-    plans/                 PlansScreen → PlansHome (the Plans | Exercises switch) → PlanList (my plans), PlanLibrary (ready-made), NewPlan (my own), PlanOverview, DayEditor
+    plans/                 PlansScreen → PlansHome (the Plans | Coach | Exercises switch) → PlanList (my plans), CoachView (the coach's tips), PlanLibrary (ready-made), NewPlan (my own), PlanOverview, DayEditor
     exercises/             ExerciseLibrary (Plans → Exercises) → ExercisePage (How to page ⇄ Progress page) → ExerciseEditor; MovePage (a warm-up move or stretch)
     activities/            ActivityForm (log or edit an activity), ActivityDetail
     settings/              SettingsScreen (the Settings tab) → FriendsSection (Friends, folded), BackupSettings; Train together pages open here too (TogetherScreen)
@@ -185,6 +186,7 @@ src/
 - Wording on a screen → the matching file in `src/screens/`
 - How-to tips for an exercise → `TIPS` in `src/model/tips.js`
 - How suggestions work → `src/model/progression.js` (and its tests)
+- What the coach recommends, and when → `src/model/coach.js` (its constants on top, and `coach.test.js`)
 - Which muscles an exercise works → `RULES` in `src/model/muscles.js`
 - Automatic weight jumps → `AUTO_STEPS` in `src/model/settings.js`; automatic rest → `restTarget` in the same file (which exercises count as big lifts → `isBigLift` in `src/model/exercises.js`)
 - The shape of the female figure → `FEMALE_WIDTH` in `src/components/charts/bodyShapes.js` (how much narrower or wider the body is at each height)
@@ -250,6 +252,13 @@ Run them before pushing a change to the rules in `model/`. When a test fails, it
 
 Everything the app does, roughly newest first. Planned next: see [ROADMAP.md](ROADMAP.md).
 
+- **Not released yet, the coach.** Plans has a third view, **Plans | Coach | Exercises**; Coach shows a number when it has tips. It's a recommendation list, not a chat: each tip says what and why, with one button to apply it and **Not now** (hides it for 4 weeks). Nothing changes until you tap. It looks at your active plan and your last 8 weeks (`model/coach.js`):
+  - **Stuck:** a plan exercise with no better level over its last 4 sessions (3+ weeks): 4 weeks at another rep range (Standard ↔ Heavier) for that exercise only, then back by itself. A change of reps is the usual coach's fix for a plateau.
+  - **Sets a week per muscle:** too few for a main muscle (by the plan's own targets for a ready-made plan, else 8–20): a set more on up to 2 of its exercises, or one of its exercises added to the lightest day; far too many: a set less.
+  - **A test:** a main lift done 3+ times with no test for 8 weeks: once, its next workout's last set is a test, as many reps as you can (a second line under the coach line, the same grey with an orange flask: "Set 3 is a test: max reps"; that set has the flask too, also in history, and its reps show "max". Open it for what to do and why, and "Not today": a normal set, the test kept for next time). Ticked or put off, the line goes; the result (reps, estimated max, change since the last test) is in Plans → Coach. Like any set, it can be a record, and the suggestions count it. One test waits at a time.
+  - **Your RPE:** when tests show you had clearly more (or fewer) reps left than your RPE said (3+ reps in one test, 2+ on average over up to 3), it offers to count that in when reading RPE (`settings.rpeOffset`).
+  - Below the tips: **Applied** (a test waiting, an exercise's own rep range until a date, the RPE correction, each with Cancel or Stop), **Tests** (each test with its estimated 1-rep max and the change since the last one) and **Going well** (the most improved exercises in 8 weeks). No tips about rest times: sets are often ticked all at once.
+  - **Settings → Coach:** Show in Plans or Hide. Hidden, its planned tests, rep ranges and RPE correction stop too.
 - **Not released yet, smarter suggestions.** The "what to try next time" logic was rebuilt (`model/progression.js`), research-based and tested on real history:
   - **Reads a session sensibly:** your weight is the one of most sets (a lighter warm-up set, a heavier first set or a drop set no longer steers it); your **level** is an estimated max from weight × reps plus the reps you had left by RPE (RPE 8 = 2 left; Epley formula), so "less weight, more reps" is judged fairly.
   - **Planned from your weight:** "One more rep: 18 kg × 11, 11, 11", never "20 × 11 · 18 × 10, 10". A set at your limit (RPE 9.5+) stays as it was, the others get a rep (2 when it felt easy); fewer reps than the time before means the better session again.
