@@ -5,9 +5,12 @@
 //     a lighter warm-up set, a heavier first set or a drop set doesn't steer it
 //   - your reps: what every set at that weight reached (the lowest)
 //   - your level: an estimated max from weight × reps plus the reps you had
-//     left, by RPE (RPE 8 = 2 left; without RPE, 2 assumed), with the Epley
-//     formula: the average of your sets at that weight. The weakest of them
-//     is what every set can do, used to plan a new weight.
+//     left, by RPE (RPE 8 = 2 left; without RPE, 2 assumed; plus the coach's
+//     RPE correction, settings.rpeOffset), with the Epley formula: the average
+//     of your sets at that weight. The weakest of them is what every set can
+//     do, used to plan a new weight.
+//   - a test set (the coach's rep-out set, set.test: as many reps as you can)
+//     counts for your level, not for planning the next sets
 //
 // "Reps, then weight" (the default; PROGRESSION_MODES):
 //   - one more rep on each set at your weight, inside your rep range
@@ -31,6 +34,11 @@
 //     weight: one step lighter, then build back up
 // Timed holds and bodyweight reps grow in small steady steps.
 //
+// The coach (coach.js) can also give an exercise its own rep range for a few
+// weeks (exercise.repRange until exercise.repRangeUntil), and plan a test:
+// the last set of its next workout, once (settings.coachTests, planEntry).
+// Hiding the coach in Settings (settings.coach false) turns all of it off.
+//
 // suggestNext() returns { kind, title, text, sets }:
 //   kind:  'up' (heavier / longer) | 'reps' (more reps) | 'confirm' (repeat once to confirm)
 //          | 'hold' (repeat) | 'down' (lighter)
@@ -39,7 +47,7 @@
 //   sets:  the suggested sets for today (new, unticked). In a workout they
 //          become the grey planned values (see sets.js).
 
-import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList } from './sets.js';
+import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList, isDoneSet } from './sets.js';
 import { recentSessions, createEntry, createWorkout } from './workouts.js';
 import { isBigLift, typeOf } from './exercises.js';
 import { formatNumber, formatSigned } from './format.js';
@@ -67,8 +75,12 @@ export const REP_RANGES = [
   { id: 'light', label: 'Lighter', big: [12, 15], other: [15, 20] },
 ];
 
-export function repRangeFor(exercise, settings = {}) {
-  const range = REP_RANGES.find((r) => r.id === settings.repRange) || REP_RANGES[0];
+// The exercise's own range from the coach while it lasts, else the one in Settings.
+export const repRangeIdFor = (exercise, settings = {}, now = Date.now()) =>
+  exercise?.repRange && settings.coach !== false && Date.parse(exercise.repRangeUntil) > now ? exercise.repRange : settings.repRange;
+
+export function repRangeFor(exercise, settings = {}, now = Date.now()) {
+  const range = REP_RANGES.find((r) => r.id === repRangeIdFor(exercise, settings, now)) || REP_RANGES[0];
   return isBigLift(exercise) ? range.big : range.other;
 }
 
@@ -85,29 +97,37 @@ export const WAY_ABOVE = 4;
 const round1 = (n) => Math.round(n * 10) / 10;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
-// Reps left in the tank, by RPE (RPE 8 = 2 left), or null when not logged.
-const repsLeft = (rpe) => (val(rpe) ? clamp(10 - val(rpe), 0, 4) : null);
+// Reps left in the tank: by RPE (RPE 8 = 2 left) plus the RPE correction
+// (reps you tend to have more than you think), or null when not logged.
+// A test set without RPE went as far as it could: none left.
+function repsLeft(set, offset = 0) {
+  if (val(set.rpe)) return clamp(10 - val(set.rpe) + offset, 0, 6);
+  return set.test ? 0 : null;
+}
 
 // A set's estimated max: weight × (1 + (reps + reps left) / 30), the Epley
 // formula, counting at most 25 reps. 0 for sets without weight.
-export function setLevel(set) {
+export function setLevel(set, offset = 0) {
   const weight = val(set.weight);
   const reps = val(set.reps);
   if (weight <= 0 || reps <= 0) return 0;
-  return weight * (1 + Math.min(25, reps + (repsLeft(set.rpe) ?? TARGET_LEFT)) / 30);
+  return weight * (1 + Math.min(25, reps + (repsLeft(set, offset) ?? TARGET_LEFT)) / 30);
 }
 
 // Reps at `weight` that leave about 2 in the tank, for a level.
 const repsAt = (level, weight) => Math.round(30 * (level / weight - 1)) - TARGET_LEFT;
 
 // One session, read as described at the top. Levels only for weight × reps.
-export function summarize(sets, type = 'weight') {
+// offset: the RPE correction (settings.rpeOffset).
+export function summarize(sets, type = 'weight', offset = 0) {
   const counts = new Map();
   for (const s of sets) counts.set(val(s.weight), (counts.get(val(s.weight)) || 0) + 1);
   const weight = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
-  const main = sets.filter((s) => val(s.weight) === weight);
+  const atWeight = sets.filter((s) => val(s.weight) === weight);
+  const main = atWeight.some((s) => !s.test) ? atWeight.filter((s) => !s.test) : atWeight;
   const rpes = main.map((s) => val(s.rpe)).filter(Boolean);
-  const levels = type === 'weight' && weight > 0 ? main.map(setLevel) : null;
+  const leveled = type === 'weight' && weight > 0;
+  const levels = leveled ? atWeight.map((s) => setLevel(s, offset)) : null;
   return {
     weight,
     main,
@@ -117,7 +137,7 @@ export function summarize(sets, type = 'weight') {
     hardest: rpes.length ? Math.max(...rpes) : null,
     atLimit: main.filter((s) => val(s.rpe) >= 9.5).length * 2 > main.length,
     level: levels ? levels.reduce((a, b) => a + b, 0) / levels.length : null,
-    floor: levels ? Math.min(...levels) : null,
+    floor: leveled ? Math.min(...main.map((s) => setLevel(s, offset))) : null,
   };
 }
 
@@ -144,7 +164,8 @@ export function suggestNext(sessions, exercise, settings = {}) {
 
   // Weight × reps, and assisted/weighted (where the weight can be negative).
   const [lo, hi] = repRangeFor(exercise, settings);
-  const [last, prev, before] = sessions.slice(0, 3).map((s) => summarize(s.sets, type));
+  const offset = settings.coach === false ? 0 : settings.rpeOffset || 0;
+  const [last, prev, before] = sessions.slice(0, 3).map((s) => summarize(s.sets, type, offset));
   const W = last.weight;
   const step = weightStepFor(W, settings);
   const even = (weight, reps) => Array.from({ length: last.count }, () => newSet({ weight, reps }));
@@ -180,7 +201,7 @@ export function suggestNext(sessions, exercise, settings = {}) {
   const weak = (a, b) => (b && a.weight === b.weight && a.reps < b.reps) || (a.reps < lo && a.atLimit);
   const run = [];
   for (const s of sessions.slice(0, 4)) {
-    const sum = summarize(s.sets, type);
+    const sum = summarize(s.sets, type, offset);
     if (sum.weight !== W) break;
     run.push(sum);
   }
@@ -276,12 +297,30 @@ export function heavierFor(weight, reps, targetReps, type, settings) {
 // (as grey planned values), or empty sets for an exercise done for the first time.
 // `done`: when fixing an old workout, added sets count as done straight away.
 // `setCount`: how many sets (from a plan); otherwise last time's count, or 3.
+// A test the coach planned (settings.coachTests) makes the last set a test:
+// as many reps as you can, so its reps are left empty ("max").
 export function planEntry(exercise, { workouts, settings, startedAt }, done = false, setCount = null) {
   const sessions = recentSessions(workouts, exercise.id, startedAt);
   if (!sessions.length) return createEntry(exercise.id, emptySets(setCount || 3, done));
   const suggestion = suggestNext(sessions, exercise, settingsFor(settings, exercise));
   const sets = resizeSets(suggestion.sets, setCount).map((s) => (done ? { ...s, done: true } : asTarget({ ...s, done: false })));
+  if (!done && testPlanned(settings, workouts, exercise.id)) {
+    const last = sets.at(-1);
+    sets[sets.length - 1] = { ...last, test: true, target: { ...last.target, reps: null } };
+  }
   return createEntry(exercise.id, sets, done ? null : suggestion);
+}
+
+// A test the coach planned for this exercise and not done yet: one asked for
+// (settings.coachTests: [{ exerciseId, at }]) with no ticked test set in a
+// finished workout since (ticked, with reps). Off while the coach is hidden.
+export function testPlanned(settings, workouts, exerciseId) {
+  if (settings.coach === false) return false;
+  const asked = (settings.coachTests || []).find((t) => t.exerciseId === exerciseId);
+  if (!asked) return false;
+  return !workouts.some(
+    (w) => w.finishedAt && w.startedAt >= asked.at && w.entries.some((e) => e.exerciseId === exerciseId && e.sets.some((s) => s.test && isDoneSet(s))),
+  );
 }
 
 // Cut or extend (copying the last set) to `count` sets; null = leave as is.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import Suggestion from '../ui/Suggestion.jsx';
 import SetRow from './SetRow.jsx';
-import CoachLine from './CoachLine.jsx';
+import CoachLine, { TestLine } from './CoachLine.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { typeOf, exerciseName, startsNegative } from '../../model/exercises.js';
 import { nextSet, formatSetList, compareSets, asTarget, tickSet, planBelow, shown, val } from '../../model/sets.js';
@@ -66,6 +66,10 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
   const toggleDone = (set) =>
     setSets((sets) => sets.map((s) => (s.id !== set.id ? s : s.done ? { ...s, done: false, doneAt: null } : tickSet(s))));
   const addSet = () => setSets((sets) => [...sets, nextSet(sets, finished)]);
+  // "Not today" on the coach's test set: a normal set (reps planned like the
+  // set before it); the test waits for the next workout.
+  const skipTest = (id) =>
+    setSets((sets) => sets.map((s, i) => (s.id === id ? { ...s, test: false, target: { ...s.target, reps: shown(sets[i - 1] || s, 'reps') } } : s)));
   const removeSet = (id) => setSets((sets) => sets.filter((s) => s.id !== id));
   // "Same as last time" ('same') or back to the suggestion (null): the sets
   // not done yet get those values as their grey plan.
@@ -87,12 +91,13 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
   const tooLight = weighted && !finished ? tooLightSet(entry.sets, dismissed) : null;
   const [startReps] = repRangeFor(exercise, settings); // the heavier sets start at the bottom of the rep range
   const heavierWeight = tooLight && heavierFor(val(tooLight.weight), val(tooLight.reps), startReps, type, settingsFor(settings, exercise));
+  const test = !finished && entry.sets.find((s) => s.test && !s.done); // the coach's test, still to do
 
   // The sets after the too-light one become plans at the heavier weight.
   function goHeavier() {
     setSets((sets) => {
       const after = sets.findIndex((s) => s.id === tooLight.id);
-      return sets.map((s, i) => (i > after && !s.done ? { ...s, weight: null, reps: null, target: { ...s.target, weight: heavierWeight, reps: startReps } } : s));
+      return sets.map((s, i) => (i > after && !s.done ? { ...s, weight: null, reps: null, target: { ...s.target, weight: heavierWeight, reps: s.test ? null : startReps } } : s));
     });
   }
 
@@ -172,6 +177,7 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
         : !(entry.sets.some((s) => s.done) && !suggestion) && (
             <CoachLine suggestion={suggestion} last={last} type={type} onChoose={choose} />
           )}
+      {test && <TestLine index={entry.sets.indexOf(test) + 1} rpe={settings.trackRpe} onSkip={() => skipTest(test.id)} />}
 
       <div className="set-grid" style={{ gridTemplateColumns }}>
         <span className="set-head">Set</span>

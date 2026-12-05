@@ -26,6 +26,7 @@ function migrateSet(set) {
     rpe: toNumber(set.rpe),
     done: Boolean(set.done),
     doneAt: set.doneAt ?? null,
+    ...(set.test ? { test: true } : {}), // the coach's rep-out set
     // the grey plan of a set not done yet (a workout in progress, see sets.js)
     ...(set.target ? { target: set.target } : {}),
   };

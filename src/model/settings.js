@@ -8,6 +8,10 @@ export const DEFAULT_SETTINGS = {
   weightStep: 'auto', // how much heavier a "try heavier" suggestion is: 'auto' or a number, see weightStepFor()
   progression: 'double', // suggestion style: 'double' | 'linear', see PROGRESSION_MODES in progression.js
   repRange: 'standard', // reps to aim for: 'standard' | 'heavy' | 'light', see REP_RANGES in progression.js
+  coach: true, // the Coach in Plans (coach.js): its recommendations and tests; off hides it
+  coachTests: [], // tests the coach planned: [{ exerciseId, at }], see testPlanned() in progression.js
+  coachDismissed: [], // coach tips put off ("Not now"): [{ id, until }]
+  rpeOffset: 0, // reps you tend to have left beyond what your RPE says, from the coach's tests (applied to levels)
   lastBackup: null, // when a backup was last saved (ISO date text)
   installHintHidden: null, // when "Install the app" on Home was put off (DataSafety)
   backupReminderHidden: null, // when "Save a backup" on Home was put off (DataSafety)

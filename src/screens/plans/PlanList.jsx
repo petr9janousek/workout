@@ -19,7 +19,8 @@ const PLANS_TOUR = [
   { target: '.screen .link-card', text: 'Your plans. Tap one to change its days and exercises, or to make it the one on Home.' },
   { target: '.plans-library', text: 'Ready-made plans for 2 to 6 days a week, with healthy extras for core, grip and balance.' },
   { target: '.plans-new', text: 'Or make your own: name it, then add exercises to each day.' },
-  { target: '.plans-switch button:nth-child(2)', text: 'Now tap Exercises, for every exercise and how to do it.', tap: true },
+  { target: '.plans-switch [data-value="coach"]', text: 'Coach: tips from your plan and your training, once there is enough to go on. Use them or not; you can hide it in Settings.' },
+  { target: '.plans-switch [data-value="exercises"]', text: 'Now tap Exercises, for every exercise and how to do it.', tap: true },
 ];
 
 export default function PlanList() {

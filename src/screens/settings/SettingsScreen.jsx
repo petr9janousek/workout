@@ -105,6 +105,19 @@ function Settings() {
       />
 
       <Setting
+        name="coach"
+        title="Coach"
+        options={onOff('Show in Plans', 'Hide')}
+        hint={
+          <>
+            Tips in Plans → Coach, from your plan and your last 8 weeks: an exercise that stopped improving, too few or too many
+            sets a week for a muscle, a test set now and then (as many reps as you can, once), and whether your RPE matches
+            what the tests show. Nothing changes until you tap a tip's button. Hidden, everything it planned stops too.
+          </>
+        }
+      />
+
+      <Setting
         name="weeklyGoal"
         title="Weekly goal"
         label="Training days a week"

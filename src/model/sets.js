@@ -37,10 +37,11 @@ const VALUE_FIELDS = ['weight', 'reps', 'time'];
 export const shown = (set, field) => set[field] ?? set.target?.[field] ?? null;
 
 // The set as a plan: its values move into `target` (grey until confirmed).
+// (A test set keeps its reps open: as many as you can.)
 export const asTarget = (set) => ({
   ...set,
   weight: null, reps: null, time: null,
-  target: Object.fromEntries(VALUE_FIELDS.map((f) => [f, shown(set, f)])),
+  target: Object.fromEntries(VALUE_FIELDS.map((f) => [f, set.test && f === 'reps' ? null : shown(set, f)])),
 });
 
 // Ticking a set: empty fields take the planned values.
@@ -59,7 +60,9 @@ export const withoutTarget = ({ target, ...set }) => set;
 // (Fill in the first set of a new exercise and the rest follow.)
 export function planBelow(sets, index, field, value) {
   if (!VALUE_FIELDS.includes(field) || value == null) return sets;
-  return sets.map((s, i) => (i > index && !s.done && s[field] == null ? { ...s, target: { ...s.target, [field]: value } } : s));
+  // (A test set keeps its reps open: as many as you can.)
+  const open = (s) => !s.done && s[field] == null && !(s.test && field === 'reps');
+  return sets.map((s, i) => (i > index && open(s) ? { ...s, target: { ...s.target, [field]: value } } : s));
 }
 
 export const emptySets = (count = 3, done = false) => Array.from({ length: count }, () => newSet({}, done));
