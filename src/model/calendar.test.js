@@ -2,7 +2,7 @@
 // Dates are local times; 2026-10-26 is a Monday.
 
 import { describe, it, expect } from 'vitest';
-import { dayKey, weekStart, monthGrid, weeklyCounts, weekStreak, bestWeekStreak, daysSinceLast, workoutsByDay, weeklyGoal } from './calendar.js';
+import { dayKey, weekStart, monthGrid, weeklyCounts, weekStreak, bestWeekStreak, daysSinceLast, workoutsByDay, weeklyGoal, habitFromShared } from './calendar.js';
 
 const at = (y, m, d, h = 18) => new Date(y, m - 1, d, h).toISOString();
 const workout = (iso, finished = true) => ({ id: iso, startedAt: iso, finishedAt: finished ? iso : null, entries: [] });
@@ -72,5 +72,18 @@ describe('Weekly goal and streaks', () => {
     expect(weeklyGoal({ weeklyGoal: 4 }, { days: [1, 2, 3] })).toBe(4);
     expect(weeklyGoal({ weeklyGoal: null }, { days: [1, 2, 3] })).toBe(3);
     expect(weeklyGoal({ weeklyGoal: null }, null)).toBe(2);
+  });
+});
+
+describe('habitFromShared: a friend\'s habit card from what they share', () => {
+  it('counts their days per week, days since the last one, and takes their numbers', () => {
+    const now = new Date('2026-12-05T12:00:00'); // a Saturday
+    const stats = { week: { days: 2, goal: 3 }, streak: 4, best: 6, activeMinutes: 30, days: { '2026-12-01': 'g', '2026-12-03': 'b', '2026-11-25': 'a' } };
+    const h = habitFromShared(stats, now);
+    expect(h.weeks).toHaveLength(12);
+    expect(h.weeks.at(-1).days).toBe(2);
+    expect(h.weeks.at(-2).days).toBe(1);
+    expect(h).toMatchObject({ goal: 3, streak: 4, best: 6, since: 2, minutes: 30 });
+    expect(habitFromShared({ ...stats, best: undefined, days: {} }, now)).toMatchObject({ best: null, since: null });
   });
 });

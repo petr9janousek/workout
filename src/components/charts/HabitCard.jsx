@@ -2,31 +2,31 @@ import MonthCalendar from './MonthCalendar.jsx';
 import CardTitle from '../ui/CardTitle.jsx';
 import WeeksChart from './WeeksChart.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { weeklyGoal, weekStreak, bestWeekStreak, weeklyCounts, daysSinceLast, activeMinutesThisWeek } from '../../model/calendar.js';
+import { weeklyGoal, habitOf } from '../../model/calendar.js';
 import { WHO_WEEKLY_MINUTES } from '../../model/activities.js';
 
 // The habit section of Progress: this week vs the goal, streaks in weeks,
 // days since the last workout, the month calendar (tap a day to see what
-// you did) and the last 12 weeks.
-export default function HabitCard() {
+// you did) and the last 12 weeks. Yours, or a linked friend's on their
+// Progress page: habit (calendar.js habitFromShared) and marks (their days
+// for the calendar, nothing to tap).
+export default function HabitCard({ habit = null, marks = null }) {
   const { workouts, settings, activePlan } = useData();
-  const goal = weeklyGoal(settings, activePlan);
-  const weeks = weeklyCounts(workouts, 12);
-  const since = daysSinceLast(workouts);
-  const reached = weeks.filter((w) => w.days >= goal).length;
+  const h = habit || habitOf(workouts, weeklyGoal(settings, activePlan));
+  const reached = h.weeks.filter((w) => w.days >= h.goal).length;
 
   const stats = [
-    { label: 'This week', value: `${weeks.at(-1).days}/${goal}` },
-    { label: 'Streak', value: `${weekStreak(workouts, goal)} wk` },
-    { label: 'Best', value: `${bestWeekStreak(workouts, goal)} wk` },
-    { label: 'Last active', value: since == null ? '–' : since === 0 ? 'today' : `${since} d ago` },
+    { label: 'This week', value: `${h.weeks.at(-1).days}/${h.goal}` },
+    { label: 'Streak', value: `${h.streak} wk` },
+    { label: 'Best', value: h.best == null ? '–' : `${h.best} wk` },
+    { label: 'Last active', value: h.since == null ? '–' : h.since === 0 ? 'today' : `${h.since} d ago` },
   ];
 
   return (
     <section className="card habit-card">
       <CardTitle
         title="Training habit"
-        hint="Active days are gym workouts plus other activities of 20 minutes or more. Habits take a few months to form, and a missed day doesn't undo them; long gaps do. So a streak counts weeks that reach your weekly goal, and rest days never break it. The goal follows your plan, or set it in Settings. Active minutes come from other activities: the WHO recommends 150 minutes of moderate activity a week; hard minutes count double, easy ones (you could sing) not at all."
+        hint="Active days are gym workouts plus other activities of 20 minutes or more. Habits take a few months to form, and a missed day doesn't undo them; long gaps do. So a streak counts weeks that reach the weekly goal, and rest days never break it. The goal follows the plan, or is set in Settings. Active minutes come from other activities: the WHO recommends 150 minutes of moderate activity a week; hard minutes count double, easy ones (you could sing) not at all."
       />
       <div className="totals habit-stats">
         {stats.map((s) => (
@@ -37,16 +37,16 @@ export default function HabitCard() {
         ))}
       </div>
 
-      <ActiveMinutes minutes={activeMinutesThisWeek(workouts)} />
+      <ActiveMinutes minutes={h.minutes} />
 
-      <MonthCalendar workouts={workouts} />
+      {marks ? <MonthCalendar marks={marks} /> : <MonthCalendar workouts={workouts} />}
 
       <div className="habit-weeks">
         <div className="row-between">
           <h4 className="habit-subtitle">Last 12 weeks</h4>
-          <span className="muted small">{reached} of 12 reached {goal} days</span>
+          <span className="muted small">{reached} of 12 reached {h.goal} days</span>
         </div>
-        <WeeksChart weeks={weeks} goal={goal} />
+        <WeeksChart weeks={h.weeks} goal={h.goal} />
       </div>
     </section>
   );

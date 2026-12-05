@@ -37,11 +37,12 @@ const VALUE_FIELDS = ['weight', 'reps', 'time'];
 export const shown = (set, field) => set[field] ?? set.target?.[field] ?? null;
 
 // The set as a plan: its values move into `target` (grey until confirmed).
-// (A test set keeps its reps open: as many as you can.)
+// (A test set keeps its reps or time open: as many / as long as you can.)
+const OPEN_IN_TEST = ['reps', 'time'];
 export const asTarget = (set) => ({
   ...set,
   weight: null, reps: null, time: null,
-  target: Object.fromEntries(VALUE_FIELDS.map((f) => [f, set.test && f === 'reps' ? null : shown(set, f)])),
+  target: Object.fromEntries(VALUE_FIELDS.map((f) => [f, set.test && OPEN_IN_TEST.includes(f) ? null : shown(set, f)])),
 });
 
 // Ticking a set: empty fields take the planned values.
@@ -60,8 +61,8 @@ export const withoutTarget = ({ target, ...set }) => set;
 // (Fill in the first set of a new exercise and the rest follow.)
 export function planBelow(sets, index, field, value) {
   if (!VALUE_FIELDS.includes(field) || value == null) return sets;
-  // (A test set keeps its reps open: as many as you can.)
-  const open = (s) => !s.done && s[field] == null && !(s.test && field === 'reps');
+  // (A test set keeps its reps or time open.)
+  const open = (s) => !s.done && s[field] == null && !(s.test && OPEN_IN_TEST.includes(field));
   return sets.map((s, i) => (i > index && open(s) ? { ...s, target: { ...s.target, [field]: value } } : s));
 }
 
@@ -73,6 +74,14 @@ export function nextSet(sets, done = false) {
   const last = sets[sets.length - 1] || {};
   const values = Object.fromEntries(VALUE_FIELDS.map((f) => [f, shown(last, f)]));
   return done ? newSet(values, true) : asTarget(newSet(values));
+}
+
+// The weight of most sets (on a tie, the heavier): "your weight" that day, so
+// a lighter warm-up set, a heavier first set or a drop set doesn't steer it.
+export function mainWeight(sets) {
+  const counts = new Map();
+  for (const s of sets) counts.set(val(s.weight), (counts.get(val(s.weight)) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 0;
 }
 
 // A set counts once it's ticked and has reps or a time.

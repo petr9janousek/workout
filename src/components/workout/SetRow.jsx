@@ -26,7 +26,7 @@ export default function SetRow({ index, set, columns, showRpe, defaultNegative, 
             {fresh && <Firework />}
           </span>
         ) : set.test ? (
-          <span className="test-mark" title="Test: as many reps as you can" role="img" aria-label="Test set">
+          <span className="test-mark" title="Test: as many reps (or as long) as you can" role="img" aria-label="Test set">
             <Icon name="test" size={14} />
           </span>
         ) : (
@@ -38,10 +38,10 @@ export default function SetRow({ index, set, columns, showRpe, defaultNegative, 
       </span>
 
       {/* An empty field shows the planned value in grey; ticking ✓ takes it.
-          A test set's reps are as many as you can: "max". */}
+          A test set's reps or time are as many / as long as you can: "max". */}
       {columns.map((c) => {
         const planned = set.target?.[c.field];
-        const placeholder = planned != null ? formatNumber(planned) : set.test && c.field === 'reps' ? 'max' : '';
+        const placeholder = planned != null ? formatNumber(planned) : set.test && (c.field === 'reps' || c.field === 'time') ? 'max' : '';
         const props = { value: set[c.field], onChange: (v) => onChange({ [c.field]: v }), label: label(c.field), className: done };
         return c.signed ? (
           <SignedInput key={c.field} {...props} planned={planned} defaultNegative={defaultNegative} />

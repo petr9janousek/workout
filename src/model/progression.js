@@ -9,8 +9,9 @@
 //     RPE correction, settings.rpeOffset), with the Epley formula: the average
 //     of your sets at that weight. The weakest of them is what every set can
 //     do, used to plan a new weight.
-//   - a test set (the coach's rep-out set, set.test: as many reps as you can)
-//     counts for your level, not for planning the next sets
+//   - a test set (the coach's rep-out set, set.test: as many reps as you
+//     can, or as long as you can hold) counts for your level, not for
+//     planning the next sets (testFree)
 //
 // "Reps, then weight" (the default; PROGRESSION_MODES):
 //   - one more rep on each set at your weight, inside your rep range
@@ -47,7 +48,7 @@
 //   sets:  the suggested sets for today (new, unticked). In a workout they
 //          become the grey planned values (see sets.js).
 
-import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList, isDoneSet } from './sets.js';
+import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList, isDoneSet, mainWeight } from './sets.js';
 import { recentSessions, createEntry, createWorkout } from './workouts.js';
 import { isBigLift, typeOf } from './exercises.js';
 import { formatNumber, formatSigned } from './format.js';
@@ -114,15 +115,18 @@ export function setLevel(set, offset = 0) {
   return weight * (1 + Math.min(25, reps + (repsLeft(set, offset) ?? TARGET_LEFT)) / 30);
 }
 
+// A session's sets to plan from: a test set (as many as you could) counts
+// like the set before it, so the next plan doesn't start from a max.
+const testFree = (sets) =>
+  sets.map((s, i) => (s.test && i > 0 ? { ...s, reps: sets[i - 1].reps, time: sets[i - 1].time, rpe: sets[i - 1].rpe, test: false } : s));
+
 // Reps at `weight` that leave about 2 in the tank, for a level.
 const repsAt = (level, weight) => Math.round(30 * (level / weight - 1)) - TARGET_LEFT;
 
 // One session, read as described at the top. Levels only for weight × reps.
 // offset: the RPE correction (settings.rpeOffset).
 export function summarize(sets, type = 'weight', offset = 0) {
-  const counts = new Map();
-  for (const s of sets) counts.set(val(s.weight), (counts.get(val(s.weight)) || 0) + 1);
-  const weight = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+  const weight = mainWeight(sets);
   const atWeight = sets.filter((s) => val(s.weight) === weight);
   const main = atWeight.some((s) => !s.test) ? atWeight.filter((s) => !s.test) : atWeight;
   const rpes = main.map((s) => val(s.rpe)).filter(Boolean);
@@ -147,7 +151,7 @@ export function suggestNext(sessions, exercise, settings = {}) {
   if (!sessions?.length) return null;
   const type = typeOf(exercise);
   const list = (sets) => formatSetList(sets, type);
-  const lastSets = sessions[0].sets;
+  const lastSets = testFree(sessions[0].sets);
 
   // Timed holds and plain bodyweight reps: small steady steps.
   if (type === 'time' || type === 'reps') {
@@ -193,7 +197,7 @@ export function suggestNext(sessions, exercise, settings = {}) {
     return Boolean(a?.level && b?.level && soon && b.main.length > 1 && a.weight <= b.weight && a.level < b.level * OFF_DAY);
   };
   if (offDay(0) && !offDay(1)) {
-    const sets = copySets(sessions[1].sets);
+    const sets = copySets(testFree(sessions[1].sets));
     return { kind: 'hold', title: `Like the time before: ${list(sets)}`, text: 'Last time was clearly weaker than the session before (off days happen), so do the better one again', sets };
   }
 
@@ -298,7 +302,8 @@ export function heavierFor(weight, reps, targetReps, type, settings) {
 // `done`: when fixing an old workout, added sets count as done straight away.
 // `setCount`: how many sets (from a plan); otherwise last time's count, or 3.
 // A test the coach planned (settings.coachTests) makes the last set a test:
-// as many reps as you can, so its reps are left empty ("max").
+// as many reps as you can (as long as you can, for a hold), so that value is
+// left empty ("max").
 export function planEntry(exercise, { workouts, settings, startedAt }, done = false, setCount = null) {
   const sessions = recentSessions(workouts, exercise.id, startedAt);
   if (!sessions.length) return createEntry(exercise.id, emptySets(setCount || 3, done));
@@ -306,7 +311,7 @@ export function planEntry(exercise, { workouts, settings, startedAt }, done = fa
   const sets = resizeSets(suggestion.sets, setCount).map((s) => (done ? { ...s, done: true } : asTarget({ ...s, done: false })));
   if (!done && testPlanned(settings, workouts, exercise.id)) {
     const last = sets.at(-1);
-    sets[sets.length - 1] = { ...last, test: true, target: { ...last.target, reps: null } };
+    sets[sets.length - 1] = { ...last, test: true, target: { ...last.target, reps: null, time: null } };
   }
   return createEntry(exercise.id, sets, done ? null : suggestion);
 }

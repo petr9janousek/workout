@@ -10,16 +10,18 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 // activity (20+ min), both = ring around the circle; a dot marks today.
 // Tap a day to see what you did underneath; ‹ › change the month.
 // It opens on the last day you trained this month.
-export default function MonthCalendar({ workouts }) {
+// marks: instead of workouts, a friend's days ({ key: { gym, active } },
+// together.js marksFromShared): just the marks, nothing to tap.
+export default function MonthCalendar({ workouts = [], marks = null }) {
   const now = new Date();
   const today = dayKey(now);
-  const byDay = workoutsByDay(workouts);
+  const byDay = marks ? {} : workoutsByDay(workouts);
   const [month, setMonth] = useState({ year: now.getFullYear(), month: now.getMonth() });
-  const [selected, setSelected] = useState(() => lastTrainedDay(byDay, today));
+  const [selected, setSelected] = useState(() => (marks ? null : lastTrainedDay(byDay, today)));
   const weeks = monthGrid(month.year, month.month);
   const title = new Date(month.year, month.month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   const inMonth = (d) => d.getMonth() === month.month;
-  const marksOf = (d) => dayMarks(byDay[dayKey(d)]);
+  const marksOf = (d) => (marks ? marks[dayKey(d)] || {} : dayMarks(byDay[dayKey(d)]));
   const trainedInMonth = weeks.flat().filter((d) => inMonth(d) && (marksOf(d).gym || marksOf(d).active)).length;
   const sessions = (selected && byDay[selected]) || [];
 
@@ -51,7 +53,7 @@ export default function MonthCalendar({ workouts }) {
         {weeks.flat().map((d) => {
           const key = dayKey(d);
           const trained = byDay[key];
-          const { gym, active } = dayMarks(trained);
+          const { gym, active } = marksOf(d);
           const cls = ['month-day', inMonth(d) ? '' : 'outside', gym ? 'day-gym' : '', active ? 'day-active' : '', key === today ? 'today' : '', key === selected ? 'selected' : ''].join(' ');
           return (
             <button
@@ -72,7 +74,7 @@ export default function MonthCalendar({ workouts }) {
         <span className="legend-dot day-gym" /> Gym <span className="legend-dot day-active" /> Activity <span className="legend-dot day-both" /> Both
       </p>
 
-      {sessions.length > 0 ? (
+      {marks ? null : sessions.length > 0 ? (
         <div className="day-sessions">
           <p className="day-sessions-title">{new Date(`${selected}T12:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           {sessions.map((w) => (

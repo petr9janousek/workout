@@ -12,12 +12,13 @@
 //              → a set more on its exercises (or one added), or a set less
 //     'rpe'    your tests show more (or fewer) reps left than your RPE said
 //              → count that in when reading RPE (settings.rpeOffset)
-//     'test'   a main lift in your plan with no test for 8 weeks → a rep-out
-//              set, once, as the last set of its next workout (testPlanned in
-//              progression.js); one test waits at a time
+//     'test'   an exercise in your plan with no test for 8 weeks (a main
+//              lift, a bodyweight exercise or a hold) → a rep-out set (or the
+//              longest hold), once, as the last set of its next workout
+//              (testPlanned in progression.js); one test waits at a time
 //   change: { plan } | { exercise: { id, changes } } | { setting: { key, value } }
 //   planned:   tests waiting and the coach's changes still running: [{ id, text, undo: { label, change } }]
-//   results:   what tests showed, newest first: [{ exerciseId, name, date, weight, reps, level, change, gap }]
+//   results:   what tests showed, newest first: [{ exerciseId, name, type, date, set, level, change, gap }]
 //   goingWell: the most improved exercises over the last 8 weeks: [{ name, change, since }]
 //
 // The volume and test tips need an active plan; stuck, results and going well
@@ -29,7 +30,7 @@ import { musclesOf, muscleLabel } from './muscles.js';
 import { finishedWorkouts, recentSessions } from './workouts.js';
 import { isBigLift, typeOf } from './exercises.js';
 import { REP_RANGES, repRangeIdFor, summarize, setLevel, testPlanned } from './progression.js';
-import { val } from './sets.js';
+import { val, isDoneSet } from './sets.js';
 import { formatNumber, shortWhen } from './format.js';
 import { DAY } from './calendar.js';
 
@@ -181,31 +182,35 @@ function dropSet(plan, items) {
 
 // ---- Tests: the rep-out sets, and what they showed -----------------------------
 
-// Every ticked test set, newest first. gap: its reps minus what the set
-// before it (same weight, with RPE) said was possible (reps + reps left):
-// + you had more in you than you thought, − less.
+// Every ticked test set, newest first. level: what's compared between tests:
+// the estimated max for weight × reps, else the reps (at the same weight, for
+// assisted) or the seconds held. gap (weight × reps): its reps minus what
+// the set before it (same weight, with RPE) said was possible (reps + reps
+// left): + you had more in you than you thought, − less.
 export function testResults(workouts, exercisesById) {
   const results = [];
   for (const w of finishedWorkouts(workouts)) {
     for (const e of w.entries) {
       const exercise = exercisesById.get(e.exerciseId);
-      const test = e.sets.find((s) => s.test && s.done && val(s.reps) > 0 && val(s.weight) > 0);
+      const test = e.sets.find((s) => s.test && isDoneSet(s));
       if (!exercise || !test) continue;
+      const type = typeOf(exercise);
+      if (type === 'weight' && !(val(test.weight) > 0)) continue;
       const before = e.sets.slice(0, e.sets.indexOf(test)).reverse().find((s) => s.done && s.weight === test.weight && val(s.rpe));
       results.push({
         exerciseId: exercise.id,
         name: exercise.name,
+        type,
         date: w.startedAt,
-        weight: test.weight,
-        reps: test.reps,
-        level: setLevel(test),
-        gap: before ? val(test.reps) - (val(before.reps) + (10 - val(before.rpe))) : null,
+        set: { weight: test.weight, reps: test.reps, time: test.time },
+        level: type === 'weight' ? setLevel(test) : type === 'time' ? val(test.time) : val(test.reps),
+        gap: type === 'weight' && before ? val(test.reps) - (val(before.reps) + (10 - val(before.rpe))) : null,
       });
     }
   }
   for (const r of results) {
-    const previous = results.find((o) => o.exerciseId === r.exerciseId && o.date < r.date);
-    r.change = previous ? r.level / previous.level - 1 : null;
+    const previous = results.find((o) => o.exerciseId === r.exerciseId && o.date < r.date && (r.type !== 'assisted' || o.set.weight === r.set.weight));
+    r.change = previous?.level ? r.level / previous.level - 1 : null;
   }
   return results;
 }
@@ -232,12 +237,13 @@ function rpeTip(results, settings) {
   ];
 }
 
-// The main lift in your plan done most in the last 8 weeks (3+ times, the last
-// within 3 weeks) whose last test is 8+ weeks ago (or never).
+// The exercise in your plan done most in the last 8 weeks (3+ times, the
+// last within 3 weeks) whose last test is 8+ weeks ago (or never): a main
+// lift with weights, any bodyweight or assisted exercise, or a hold.
 function testTip(planExercises, historyOf, results, pendingTests, now) {
   let best = null;
   for (const exercise of planExercises) {
-    if (typeOf(exercise) !== 'weight' || !isBigLift(exercise)) continue;
+    if (typeOf(exercise) === 'weight' && !isBigLift(exercise)) continue;
     const h = historyOf(exercise);
     if (h.length < 3 || now - Date.parse(h[0].date) > 3 * WEEK) continue;
     const lastTest = results.find((r) => r.exerciseId === exercise.id);
@@ -246,12 +252,15 @@ function testTip(planExercises, historyOf, results, pendingTests, now) {
   }
   if (!best) return [];
   const { exercise } = best;
+  const type = typeOf(exercise);
+  const what = type === 'time' ? 'hold as long as you can' : 'as many reps as you can';
+  const why = type === 'weight' ? 'Real reps show your real level, and how accurate your RPE is.' : 'It shows your real level, to compare with next time.';
   return [
     {
       id: `test:${exercise.id}`,
       kind: 'test',
       title: `A test for ${exercise.name}`,
-      text: `Once, on the last set of your next ${exercise.name}: as many reps as you can with good form. Real reps show your real level, and how accurate your RPE is.`,
+      text: `Once, on the last set of your next ${exercise.name}: ${what}, with good form. ${why}`,
       apply: { label: 'Add to next workout', change: { setting: { key: 'coachTests', value: [...pendingTests, { exerciseId: exercise.id, at: iso(now) }] } } },
     },
   ];
