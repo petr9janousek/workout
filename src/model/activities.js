@@ -25,6 +25,7 @@ export const ACTIVITY_TYPES = [
   { id: 'swim', label: 'Swimming' },
   { id: 'dance', label: 'Dancing' },
   { id: 'yoga', label: 'Yoga' },
+  { id: 'pilates', label: 'Pilates' },
   { id: 'hike', label: 'Hiking' },
   { id: 'sport', label: 'Team sport' },
   { id: 'climb', label: 'Climbing' },
