@@ -50,6 +50,24 @@ export function createExercise(name, type = guessType(name), id = newId()) {
 // The starter list, with fixed ids so creating it twice can't duplicate it.
 export const starterExercises = () => STARTER_EXERCISES.map((name, i) => createExercise(name, guessType(name), `starter-${i}`));
 
+// A name for comparing, whatever the capitalisation, hyphens, spaces or
+// plurals: "Hammer curls", "hammer-curl" and "Hammer Curl" are all
+// "hammercurl" (for how-tos and search; "press" stays "press").
+export const nameKey = (name = '') =>
+  String(name)
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 2 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
+    .join('');
+
+// Does a name match what's typed in a search? Part of it, either as typed or
+// compared as above ("curls" finds "Dumbbell curl").
+export const nameMatches = (name, query) => {
+  const q = query.trim().toLowerCase();
+  return name.toLowerCase().includes(q) || nameKey(name).includes(nameKey(q));
+};
+
 // A fast lookup by id: byId.get(id) → exercise. Build it once, use it everywhere.
 export const indexById = (exercises) => new Map(exercises.map((e) => [e.id, e]));
 
@@ -85,9 +103,8 @@ export const startsNegative = (exercise) => typeOf(exercise) === 'assisted' && /
 // musclesOf: pass muscles.js's musclesOf (kept as a parameter so this file
 // doesn't depend on muscles.js).
 export function findExercises(exercises, { query = '', muscle = null, musclesOf } = {}) {
-  const q = query.trim().toLowerCase();
   const weight = (e) => (muscle ? musclesOf(e)[muscle] || 0 : 1);
   return exercises
-    .filter((e) => e.name.toLowerCase().includes(q) && weight(e) > 0)
+    .filter((e) => nameMatches(e.name, query) && weight(e) > 0)
     .sort((a, b) => weight(b) - weight(a) || a.name.localeCompare(b.name));
 }

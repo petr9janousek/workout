@@ -212,7 +212,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       </FriendPage>
     ) : (
     <>
-      {p.id === 'me' && !friend && <TogetherRow onWithFriend={withFriend} />}
+      {p.id === 'me' && !friend && <TogetherRow workoutId={workout.id} onWithFriend={withFriend} />}
       <MuscleCard id="workout" title="Muscles worked" sets={workoutMuscleSets(p.workout, p.scope?.exercisesById || exercisesById)} scale="workout" />
       {moves(p, 'warmup')}
       {p.partner && <SameAsYou partner={p} you={people[0]} yours={exercisesById} />}

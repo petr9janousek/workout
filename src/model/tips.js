@@ -1,7 +1,10 @@
 // How to do the built-in exercises: three short cues and the most common
 // mistake. Written by hand, so exercises you add yourself have none (they
-// have your own notes instead). Looked up by name, because the same exercise
-// can have different ids on different phones (plans create them by name).
+// have your own notes instead). Looked up by name (nameKey: any
+// capitalisation, hyphens or plural), because the same exercise can have
+// different ids on different phones (plans create them by name).
+
+import { nameKey } from './exercises.js';
 
 const TIPS = {
   'arnold press': [['Start with palms facing you at chin height', 'Turn the palms forward as you press up', 'Reverse the turn on the way down'], 'Leaning back to finish the press'],
@@ -66,8 +69,10 @@ const TIPS = {
 };
 
 // { cues: [...], avoid: '...' } for a built-in exercise, or null.
+const BY_KEY = new Map(Object.entries(TIPS).map(([name, tip]) => [nameKey(name), tip]));
+
 export function tipsFor(exercise) {
-  const tip = TIPS[exercise?.name?.trim().toLowerCase()];
+  const tip = BY_KEY.get(nameKey(exercise?.name));
   return tip ? { cues: tip[0], avoid: tip[1] } : null;
 }
 

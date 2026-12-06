@@ -231,6 +231,11 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .exercise-card .card-header h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .exercise-card .card-header .badge { margin-left: 0; }
 .pick-list.suggestions { flex: none; overflow: visible; }
+/* Under the search: your exercises, the app's to add, Create; one scroll */
+.sheet-body { flex: 1; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom); }
+.sheet-body .pick-list { flex: none; overflow: visible; padding-bottom: 0; }
+.pick-item > span > svg { vertical-align: -3px; color: var(--accent); }
+.pick-create .create-box { border-bottom: 0; }
 
 .activity-icon { display: inline-flex; line-height: 1; }
 .activity-title { display: flex; align-items: center; gap: 10px; }

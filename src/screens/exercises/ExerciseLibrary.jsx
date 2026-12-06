@@ -5,8 +5,9 @@ import Tour from '../../components/ui/Tour.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
 import { useRemembered } from '../../hooks/useRemembered.js';
-import { findExercises, typeOf, EXERCISE_TYPES } from '../../model/exercises.js';
-import { MUSCLES, musclesOf, musclesByRole, muscleLabel } from '../../model/muscles.js';
+import { findExercises, typeOf, guessType, EXERCISE_TYPES } from '../../model/exercises.js';
+import { knownToAdd, isKnownName } from '../../model/catalog.js';
+import { MUSCLES, musclesOf, musclesByRole, muscleLabel, guessMuscles } from '../../model/muscles.js';
 import { recentSessions } from '../../model/workouts.js';
 import { MOVES, doseOf } from '../../model/warmup.js';
 import { count } from '../../model/format.js';
@@ -21,10 +22,11 @@ const EXERCISES_TOUR = [
 ];
 
 // Plans → Exercises (PlansHome): everything in the app, searchable and filterable by
-// muscle. Tap an exercise to see how to do it and your progress; type a new
-// name to create one.
+// muscle. Tap an exercise to see how to do it and your progress. A search
+// also offers the exercises the app knows that you don't have yet (catalog.js;
+// one tap adds it and opens its how-to), and a new name can be created.
 export default function ExerciseLibrary() {
-  const { exercises, workouts } = useData();
+  const { exercises, workouts, actions } = useData();
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useRemembered('library.muscle', null);
 
@@ -34,7 +36,8 @@ export default function ExerciseLibrary() {
   const q = query.trim().toLowerCase();
   const list = moving ? [] : findExercises(exercises, { query, muscle, musclesOf });
   const moves = moving || (q && !muscle) ? MOVES.filter((m) => m.name.toLowerCase().includes(q)) : [];
-  const exactMatch = [...exercises, ...MOVES].some((e) => e.name.toLowerCase() === q);
+  const known = moving ? [] : knownToAdd(query, exercises, { muscle });
+  const exactMatch = MOVES.some((m) => m.name.toLowerCase() === q) || isKnownName(query, exercises);
   const open = (exercise) => go('plans', 'exercise', exercise.id);
 
   return (
@@ -48,8 +51,6 @@ export default function ExerciseLibrary() {
           </button>
         ))}
       </div>
-
-      {query.trim() && !exactMatch && <CreateExercise name={query} onCreated={open} />}
 
       {moving ? (
         <p className="muted small">For the checklists at the start and end of a workout (Settings → Warm-up, Stretching).</p>
@@ -85,9 +86,43 @@ export default function ExerciseLibrary() {
         })}
       </ul>
 
+      {known.length > 0 && <KnownList names={known} onAdd={(name) => open(actions.addExercise(name, guessType(name)))} />}
+      {query.trim() && !exactMatch && <CreateExercise name={query} onCreated={open} />}
       {moves.length > 0 && <MoveList moves={moves} titled={!moving} />}
       <Tour id="exercises" steps={EXERCISES_TOUR} />
     </>
+  );
+}
+
+// The exercises the app knows that a search found and you don't have yet:
+// tap one to add it (it opens on its how-to).
+function KnownList({ names, onAdd }) {
+  return (
+    <section className="move-group">
+      <h3 className="muted small">Add from the app, with how-to</h3>
+      <ul className="library">
+        {names.map((name) => {
+          const { main, helping } = musclesByRole(guessMuscles(name));
+          return (
+            <li key={name}>
+              <button className="library-item" onClick={() => onAdd(name)}>
+                <span className="library-text">
+                  <strong>{name}</strong>
+                  <span className="muted small">
+                    {main.join(', ')}
+                    {helping.length > 0 && <span className="helping"> + {helping.join(', ')}</span>}
+                  </span>
+                </span>
+                <span className="library-meta">
+                  <span className="tag">{EXERCISE_TYPES.find((t) => t.id === guessType(name))?.label}</span>
+                </span>
+                <Icon name="plus" size={16} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

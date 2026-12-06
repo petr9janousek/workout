@@ -8,3 +8,9 @@
 /* ---- Settings → For testing (folded) ---- */
 .testing summary { font-weight: 700; cursor: pointer; padding: 2px 0; }
 .testing[open] summary { margin-bottom: 8px; }
+
+/* Settings → Suggestions: several settings in one card, between lines */
+.setting-row { padding: 12px 0; border-top: 1px solid var(--border); }
+.setting-row:first-child { padding-top: 4px; border-top: 0; }
+.setting-row:last-child { padding-bottom: 2px; }
+.setting-row .card-title h3 { font-size: 0.95rem; }

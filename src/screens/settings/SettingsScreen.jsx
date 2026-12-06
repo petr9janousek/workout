@@ -1,5 +1,6 @@
 import ChipGroup from '../../components/ui/ChipGroup.jsx';
 import CardTitle from '../../components/ui/CardTitle.jsx';
+import FoldCard from '../../components/ui/FoldCard.jsx';
 import BackupSettings from './BackupSettings.jsx';
 import { APP_VERSION } from '../../version.js';
 import FriendsSection from './FriendsSection.jsx';
@@ -63,59 +64,87 @@ function Settings() {
         }
       />
 
-      <Setting
-        name="trackRpe"
-        title="RPE (how hard a set felt)"
-        label="RPE column"
-        options={onOff('Show RPE column', 'Hide')}
-        hint={
-          <>
-            How hard a set was, by the reps you had left: 10 = not one more, 9 = one left, 8 = two left, 7 = three left.
-            Optional. When filled in, the suggestions go up faster after easy sets and wait when you were at your limit.
-          </>
-        }
-      />
-
-      <Setting
-        name="progression"
-        title="Progression style"
-        options={PROGRESSION_MODES.map((m) => ({ value: m.id, label: m.label }))}
-        hint={
-          <>
-            {mode?.help}{' '}In both: your sets are planned from the weight you did most sets with, and how many reps you had left. When most sets
-            were at RPE 9.5+, or your reps dropped, it suggests the same again; a clearly weaker day is taken as an off day; two weak
-            sessions in a row, or 4 without progress, mean a step lighter. The suggestion is filled in grey: tick ✓ to take it, type what
-            you really did, or tap the line above the sets for "Same as last time instead".
-          </>
-        }
-      />
-
-      <Setting
-        name="repRange"
-        title="Rep range"
-        label="Reps to aim for"
-        options={REP_RANGES.map((r) => ({ value: r.id, label: r.label }))}
-        hint={
-          <>
-            {range && `${range.big[0]}–${range.big[1]} reps on big lifts (squats, presses, rows, pull-ups…), ${range.other[0]}–${range.other[1]} on the rest. `}
-            Muscles grow about as well anywhere from about 5 to 30 reps when sets are hard; heavier sets (8 reps or fewer) build the most
-            strength, lighter ones are easier on the joints. Standard is in between.
-          </>
-        }
-      />
-
-      <Setting
-        name="coach"
-        title="Coach"
-        options={onOff('Show in Plans', 'Hide')}
-        hint={
-          <>
-            Tips in Plans → Coach, from your plan and your last 8 weeks: an exercise that stopped improving, too few or too many
-            sets a week for a muscle, a test set now and then (as many reps as you can, once), and whether your RPE matches
-            what the tests show. Nothing changes until you tap a tip's button. Hidden, everything it planned stops too.
-          </>
-        }
-      />
+      <FoldCard
+        id="settingsSuggestions"
+        title="Suggestions"
+        hint="How the app plans your next sets and rests: the line above each exercise, the grey values, the rest timer, and the Coach in Plans."
+        defaultOpen
+      >
+        <SettingRow
+          name="trackRpe"
+          title="RPE (how hard a set felt)"
+          label="RPE column"
+          options={onOff('Show RPE column', 'Hide')}
+          hint={
+            <>
+              How hard a set was, by the reps you had left: 10 = not one more, 9 = one left, 8 = two left, 7 = three left.
+              Optional. When filled in, the suggestions go up faster after easy sets and wait when you were at your limit.
+            </>
+          }
+        />
+        <SettingRow
+          name="progression"
+          title="Progression style"
+          options={PROGRESSION_MODES.map((m) => ({ value: m.id, label: m.label }))}
+          hint={
+            <>
+              {mode?.help}{' '}In both: your sets are planned from the weight you did most sets with, and how many reps you had left. When most sets
+              were at RPE 9.5+, or your reps dropped, it suggests the same again; a clearly weaker day is taken as an off day; two weak
+              sessions in a row, or 4 without progress, mean a step lighter. The suggestion is filled in grey: tick ✓ to take it, type what
+              you really did, or tap the line above the sets for "Same as last time instead".
+            </>
+          }
+        />
+        <SettingRow
+          name="repRange"
+          title="Rep range"
+          label="Reps to aim for"
+          options={REP_RANGES.map((r) => ({ value: r.id, label: r.label }))}
+          hint={
+            <>
+              {range && `${range.big[0]}–${range.big[1]} reps on big lifts (squats, presses, rows, pull-ups…), ${range.other[0]}–${range.other[1]} on the rest. `}
+              Muscles grow about as well anywhere from about 5 to 30 reps when sets are hard; heavier sets (8 reps or fewer) build the most
+              strength, lighter ones are easier on the joints. Standard is in between.
+            </>
+          }
+        />
+        <SettingRow
+          name="weightStep"
+          title="Suggested weight increase"
+          label="Weight increase"
+          options={WEIGHT_STEPS.map((step) => ({ value: step, label: step === 'auto' ? 'Auto' : `+${step} kg` }))}
+          hint={
+            <>
+              How much heavier the app suggests when you're ready to go up. Auto suits the weight: +1 kg under 10 kg,
+              +2 kg under 25 kg, +2.5 kg under 80 kg, then +5 kg. An exercise can have its own jump: Plans → Exercises, open it, Edit.
+            </>
+          }
+        />
+        <SettingRow
+          name="restSeconds"
+          title="Rest between sets"
+          options={REST_OPTIONS.map((sec) => ({ value: sec, label: sec == null ? 'Auto (1:30–2:00)' : formatClock(sec * 1000) }))}
+          hint={
+            <>
+              After you tick a set, a small timer shows the rest left. Auto is 2:00 after big lifts (squats, deadlifts,
+              presses, rows, pull-ups) and 1:30 after everything else: resting at least a minute helps muscles grow, and
+              big lifts give more reps in the next set after a longer rest. Waiting longer never hurts.
+            </>
+          }
+        />
+        <SettingRow
+          name="coach"
+          title="Coach"
+          options={onOff('Show in Plans', 'Hide')}
+          hint={
+            <>
+              Tips in Plans → Coach, from your plan and your last 8 weeks: an exercise that stopped improving, too few or too many
+              sets a week for a muscle, a test set now and then (as many reps as you can, once), and whether your RPE matches
+              what the tests show. Nothing changes until you tap a tip's button. Hidden, everything it planned stops too.
+            </>
+          }
+        />
+      </FoldCard>
 
       <Setting
         name="weeklyGoal"
@@ -126,32 +155,6 @@ function Settings() {
           <>
             How many days a week you aim to train. Streaks count weeks that reach it, so rest days never break them.
             "From my plan" uses the number of days in your active plan (or 2 without a plan).
-          </>
-        }
-      />
-
-      <Setting
-        name="weightStep"
-        title="Suggested weight increase"
-        label="Weight increase"
-        options={WEIGHT_STEPS.map((step) => ({ value: step, label: step === 'auto' ? 'Auto' : `+${step} kg` }))}
-        hint={
-          <>
-            How much heavier the app suggests when you're ready to go up. Auto suits the weight: +1 kg under 10 kg,
-            +2 kg under 25 kg, +2.5 kg under 80 kg, then +5 kg. An exercise can have its own jump: Plans → Exercises, open it, Edit.
-          </>
-        }
-      />
-
-      <Setting
-        name="restSeconds"
-        title="Rest between sets"
-        options={REST_OPTIONS.map((sec) => ({ value: sec, label: sec == null ? 'Auto (1:30–2:00)' : formatClock(sec * 1000) }))}
-        hint={
-          <>
-            After you tick a set, a small timer shows the rest left. Auto is 2:00 after big lifts (squats, deadlifts,
-            presses, rows, pull-ups) and 1:30 after everything else: resting at least a minute helps muscles grow, and
-            big lifts give more reps in the next set after a longer rest. Waiting longer never hurts.
           </>
         }
       />
@@ -193,15 +196,26 @@ function ShowTourAgain() {
   );
 }
 
-// One card per setting: title, "?" hint and the choices.
+// One card per setting: title, "?" hint and the choices. SettingRow: the
+// same inside a card with several (the Suggestions card), between lines.
 // name: the key in settings.
-function Setting({ name, title, label = title, hint, options }) {
+const Setting = (props) => (
+  <section className="card">
+    <SettingBody {...props} />
+  </section>
+);
+const SettingRow = (props) => (
+  <div className="setting-row">
+    <SettingBody {...props} />
+  </div>
+);
+function SettingBody({ name, title, label = title, hint, options }) {
   const { settings, actions } = useData();
   return (
-    <section className="card">
+    <>
       <CardTitle title={title} hint={hint} />
       <ChipGroup label={label} options={options} value={settings[name]} onChange={(v) => actions.setSetting(name, v)} />
-    </section>
+    </>
   );
 }
 
