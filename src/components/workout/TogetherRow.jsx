@@ -3,6 +3,7 @@ import FriendAvatar from '../ui/FriendAvatar.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { relayReady } from '../../data/relay.js';
 import { useFriend } from '../../hooks/useFriend.js';
+import { useRemembered } from '../../hooks/useRemembered.js';
 import { go } from '../../hooks/useRoute.js';
 import { pickFriend, trainingNow } from '../../model/together.js';
 
@@ -13,17 +14,24 @@ import { pickFriend, trainingNow } from '../../model/together.js';
 //                  training it says "Join Dan" (orange): the same, and you
 //                  see each other's pages straight away.
 //   On this phone: log someone here too (partner.js, PartnerJoin).
-//   onWithFriend(friend): share this workout with them
-export default function TogetherRow({ onWithFriend }) {
+// × hides it for this workout (remembered on this phone; the next workout
+// shows it again).
+//   workoutId: this workout's; onWithFriend(friend): share this workout with them
+export default function TogetherRow({ workoutId, onWithFriend }) {
   const { settings } = useData();
   const friend = relayReady ? pickFriend(settings.linkedFriends, settings.togetherWith) : null;
   const { read } = useFriend(friend);
   const training = trainingNow(read);
+  const [hiddenFor, hide] = useRemembered('together.hiddenFor', null);
+  if (hiddenFor === workoutId) return null;
 
   return (
     <section className="card together-row">
       <span className="together-row-title">
         <Icon name="people" size={18} /> Train together
+        <button className="icon-btn subtle small together-row-hide" aria-label="Hide for this workout" onClick={() => hide(workoutId)}>
+          <Icon name="close" size={16} />
+        </button>
       </span>
       <span className="together-row-buttons">
         {friend && (

@@ -63,7 +63,8 @@
 /* In a workout, on top of your page: "Train together  [With Dan] [On this phone]" */
 .together-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px; }
 .together-row-title { flex: 1; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; color: var(--muted); }
-.together-row-title svg { color: var(--accent); }
+.together-row-title > svg { color: var(--accent); }
+.together-row-hide { margin: -6px -6px -6px auto; }
 .together-row-buttons { display: flex; gap: 8px; }
 .together-row .btn-small { padding: 0 12px 0 10px; gap: 8px; }
 .together-row .friend-avatar { width: 22px; height: 22px; font-size: 0.75rem; }
@@ -201,9 +202,10 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* Everyone's page side by side (People.jsx: a workout with partners, Progress with friends) */
 .people { flex: 1; display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .people::-webkit-scrollbar { display: none; }
-/* Two share the width; more scroll sideways. Too long: "…" */
+/* Two always share the width (even on a 320px phone next to the clock); more
+   scroll sideways. Too long: "…" */
 .person-chip {
-  flex: 1 1 0; min-width: 100px;
+  flex: 1 1 0; min-width: min(100px, calc(50% - 4px));
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left;
   padding: 6px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); white-space: nowrap;
 }

@@ -26,7 +26,7 @@ export default function BodyWeightCard() {
     <section className="card body-weight">
       <CardTitle
         title="Body weight"
-        hint="Weigh at the same time of day, e.g. in the morning. It goes up and down by a kilo or two from day to day, so watch the line, not single days. One entry per day; saving again replaces it. Tap a point on the chart to see it or remove it. You can turn this card off in Settings."
+        hint="Weigh at the same time of day, e.g. in the morning. It goes up and down by a kilo or two from day to day, so watch the line, not single days. One entry per day; saving again replaces it. Tap a point on the chart to see it or remove it. You can turn this card off in Settings. Losing weight? Food decides most of it; keep training, so what you lose is fat and not muscle."
       />
       <span className="small muted">Today, {formatDate(asDate(today))}</span>
       <div className="body-weight-row">
