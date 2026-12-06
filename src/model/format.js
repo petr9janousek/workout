@@ -12,6 +12,9 @@ export function parseNumber(text) {
   return Number.isFinite(n) ? n : undefined;
 }
 
+// One decimal, without float noise: 62.50000001 → 62.5 (weights, estimates).
+export const round1 = (n) => Math.round(n * 10) / 10;
+
 // A number for display, without trailing zeros: 62.5 → "62.5", 60 → "60".
 export const formatNumber = (n) => (n == null ? '' : String(Math.round(n * 100) / 100));
 
@@ -24,6 +27,18 @@ export const formatTotal = (n) => Math.round(n).toLocaleString();
 
 // Sets can be fractional (helping muscles count ½): 2.5 → "2.5", 3 → "3".
 export const formatSets = (n) => String(Math.round(n * 2) / 2);
+
+// A change as a percentage: 0.27 → "+27%", −0.05 → "−5%".
+export function formatChange(change) {
+  const p = Math.round(change * 100);
+  return `${p < 0 ? '−' : '+'}${Math.abs(p)}%`;
+}
+
+// The word for a count: plural(1, 'set') → "set", plural(3, 'set') → "sets".
+export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
+
+// A count with its word: count(3, 'set') → "3 sets", count(1, 'day') → "1 day".
+export const count = (n, one, many) => `${n} ${plural(n, one, many)}`;
 
 // −20 → "−20 kg", 10 → "+10 kg", 0 → "BW" (bodyweight).
 export function formatSigned(n, unit = '') {

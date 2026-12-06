@@ -5,7 +5,7 @@ import { useNow } from '../../hooks/useNow.js';
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight.js';
 import { restTarget } from '../../model/settings.js';
 import { formatClock } from '../../model/format.js';
-import { partnerColor } from '../../screens/workout/ActiveWorkout.jsx';
+import { partnerColor } from '../../model/partner.js';
 
 // After a ticked set: a small card above the tab bar with the rest left,
 // on every screen while the workout runs (it lives in App.jsx). It drains;

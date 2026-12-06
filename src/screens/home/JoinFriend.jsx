@@ -5,7 +5,7 @@ import { useFriend } from '../../hooks/useFriend.js';
 import { openTab } from '../../hooks/useRoute.js';
 import { nextDayIndex } from '../../model/plans.js';
 import { trainingNow } from '../../model/together.js';
-import { showPerson } from '../workout/ActiveWorkout.jsx';
+import { showPerson } from '../workout/shownPerson.js';
 
 // Joining a linked friend's workout (together.js), from Join on Home:
 // #/home/together/join/<friend id>. While the friend isn't training yet, it

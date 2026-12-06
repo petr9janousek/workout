@@ -5,7 +5,7 @@ import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { back } from '../../hooks/useRoute.js';
 import { partnerFromPass, joinYourWorkout } from '../../model/partner.js';
-import { showPerson } from './ActiveWorkout.jsx';
+import { showPerson } from './shownPerson.js';
 
 // Adding a training partner to the workout in progress (#/home/partner):
 //   Join: just a name; they do your exercises (no code, no app needed).

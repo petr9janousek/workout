@@ -9,6 +9,7 @@ import { findExercises, typeOf, EXERCISE_TYPES } from '../../model/exercises.js'
 import { MUSCLES, musclesOf, musclesByRole, muscleLabel } from '../../model/muscles.js';
 import { recentSessions } from '../../model/workouts.js';
 import { MOVES, doseOf } from '../../model/warmup.js';
+import { count } from '../../model/format.js';
 
 // The walkthrough's last part (Tour.jsx).
 const EXERCISES_TOUR = [
@@ -54,7 +55,7 @@ export default function ExerciseLibrary() {
         <p className="muted small">For the checklists at the start and end of a workout (Settings → Warm-up, Stretching).</p>
       ) : (
         <p className="muted small">
-          {list.length} {list.length === 1 ? 'exercise' : 'exercises'}
+          {count(list.length, 'exercise')}
           {muscle && ` for ${muscleLabel(muscle).toLowerCase()}, main ones first`}
         </p>
       )}

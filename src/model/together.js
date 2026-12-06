@@ -186,15 +186,14 @@ export function strengthChange(workouts, now = new Date(), days = 28) {
   return changes.length ? changes.reduce((s, c) => s + c, 0) / changes.length : null;
 }
 
-// Doing the friend's workout: their exercises by name, matched to yours.
-// Returns [{ name, type, exercise }]; exercise: yours with that name, or null (to add).
-export function friendExercises(training, exercises) {
+// Doing the friend's workout: their exercises in order (not the healthy
+// extras), [{ name, type }], to find by name in yours (exercisesByName).
+export function friendExercises(training) {
   const theirs = new Map(training.exercises.map((e) => [e.id, e]));
-  const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
   return training.workout.entries
     .filter((e) => !e.extra && theirs.has(e.exerciseId))
     .map((e) => {
       const { name, type } = theirs.get(e.exerciseId);
-      return { name, type, exercise: byName.get(name.toLowerCase()) || null };
+      return { name, type };
     });
 }

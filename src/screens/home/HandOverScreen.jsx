@@ -4,7 +4,7 @@ import QrCode from '../../components/ui/QrCode.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { shareFile } from '../../data/backup.js';
 import { back } from '../../hooks/useRoute.js';
-import { formatDate } from '../../model/format.js';
+import { formatDate, count } from '../../model/format.js';
 
 // A training partner's finished workout, as a code for her phone
 // (#/home/send/<id>). It waits in settings.outbox until you say she has it.
@@ -31,8 +31,7 @@ export default function HandOverScreen({ id }) {
       <section className="card qr-card">
         <QrCode data={item.data} label={`${to}'s workout`} />
         <p className="muted small center">
-          {workout.name || 'Workout'} · {formatDate(workout.startedAt)} · {workout.entries.length}{' '}
-          {workout.entries.length === 1 ? 'exercise' : 'exercises'}, {sets} {sets === 1 ? 'set' : 'sets'}
+          {workout.name || 'Workout'} · {formatDate(workout.startedAt)} · {count(workout.entries.length, 'exercise')}, {count(sets, 'set')}
         </p>
         <button
           className="btn-text small-link center-link"

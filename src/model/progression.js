@@ -51,7 +51,7 @@
 import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList, isDoneSet, mainWeight } from './sets.js';
 import { recentSessions, createEntry, createWorkout } from './workouts.js';
 import { isBigLift, typeOf } from './exercises.js';
-import { formatNumber, formatSigned } from './format.js';
+import { formatNumber, formatSigned, round1 } from './format.js';
 import { settingsFor, weightStepFor } from './settings.js';
 
 export const PROGRESSION_MODES = [
@@ -95,7 +95,6 @@ export const HIGH_REPS = 15;
 // Reps above the plan that mean "this was easy" (ExerciseCard).
 export const WAY_ABOVE = 4;
 
-const round1 = (n) => Math.round(n * 10) / 10;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 // Reps left in the tank: by RPE (RPE 8 = 2 left) plus the RPE correction

@@ -3,6 +3,7 @@ import Icon from '../ui/Icon.jsx';
 import SessionRow from '../workout/SessionRow.jsx';
 import { monthGrid, dayKey, workoutsByDay, dayMarks } from '../../model/calendar.js';
 import { go } from '../../hooks/useRoute.js';
+import { count } from '../../model/format.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -39,7 +40,7 @@ export default function MonthCalendar({ workouts = [], marks = null }) {
         </button>
         <span className="month-title">
           {title}
-          <span className="muted small"> · {trainedInMonth} {trainedInMonth === 1 ? 'day' : 'days'}</span>
+          <span className="muted small"> · {count(trainedInMonth, 'day')}</span>
         </span>
         <button className="icon-btn" onClick={() => shift(1)} aria-label="Next month">
           <Icon name="chevron" size={18} />

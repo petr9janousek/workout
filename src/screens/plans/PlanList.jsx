@@ -8,7 +8,7 @@ import { go } from '../../hooks/useRoute.js';
 import { finishedWorkouts } from '../../model/workouts.js';
 import { isActivity } from '../../model/activities.js';
 import { exerciseName } from '../../model/exercises.js';
-import { formatDate } from '../../model/format.js';
+import { formatDate, count } from '../../model/format.js';
 import { readPlanFile } from '../../model/planFile.js';
 
 // The Plans tab: your plans (the active one marked), three ways to get a new
@@ -50,7 +50,7 @@ export default function PlanList() {
           key={plan.id}
           title={plan.name}
           badge={plan.id === settings.activePlanId && <span className="badge">Active</span>}
-          sub={`${plan.days.length} ${plan.days.length === 1 ? 'day' : 'days'}: ${plan.days.map((d) => d.name).join(', ')}`}
+          sub={`${count(plan.days.length, 'day')}: ${plan.days.map((d) => d.name).join(', ')}`}
           onClick={() => go('plans', plan.id)}
         />
       ))}

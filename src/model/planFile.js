@@ -5,7 +5,7 @@
 //   { app: 'workout', kind: 'plan', version: 1,
 //     plan: { name, days: [{ name, items: [{ name, type, muscles?, sets, extra? }] }] } }
 
-import { createExercise, typeOf } from './exercises.js';
+import { exercisesByName, typeOf } from './exercises.js';
 import { createDay, createPlan } from './plans.js';
 
 export function planToFile(plan, exercisesById) {
@@ -59,17 +59,8 @@ export function readPlanFile(text) {
 // capitalisation) and creating the others. Returns { plan, created }.
 // The plan's name gets " (2)", " (3)"… if you already have one called that.
 export function planFromFile(filePlan, exercises, plans = []) {
-  const known = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
-  const created = [];
-  const idFor = (item) => {
-    let exercise = known.get(item.name.toLowerCase());
-    if (!exercise) {
-      exercise = { ...createExercise(item.name, item.type), ...(item.muscles ? { muscles: item.muscles } : {}) };
-      known.set(item.name.toLowerCase(), exercise);
-      created.push(exercise);
-    }
-    return exercise.id;
-  };
+  const { findOrCreate, created } = exercisesByName(exercises);
+  const idFor = (item) => findOrCreate(item).id;
   const days = filePlan.days.map((d) =>
     createDay(d.name, d.items.map((i) => ({ exerciseId: idFor(i), sets: Math.min(10, Math.round(i.sets)), ...(i.extra ? { extra: true } : {}) }))),
   );

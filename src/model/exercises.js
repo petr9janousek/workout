@@ -53,6 +53,27 @@ export const starterExercises = () => STARTER_EXERCISES.map((name, i) => createE
 // A fast lookup by id: byId.get(id) → exercise. Build it once, use it everywhere.
 export const indexById = (exercises) => new Map(exercises.map((e) => [e.id, e]));
 
+// Your exercises by name, any capitalisation, for exercises that come from
+// elsewhere (a plan file, a partner's or friend's workout, sample data):
+//   find(name) → yours, or undefined
+//   findOrCreate({ name, type, muscles }) → yours, or a new one (type guessed
+//     when not given), which is then also in `created`
+export function exercisesByName(exercises) {
+  const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
+  const created = [];
+  const find = (name) => byName.get(String(name ?? '').toLowerCase());
+  function findOrCreate({ name, type, muscles }) {
+    let exercise = find(name);
+    if (!exercise) {
+      exercise = { ...createExercise(name, type), ...(muscles ? { muscles } : {}) };
+      byName.set(exercise.name.toLowerCase(), exercise);
+      created.push(exercise);
+    }
+    return exercise;
+  }
+  return { find, findOrCreate, created };
+}
+
 export const exerciseName = (exercise) => exercise?.name || 'Deleted exercise';
 
 // Exercises done for the first time with a name like "Assisted pull-up" or

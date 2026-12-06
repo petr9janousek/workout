@@ -70,10 +70,9 @@ describe('Training together: what the friend sees', () => {
     expect(trainingNow(null)).toBe(null);
   });
 
-  it('matches the friend’s exercises to yours by name, leaving out extras', () => {
+  it('lists the friend’s exercises in order, leaving out extras', () => {
     const { training } = shared();
-    expect(friendExercises(training, [{ id: 'mine', name: 'squat' }])).toEqual([{ name: 'Squat', type: 'weight', exercise: { id: 'mine', name: 'squat' } }]);
-    expect(friendExercises(training, [])[0].exercise).toBe(null);
+    expect(friendExercises(training)).toEqual([{ name: 'Squat', type: 'weight' }]);
   });
 });
 

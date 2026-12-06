@@ -4,7 +4,7 @@
 //   useShareSlot(friend, data);                         // your slot follows `data`
 //   stopSharing(friend, name);                          // the workout is over
 //   useNamesInStep(friend, read);                       // renamed? both phones follow
-//   useShareStats();                                    // Home: your progress numbers to friends
+//   useShareStats();                                    // Home: your progress summary to friends
 //   const reads = useFriendsOnce(friends);              // Progress: each friend's slots, once
 //
 // The live connection (connectFriend) is open while the app is on screen and

@@ -8,7 +8,7 @@ import { startUpdates } from './updates.js';
 // The display typeface (headings), bundled so it works offline.
 import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
-import './styles.css';
+import './styles/index.css';
 
 // Ask the phone not to clean up the app's data automatically.
 requestPersistentStorage();

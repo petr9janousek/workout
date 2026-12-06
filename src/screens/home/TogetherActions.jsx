@@ -7,7 +7,7 @@ import { relayReady } from '../../data/relay.js';
 import { sharingWith, stopSharing, useFriend, useNamesInStep, useSendMyName, useShareStats } from '../../hooks/useFriend.js';
 import { go } from '../../hooks/useRoute.js';
 import { pickFriend, trainingNow } from '../../model/together.js';
-import { showPerson } from '../workout/ActiveWorkout.jsx';
+import { showPerson } from '../workout/shownPerson.js';
 import { useWaitingLink } from './LinkFriend.jsx';
 
 // Train together on two phones (together.js), on Home: right under the plan

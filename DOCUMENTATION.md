@@ -107,13 +107,15 @@ src/
   updates.js               Installs new versions quietly (service worker)
   analytics.js             Anonymous counts (GoatCounter; the script is in index.html)
   App.jsx                  The frame: current screen + tab bar (+ the rest timer during a workout, a banner if saving fails)
-  styles.css               All the look: colours at the top, then each part of the app
+  styles/                  All the look, one file per part: index.css imports them in order (it matters: later wins);
+                           base.css (colours and sizes at the top, layout, cards, buttons, shared parts), home, workout, progress,
+                           plans, exercises, settings, narrow (small screens), coach, together
   assets/                  Pictures bundled with the app (the welcome photo)
 
   model/                   ── the rules (pure functions, tested) ──
-    format.js              Numbers and dates to text, typed text to numbers
+    format.js              Numbers and dates to text (counts with their word, changes as %), typed text to numbers
     ids.js                 Unique ids
-    exercises.js           Exercises and their 4 types, starter list, guessing the type from the name
+    exercises.js           Exercises and their 4 types, starter list, guessing the type from the name, finding yours by name
     sets.js                Sets: creating, showing ("60 kg × 8 @8"), comparing with last time, planned (grey) values
     workouts.js            Workouts: finishing, totals, history of an exercise
     progression.js         "What to try next time": reading a session (your weight, reps, level), the two styles, rep ranges
@@ -122,7 +124,7 @@ src/
     planTemplates.js       The ready-made plans, and the research they're based on (~10 sets per muscle a week)
     extras.js              Healthy extras: the core / grip / upper back / balance finisher
     planFile.js            Plan files: sharing a plan with someone, importing one
-    partner.js             Train together: a partner's code (pass), her part of your workout, handing it over, importing it, taking turns
+    partner.js             Train together: a partner's code (pass), her part of your workout, handing it over, importing it, taking turns, partners' colours
     together.js            Train together on two phones: linking codes, what a phone shares with its linked friend (its workout, drawn there read-only), who's training
     bodyWeight.js          Body weight log: one entry per day, the 30-day change
     activities.js          Other activities (run, swim…): types, effort, what counts as an active day, WHO minutes
@@ -161,19 +163,20 @@ src/
                            QrCode (show a code), ScanCode (camera, or a file instead; the QR libraries load only when used);
                            sportIcons.js (activity icons from Tabler Icons, MIT license)
     charts/                BodyFigure (the drawing, + bodyShapes.js with the female version) used by BodyMap (heat map) and MusclePicker (tap to pick muscles);
-                           MuscleCard, LineChart; WeekStrip, MonthCalendar, WeeksChart, HabitCard (training habit); BodyWeightCard; FriendStatsCard (a friend's numbers next to yours, on their Progress page)
+                           MuscleCard, LineChart, ExerciseChart (an exercise's chart with its switch); WeekStrip, MonthCalendar, WeeksChart, HabitCard (training habit); BodyWeightCard; FriendStatsCard (a friend's numbers next to yours, on their Progress page)
     workout/               WorkoutEditor → ExerciseCard → CoachLine + SetRow; RestTimer; ExercisePicker; CreateExercise; Totals;
                            WorkoutSummary (totals, change since last time, records); SessionRow (a workout or activity in a list);
+                           FriendWorkout (a linked friend's workout, read-only); SameAsYou (a partner starts with your exercises);
                            MovesCard (the warm-up / stretching checklist); FriendPage (around a linked friend's page: live or away, messages);
                            TogetherRow (Train together on top of your page); Stopwatch (the big one, from the workout clock); TogetherLive (the shared workout for the
                            whole app: sending, reading, the friend's notes on top)
 
   screens/                 ── one folder per tab, plus the screens they share ──
-    home/                  HomeScreen → Home (today), Welcome (new phone: one screen), FinishSummary (after Finish), TogetherActions (Train together under Start), TogetherScreen (your code, get your workout),
+    home/                  HomeScreen → Home (today) with PlanCard (the plan's day), Welcome (new phone: one screen), FinishSummary (after Finish), TogetherActions (Train together under Start), TogetherScreen (your code, get your workout),
                            LinkFriend (link a friend's phone), JoinFriend (join their workout),
                            HandOverScreen (a partner's finished workout as a code); or the workout
-    workout/               ActiveWorkout (the workout in progress, shown on Home), PartnerJoin (add a training partner)
-    progress/              ProgressScreen (you and linked friends side by side; calendar, exercises that open into a chart, all workouts) → WorkoutDetail, FriendProgress (a friend's page)
+    workout/               ActiveWorkout (the workout in progress, shown on Home; whose page is shown: shownPerson.js), PartnerJoin (add a training partner)
+    progress/              ProgressScreen (you and linked friends side by side; calendar, all workouts) → ExerciseList (exercises that open into a chart), WorkoutDetail, FriendProgress (a friend's page)
     plans/                 PlansScreen → PlansHome (the Plans | Coach | Exercises switch) → PlanList (my plans), CoachView (the coach's tips), PlanLibrary (ready-made), NewPlan (my own), PlanOverview, DayEditor
     exercises/             ExerciseLibrary (Plans → Exercises) → ExercisePage (How to page ⇄ Progress page) → ExerciseEditor; MovePage (a warm-up move or stretch)
     activities/            ActivityForm (log or edit an activity), ActivityDetail
@@ -182,7 +185,7 @@ src/
 
 **Where to change things**
 
-- Colours, sizes, spacing → `src/styles.css`. The main colours are at the top (`--accent` is the orange, `--heat-*` the muscle map).
+- Colours, sizes, spacing → `src/styles/`. The main colours are at the top of `base.css` (`--accent` is the orange, `--heat-*` the muscle map); each part of the app has its own file.
 - Wording on a screen → the matching file in `src/screens/`
 - How-to tips for an exercise → `TIPS` in `src/model/tips.js`
 - How suggestions work → `src/model/progression.js` (and its tests)

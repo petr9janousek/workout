@@ -3,7 +3,7 @@
 // personal records and body weight now and then. Settings → For testing. (In data/ because it builds what the database holds.)
 // It replaces everything, so it's only for testing.
 
-import { starterExercises, createExercise, typeOf } from '../model/exercises.js';
+import { starterExercises, exercisesByName, indexById, typeOf } from '../model/exercises.js';
 import { planFromTemplate } from '../model/plans.js';
 import { PLAN_TEMPLATES } from '../model/planTemplates.js';
 import { withExtras } from '../model/extras.js';
@@ -47,17 +47,10 @@ function setsFor(exercise, count, week, body, n) {
 export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
   const template = PLAN_TEMPLATES.find((t) => t.id === (body === 'female' ? 'hourglass-3' : body === 'male' ? 'v-taper-3' : 'full-body-3'));
   const exercises = starterExercises();
-  const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
-  const idForName = (name) => {
-    if (!byName.has(name.toLowerCase())) {
-      const e = createExercise(name);
-      exercises.push(e);
-      byName.set(name.toLowerCase(), e);
-    }
-    return byName.get(name.toLowerCase()).id;
-  };
-  const plan = planFromTemplate(withExtras(template), idForName);
-  const byId = new Map(exercises.map((e) => [e.id, e]));
+  const names = exercisesByName(exercises);
+  const plan = planFromTemplate(withExtras(template), (name) => names.findOrCreate({ name }).id);
+  exercises.push(...names.created);
+  const byId = indexById(exercises);
 
   // Mon / Wed / Fri at 18:00 for the past 8 weeks; week 5 missed, one week only twice.
   const monday = new Date(now);

@@ -4,7 +4,7 @@ import CardTitle from '../../components/ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { putOff } from '../../model/coach.js';
 import { formatSet } from '../../model/sets.js';
-import { formatNumber, shortWhen } from '../../model/format.js';
+import { formatNumber, shortWhen, formatChange } from '../../model/format.js';
 
 // The Coach page in Plans: tips from your plan and your training (coach.js),
 // what you applied (with a way back), what tests showed, and what's going
@@ -14,7 +14,6 @@ import { formatNumber, shortWhen } from '../../model/format.js';
 // report: coachReport(…), worked out by PlansHome (it also counts the tips).
 
 const TIP_ICONS = { stuck: 'progress', volume: 'plans', rpe: 'info', test: 'test' };
-const percent = (change) => `${change > 0 ? '+' : '−'}${Math.round(Math.abs(change) * 100)}%`;
 
 const TIPS_HINT =
   'Tips come when your training gives a reason: an exercise in your plan that stopped improving (4 weeks at other reps), ' +
@@ -109,7 +108,7 @@ export default function CoachView({ report }) {
                   {r.type === 'weight' && ` · max ≈ ${formatNumber(Math.round(r.level))} kg`}
                 </span>
               </span>
-              {r.change != null && <span className={r.change >= 0 ? 'coach-change up' : 'coach-change'}>{percent(r.change)}</span>}
+              {r.change != null && <span className={r.change >= 0 ? 'coach-change up' : 'coach-change'}>{formatChange(r.change)}</span>}
             </div>
           ))
         ) : (
@@ -126,7 +125,7 @@ export default function CoachView({ report }) {
                 <span>{g.name}</span>
                 <span className="muted small">stronger since {shortWhen(g.since)}</span>
               </span>
-              <span className="coach-change up">{percent(g.change)}</span>
+              <span className="coach-change up">{formatChange(g.change)}</span>
             </div>
           ))
         ) : (
