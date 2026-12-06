@@ -5,7 +5,7 @@ import { habitFromShared } from '../../model/calendar.js';
 import { marksFromShared } from '../../model/together.js';
 
 // A linked friend's page in Progress, in the same order as yours: their
-// training habit with the calendar, their muscles this week, then their
+// training habit with the calendar (in their colour), their muscles this week, then their
 // numbers next to yours. All from what their phone shares with you
 // (together.js progressStats), never their workouts.
 // read: what readFriend() returned (undefined while it's coming, null for nothing).
@@ -27,7 +27,9 @@ export default function FriendProgress({ friend, color, read }) {
   return (
     <>
       {stats.days ? (
-        <HabitCard habit={habitFromShared(stats)} marks={marksFromShared(stats.days)} />
+        <div style={{ '--accent': color }}>
+          <HabitCard habit={habitFromShared(stats)} marks={marksFromShared(stats.days)} />
+        </div>
       ) : (
         <p className="muted small">{name}'s app is an older version: their calendar and muscles show once they update it.</p>
       )}
