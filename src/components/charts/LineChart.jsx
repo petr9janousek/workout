@@ -93,7 +93,7 @@ export default function LineChart({ points, unit, onRemove }) {
             )}
           </>
         ) : (
-          <span className="muted">Tap the chart to see values</span>
+          <span className="muted small">Tap the chart to see values</span>
         )}
       </p>
     </div>

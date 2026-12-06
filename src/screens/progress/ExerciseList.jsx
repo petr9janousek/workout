@@ -36,9 +36,9 @@ function ExerciseRow({ exercise, history, open, onToggle }) {
   return (
     <div className="exercise-row">
       <button className="list-row" onClick={onToggle} aria-expanded={open}>
-        <span className="list-row-text">
+        <span className="row-text">
           <strong>{exercise.name}</strong>
-          <span className="muted small">
+          <span className="muted">
             {count(history.length, 'session')} · last {formatDate(history.at(-1).date)}
           </span>
         </span>

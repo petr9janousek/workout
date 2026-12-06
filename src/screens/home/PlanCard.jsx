@@ -37,7 +37,7 @@ export default function PlanCard({ plan, index, next, onPick }) {
         <button className="plan-hero-plan" onClick={() => openTab('plans', plan.id)}>
           {plan.name}
         </button>
-        {index === next && <span className="plan-hero-next">Next up</span>}
+        {index === next && <span className="badge">Next up</span>}
         <button className="btn-text small-link" onClick={() => openTab('plans')}>Change plan</button>
       </div>
 

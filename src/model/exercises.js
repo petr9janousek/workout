@@ -8,13 +8,15 @@
 
 import { newId } from './ids.js';
 
+// tag: the short label in lists, for every type but the usual weight × reps
 export const EXERCISE_TYPES = [
-  { id: 'weight', label: 'Weight × reps' }, //       bench press: weight and reps
-  { id: 'reps', label: 'Bodyweight reps' }, //       push-ups: reps only
-  { id: 'assisted', label: 'Assisted / weighted ±' }, // pull-ups with − assistance or + added weight.
+  { id: 'weight', label: 'Weight × reps' }, //                         bench press: weight and reps
+  { id: 'reps', label: 'Bodyweight reps', tag: 'Bodyweight' }, //      push-ups: reps only
+  { id: 'assisted', label: 'Assisted / weighted ±', tag: 'Assisted ±' }, // pull-ups with − assistance or + added weight.
   //   The weight is a signed number, so going up is always progress: −30 → −25 → 0 → +5
-  { id: 'time', label: 'Timed hold' }, //            plank: seconds
+  { id: 'time', label: 'Timed hold', tag: 'Timed' }, //                plank: seconds
 ];
+export const typeTag = (type) => EXERCISE_TYPES.find((t) => t.id === type)?.tag;
 
 export const STARTER_EXERCISES = [
   'Bench press', 'Squat', 'Deadlift', 'Overhead press', 'Barbell row',

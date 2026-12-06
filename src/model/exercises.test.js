@@ -1,6 +1,6 @@
 // Tests for finding exercises by name (exercises.js).
 import { describe, it, expect } from 'vitest';
-import { createExercise, exercisesByName } from './exercises.js';
+import { createExercise, exercisesByName, typeTag } from './exercises.js';
 
 describe('exercisesByName', () => {
   const squat = createExercise('Squat', 'weight');
@@ -20,5 +20,14 @@ describe('exercisesByName', () => {
     expect(names.findOrCreate({ name: 'LUNGE' })).toBe(lunge);
     expect(names.created).toEqual([lunge]);
     expect(names.findOrCreate({ name: 'Plank' }).type).toBe('time'); // guessed from the name
+  });
+});
+
+describe('Type tags in lists', () => {
+  it('tags every type but weight × reps', () => {
+    expect(typeTag('weight')).toBeUndefined();
+    expect(typeTag('reps')).toBe('Bodyweight');
+    expect(typeTag('assisted')).toBe('Assisted ±');
+    expect(typeTag('time')).toBe('Timed');
   });
 });

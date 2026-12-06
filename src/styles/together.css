@@ -32,7 +32,7 @@
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent);
 }
 .together-fold-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.together-fold-text strong { font-size: 1rem; }
+.together-fold-text strong { font-size: var(--fs-base); }
 .together-fold-text .small { line-height: 1.3; }
 .together-live { color: var(--done); font-weight: 600; }
 .together-open { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 4px; }
@@ -55,7 +55,7 @@
 .together-pick-row:active, .together-with:active { background: var(--border); }
 .together-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 359px) {
-  .together-buttons .btn { padding: 0 8px; font-size: 0.95rem; white-space: nowrap; }
+  .together-buttons .btn { padding: 0 8px; font-size: var(--fs-md); white-space: nowrap; }
 }
 .together-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .together-card { padding: 2px 14px; }
@@ -67,7 +67,7 @@
 .together-row-hide { margin: -6px -6px -6px auto; }
 .together-row-buttons { display: flex; gap: 8px; }
 .together-row .btn-small { padding: 0 12px 0 10px; gap: 8px; }
-.together-row .friend-avatar { width: 22px; height: 22px; font-size: 0.75rem; }
+.together-row .friend-avatar { width: 22px; height: 22px; font-size: var(--fs-xs); }
 .together-row .live-dot { width: 9px; height: 9px; right: -3px; bottom: -3px; }
 /* Friends (Home → Friends) */
 /* Settings → Friends: each friend, between lines */
@@ -84,7 +84,7 @@
 }
 .swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--swatch); }
 .friend-share-label { margin: 0 0 -4px; color: var(--muted); }
-.friends-section { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 1rem; }
+.friends-section { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--fs-base); }
 /* Progress: you next to friends */
 .friends-stats table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .friends-stats th, .friends-stats td { padding: 8px 4px; text-align: right; white-space: nowrap; border-top: 1px solid var(--border); }
@@ -95,9 +95,9 @@
 .friend-avatar {
   position: relative; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--person, var(--person-2)); color: #15171a; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem;
+  background: var(--person, var(--person-2)); color: #15171a; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg);
 }
-.friend-avatar.big { width: 48px; height: 48px; font-size: 1.5rem; }
+.friend-avatar.big { width: 48px; height: 48px; font-size: var(--fs-2xl); }
 .friend-avatar.add { background: none; border: 1.5px dashed var(--muted); color: var(--muted); box-sizing: border-box; }
 .live-dot {
   position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%;
@@ -113,7 +113,7 @@
 .segmented { display: flex; gap: 2px; padding: 3px; margin-bottom: 12px; background: var(--surface-2); border-radius: 12px; }
 .segmented button {
   flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 0.95rem;
+  border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: var(--fs-md);
 }
 .segmented button[aria-pressed='true'] { background: #3a4046; color: var(--text); font-weight: 600; }
 .link-waiting { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; }
@@ -142,7 +142,7 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* …and in its place, on a record set: 🎉 to cheer it (SetRow) */
 .cheer-set {
   justify-self: center; display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: 50%; font-size: 1rem; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 50%; font-size: var(--fs-base); cursor: pointer;
   border: 1px solid rgba(247, 201, 72, 0.45); filter: grayscale(0.4); opacity: 0.85;
 }
 .cheer-set.done { filter: none; opacity: 1; background: rgba(247, 201, 72, 0.2); border-color: #f7c948; }
@@ -159,19 +159,19 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
   border: 2px solid var(--border); border-top-color: var(--person); animation: spin 0.9s linear infinite;
 }
 .friend-page-head { display: flex; align-items: center; justify-content: center; margin: 0 0 8px; }
-.friend-seen { color: var(--muted); font-size: 0.8rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.friend-seen { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .friend-seen.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--done); }
 .emoji-bar { display: flex; gap: 6px; margin: 0 0 8px; }
 .emoji-bar button {
   flex: 1; min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--border);
-  background: var(--surface); font-size: 1.2rem; line-height: 1;
+  background: var(--surface); font-size: var(--fs-xl); line-height: 1;
 }
 .emoji-bar button:active { transform: scale(0.92); background: var(--surface-2); }
 .emoji-bar button.chosen { opacity: 1; border-color: var(--person); background: color-mix(in srgb, var(--person) 18%, var(--surface)); }
 .say { display: flex; gap: 8px; margin: 0 0 12px; }
 .say input {
   flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; box-sizing: border-box;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 1rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: var(--fs-base);
 }
 .say input:focus { outline: none; border-color: var(--person, var(--accent)); }
 .say .btn-small { min-height: 44px; }
@@ -182,7 +182,7 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
   width: min(calc(100% - 24px), 520px); display: flex; flex-direction: column; gap: 8px;
 }
 .friend-notes-more {
-  align-self: center; margin: 0; padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--muted);
+  align-self: center; margin: 0; padding: 4px 12px; border-radius: 999px; font-size: var(--fs-sm); color: var(--muted);
   background: var(--surface-2); border: 1px solid var(--border); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 .friend-note {
@@ -193,8 +193,8 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .friend-note > svg { flex-shrink: 0; color: var(--muted); }
 .friend-note-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; overflow-wrap: anywhere; }
-.friend-note-text strong { font-size: 0.85rem; color: var(--person); }
-.friend-note-emoji { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
+.friend-note-text strong { font-size: var(--fs-sm); color: var(--person); }
+.friend-note-emoji { font-size: var(--fs-xl); margin-right: 6px; vertical-align: -2px; }
 .friend-note .trophy { position: relative; display: inline-flex; color: #f7c948; flex-shrink: 0; }
 @keyframes note-in { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .friend-note { animation: none; } }
@@ -212,8 +212,8 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .person-chip > span { overflow: hidden; text-overflow: ellipsis; }
 .person-chip::before { content: ''; grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--person); }
 .person-chip[aria-pressed='true'] { border-color: var(--person); box-shadow: inset 0 0 0 1px var(--person); }
-.person-chip-name { font-weight: 700; font-size: 0.95rem; }
-.person-chip-totals { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.person-chip-name { font-weight: 700; font-size: var(--fs-md); }
+.person-chip-totals { color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .people-pages {
   /* relative: also clips what's positioned inside (e.g. a .visually-hidden label) */
   position: relative; display: flex; align-items: flex-start; margin: 0 -16px;

@@ -12,19 +12,19 @@
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px;
 }
-.record-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.record-value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.record-label { font-size: var(--fs-xs); color: var(--muted); }
+.record-value { font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
 .chip {
   min-height: 36px; padding: 0 14px;
   border-radius: 999px;
   background: var(--surface-2); border: 1px solid var(--border);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 .chips.small { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .chips.small::-webkit-scrollbar { display: none; }
-.chips.small .chip { flex: 1 0 auto; min-height: 32px; padding: 0 10px; font-size: 0.82rem; white-space: nowrap; }
+.chips.small .chip { flex: 1 0 auto; min-height: 32px; padding: 0 10px; font-size: var(--fs-sm); white-space: nowrap; }
 .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
 
 .chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
@@ -33,7 +33,8 @@
 .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .chart .crosshair { stroke: var(--muted); stroke-dasharray: 3 3; }
-.chart-readout { margin: 8px 0 0; min-height: 1.4em; }
+/* Under a chart or the body: what you tapped, or a grey "Tap…" hint */
+.chart-readout { margin: 8px 0 0; min-height: 1.4em; text-align: center; }
 .readout-remove { margin-left: 8px; }
 
 .session-row {
@@ -41,7 +42,7 @@
   padding: 10px 0; border-bottom: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
 }
-.session-row .muted { font-size: 0.85rem; }
+.session-row .muted { font-size: var(--fs-sm); }
 
 /* ---- Muscle map ---- */
 :root {
@@ -69,30 +70,35 @@
 .body-muscle.selected { stroke: var(--text); stroke-width: 1.4; }
 .body-caption { fill: var(--muted); font-size: 8px; }
 .body-readout { text-align: center; margin: 6px 0; min-height: 1.4em; }
-.heat-legend { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 0.78rem; }
+.heat-legend { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-xs); }
 .heat-key { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
 .heat-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.muscle-list { font-size: 0.85rem; color: var(--muted); text-align: center; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+/* Sets per muscle, most first, in two columns: name in grey, number in white */
+.muscle-counts {
+  columns: 2; column-gap: 24px; margin: 12px 0 0; padding: 10px 0 0; list-style: none;
+  border-top: 1px solid var(--border); font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
+}
+.muscle-counts li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; break-inside: avoid; }
+.muscle-counts li > span:first-child { color: var(--muted); }
 .chip.half { border-color: var(--accent); color: var(--accent); }
 
 /* ---- Habit: calendar and weeks ---- */
 .habit-stats { justify-content: space-between; }
-.habit-subtitle { margin: 18px 0 4px; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
 .month-calendar { margin-top: 12px; }
 .month-head { display: flex; align-items: center; justify-content: space-between; }
 .month-title { font-weight: 700; text-transform: capitalize; }
 .month-title .muted { font-weight: 400; text-transform: none; }
 .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-.month-weekday { font-size: 0.72rem; color: var(--muted); padding: 4px 0; }
+.month-weekday { font-size: var(--fs-xs); color: var(--muted); padding: 4px 0; }
 .month-day {
   aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
   border-radius: 50%; border: 0; background: none; color: var(--text);
-  font-variant-numeric: tabular-nums; font-size: 0.9rem; cursor: default;
+  font-variant-numeric: tabular-nums; font-size: var(--fs-md); cursor: default;
 }
 .month-day.outside { color: var(--border); }
 .month-day:disabled { opacity: 1; }
 .day-sessions { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
-.day-sessions-title { margin: 0 0 2px; font-weight: 600; font-size: 0.9rem; }
+.day-sessions-title { margin: 0 0 2px; font-weight: 600; font-size: var(--fs-md); }
 .day-sessions-hint { margin: 8px 0 0; }
 .weeks-chart svg { width: 100%; height: auto; display: block; }
 .week-bar { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
@@ -142,14 +148,11 @@
 }
 .session-icon.filled { background: var(--accent); color: var(--accent-text); }
 .session-icon.ring { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
-.session-text, .list-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.session-text .muted { font-variant-numeric: tabular-nums; }
 .fold-after { display: inline-flex; align-items: center; gap: 8px; }
-.fold-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.fold-count { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .fold-card .card-title { margin-bottom: 0; }
 .fold-body { margin-top: 6px; }
-.month-group-title { margin: 10px 0 0; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.month-group:first-child .month-group-title { margin-top: 2px; }
+.month-group:first-child .subhead { margin-top: 2px; }
 
 /* Progress → Exercises: a row that opens into its chart */
 .exercise-row { border-bottom: 1px solid var(--border); }

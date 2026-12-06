@@ -129,7 +129,7 @@ function AllWorkouts() {
       {list.length === 0 && <p className="muted small">Finished workouts and activities will show up here.</p>}
       {months.map(({ month, items }) => (
         <div key={month} className="month-group">
-          <h4 className="month-group-title">{month}</h4>
+          <h4 className="subhead">{month}</h4>
           {items.map((w) => (
             <SessionRow key={w.id} workout={w} onOpen={() => go('progress', 'workout', w.id)} />
           ))}

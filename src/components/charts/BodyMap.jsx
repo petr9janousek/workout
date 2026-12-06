@@ -46,7 +46,7 @@ export default function BodyMap({ sets, scale = 'workout', compact = false, onSe
             {scale === 'week' && ' this week'}
           </>
         ) : (
-          <span className="muted">Tap a muscle to see its sets</span>
+          <span className="muted small">Tap a muscle to see its sets</span>
         )}
       </p>
       {children}
@@ -61,7 +61,16 @@ export default function BodyMap({ sets, scale = 'workout', compact = false, onSe
         ))}
       </div>
 
-      {trained.length > 0 && <p className="muscle-list">{trained.map((m) => `${m.label} ${formatSets(sets[m.id])}`).join(' · ')}</p>}
+      {trained.length > 0 && (
+        <ul className="muscle-counts">
+          {trained.map((m) => (
+            <li key={m.id}>
+              <span>{m.label}</span>
+              <span>{formatSets(sets[m.id])}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

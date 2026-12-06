@@ -21,10 +21,22 @@
   --person-3: #f472b6;
   --person-4: #facc15;
   --font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --tabbar-height: 64px;
+  /* Type sizes: the only ones to use (display titles and inputs aside).
+     xs: labels under numbers, legends, tags · sm: second lines, hints ·
+     md: buttons, chips, compact lists · base: text · lg: card titles ·
+     xl: big numbers · 2xl: display numbers */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.85rem;
+  --fs-md: 0.92rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.05rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
 
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   background: var(--bg);
   color: var(--text);
   -webkit-text-size-adjust: 100%;
@@ -44,17 +56,28 @@ h1 {
   letter-spacing: 0.01em;
   margin: 0.5rem 0 1rem;
 }
-h2 { font-size: 1.1rem; }
-h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+h2 { font-size: var(--fs-lg); }
+h3 { font-size: var(--fs-lg); margin: 0 0 0.5rem; }
 
 .muted { color: var(--muted); }
-.small { font-size: 0.85rem; }
+.small { font-size: var(--fs-sm); }
 .block { display: block; }
 .center { text-align: center; }
 .empty { color: var(--muted); text-align: center; padding: 2rem 1rem; }
 .loading { padding: 3rem; text-align: center; color: var(--muted); }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.section-title { margin: 1.5rem 0 0.75rem; color: var(--muted); font-weight: 600; }
+/* Headings in muted grey, two sizes: .section-title between cards,
+   .subhead inside a card or list (a group of rows, "Last 12 weeks") */
+.section-title { margin: 22px 0 10px; font-size: var(--fs-lg); color: var(--muted); font-weight: 600; }
+.subhead { margin: 14px 0 2px; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
+/* A row's text: a title, then a grey second line */
+.row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row-text > strong { font-weight: 600; }
+.row-text > .muted { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.row-text > strong > svg { margin-right: 4px; vertical-align: -3px; color: var(--accent); }
+/* …and on its right, small things stacked: a tag, a count */
+.row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.row-meta:empty { display: none; }
 
 /* ---- Layout: content scrolls, tab bar stays at the bottom ---- */
 .screen {
@@ -83,7 +106,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   background: none; border: 0;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
 }
 .tab.active { color: var(--accent); }
 .tab-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
@@ -120,8 +143,8 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   font-weight: 600;
 }
 .btn-wide { width: 100%; }
-.btn-small { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 0.9rem; }
-.btn-big { width: 100%; min-height: 56px; font-size: 1.1rem; }
+.btn-small { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: var(--fs-md); }
+.btn-big { width: 100%; min-height: 56px; font-size: var(--fs-lg); }
 .btn-primary { background: var(--accent); color: var(--accent-text); }
 .btn-primary:active { filter: brightness(0.9); }
 .btn-secondary { background: var(--surface-2); border-color: var(--border); }
@@ -148,7 +171,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  background: var(--danger); color: #1a0505; font-weight: 600; font-size: 0.9rem;
+  background: var(--danger); color: #1a0505; font-weight: 600; font-size: var(--fs-md);
 }
 .error-banner .btn-text { color: inherit; font-weight: 700; }
 
@@ -173,15 +196,16 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 }
 /* Even line lengths for big titles instead of one word dangling below */
 h1, h2, .day-title { text-wrap: balance; }
-.day-title.small-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
-.lead { font-size: 1.02rem; margin: 0 0 14px; }
+.day-title.small-title { font-size: var(--fs-xl); font-weight: 700; margin: 0; }
+.lead { font-size: var(--fs-base); margin: 0 0 14px; }
 .lead.spaced { margin-top: 18px; }
 .badge {
   display: inline-block; margin-left: 8px; padding: 1px 8px;
   border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent); font-size: 0.75rem; font-weight: 600; vertical-align: middle;
+  color: var(--accent); font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 600;
+  text-transform: none; letter-spacing: normal; white-space: nowrap; vertical-align: middle;
 }
-.badge.big { margin: 0; padding: 6px 12px; font-size: 0.85rem; }
+.badge.big { margin: 0; padding: 6px 12px; font-size: var(--fs-sm); }
 .warning { color: var(--warning); }
 
 /* ---- Save / Cancel bar for unsaved edits, just above the tab bar ---- */
@@ -201,28 +225,36 @@ h1, h2, .day-title { text-wrap: balance; }
   background: var(--surface); color: var(--text);
 }
 .days-option.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
-.days-num { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1; color: var(--accent); }
-.days-option .days-num:only-child { font-size: 1.1rem; padding: 6px 0; }
-.days-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.days-num { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1; color: var(--accent); }
+.days-option .days-num:only-child { font-size: var(--fs-lg); padding: 6px 0; }
+.days-label { font-size: var(--fs-xs); color: var(--muted); }
 
 /* ---- Card titles with a "?" explanation ---- */
 .card-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .card-title-main { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; }
 .card-title h3 { margin: 0; }
+/* <details> folds like a FoldCard: the title, then a chevron that turns down */
+details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: ''; flex-shrink: 0; width: 7px; height: 7px; margin: 0 6px 3px 0;
+  border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s;
+}
+details[open] > summary::after { margin-bottom: 0; transform: rotate(45deg); }
 .hint-btn {
   flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
   border: 1px solid var(--border); background: transparent; color: var(--muted);
-  font-size: 0.8rem; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
 }
 .hint-btn.open { background: var(--surface-2); color: var(--text); }
 .hint-text {
   margin: 0 0 10px; padding: 10px 12px; border-radius: 10px;
-  background: var(--surface-2); color: var(--muted); font-size: 0.85rem; line-height: 1.45;
+  background: var(--surface-2); color: var(--muted); font-size: var(--fs-sm); line-height: 1.45;
 }
 
 /* The 12 weeks get their own section under the calendar */
 .habit-weeks { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
-.habit-weeks .habit-subtitle { margin: 0; }
+.habit-weeks .subhead { margin: 0; }
 .habit-weeks .row-between { margin-bottom: 6px; }
 .card > .chips:last-child { margin-bottom: 0; }
 

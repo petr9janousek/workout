@@ -86,6 +86,12 @@ export function musclesByRole(muscles) {
   return { main: named(1), helping: named(0.5) };
 }
 
+// "Chest + Triceps, Front shoulders": the main muscles, then + the helping ones.
+export function muscleLine(muscles) {
+  const { main, helping } = musclesByRole(muscles);
+  return [main.join(', '), helping.join(', ')].filter(Boolean).join(' + ');
+}
+
 // Change one muscle: off → ½ (helping) → 1 (main) → off. Returns new muscles.
 export function cycleMuscle(muscles, muscle) {
   const next = { ...muscles };
