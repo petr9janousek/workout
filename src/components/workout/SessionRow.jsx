@@ -20,9 +20,9 @@ export default function SessionRow({ workout: w, onOpen, showDate = true }) {
     return (
       <button className="session-row-btn" onClick={onOpen}>
         <span className="session-icon ring"><SportIcon type={w.activity} size={18} /></span>
-        <span className="session-text">
+        <span className="row-text">
           <strong>{activityLabel(w)}</strong>
-          <span className="muted small">{when} · {keepUnits(activitySummary(w))}</span>
+          <span className="muted">{when} · {keepUnits(activitySummary(w))}</span>
         </span>
         <Icon name="chevron" size={16} />
       </button>
@@ -36,9 +36,9 @@ export default function SessionRow({ workout: w, onOpen, showDate = true }) {
   return (
     <button className="session-row-btn" onClick={onOpen}>
       <span className="session-icon filled"><Icon name="exercises" size={18} /></span>
-      <span className="session-text">
+      <span className="row-text">
         <strong>{w.name || 'Workout'}</strong>
-        <span className="muted small">
+        <span className="muted">
           {keepUnits(parts.join(' · '))}
           {records > 0 && (
             <>

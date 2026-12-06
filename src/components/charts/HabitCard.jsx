@@ -43,7 +43,7 @@ export default function HabitCard({ habit = null, marks = null }) {
 
       <div className="habit-weeks">
         <div className="row-between">
-          <h4 className="habit-subtitle">Last 12 weeks</h4>
+          <h4 className="subhead">Last 12 weeks</h4>
           <span className="muted small">{reached} of 12 reached {h.goal} days</span>
         </div>
         <WeeksChart weeks={h.weeks} goal={h.goal} />

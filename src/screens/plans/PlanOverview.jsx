@@ -103,7 +103,7 @@ export default function PlanOverview({ planId, justMade = false }) {
               <span className="plan-day-text">
                 <span className="day-title small-title">
                   {keepLastWord(day.name)}
-                  {active && i === next && <span className="badge">Next</span>}
+                  {active && i === next && <span className="badge">Next up</span>}
                 </span>
                 <span className="muted small">
                   {day.items.length

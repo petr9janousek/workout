@@ -14,7 +14,8 @@ import { STRETCHING } from '../../model/warmup.js';
 import { WARMUP_HINT, STRETCH_HINT } from '../../components/workout/MovesCard.jsx';
 
 // The Settings tab. Addresses (after #/settings):
-//   (nothing)        Friends (a fold), then everything you can set
+//   (nothing)        Friends, then the settings in folding groups (About
+//                    you, Workouts, Suggestions), backups and the walkthrough
 //   together/…       linking a friend, the one-phone codes (TogetherScreen)
 export default function SettingsScreen({ path = [] }) {
   if (path[0] === 'together') return <TogetherScreen path={path.slice(1)} from="settings" />;
@@ -32,37 +33,53 @@ function Settings() {
 
       <FriendsSection />
 
-      <Setting
-        name="body"
-        title="About you"
-        label="Body"
-        options={[{ value: 'male', label: 'Man' }, { value: 'female', label: 'Woman' }]}
-        hint={
-          <>
-            Changes the body drawing, which ready-made plans are recommended for you, and the automatic rest time.
-            Everything else works the same: research finds women and men gain muscle and strength at similar rates.
-          </>
-        }
-      />
+      <FoldCard id="settingsYou" title="About you" defaultOpen>
+        <SettingRow
+          name="body"
+          title="Body"
+          options={[{ value: 'male', label: 'Man' }, { value: 'female', label: 'Woman' }]}
+          hint={
+            <>
+              Changes the body drawing, which ready-made plans are recommended for you, and the automatic rest time.
+              Everything else works the same: research finds women and men gain muscle and strength at similar rates.
+            </>
+          }
+        />
+        <SettingRow
+          name="trackBodyWeight"
+          title="Body weight"
+          options={onOff('Track in Progress', 'Off')}
+          hint="A card in Progress where you note your weight now and then and see it as a line."
+        />
+      </FoldCard>
 
-      <Setting
-        name="trackBodyWeight"
-        title="Body weight"
-        options={onOff('Track in Progress', 'Off')}
-        hint="A card in Progress where you note your weight now and then and see it as a line."
-      />
-
-      <Setting
-        name="keepAwake"
-        title="Screen during a workout"
-        options={onOff('Keep it on', 'Normal')}
-        hint={
-          <>
-            Keeps the phone from locking while a workout is open, so the timers and your sets stay in view. The phone
-            goes back to normal when you finish.
-          </>
-        }
-      />
+      <FoldCard id="settingsWorkouts" title="Workouts" defaultOpen>
+        <SettingRow
+          name="weeklyGoal"
+          title="Weekly goal"
+          label="Training days a week"
+          options={[{ value: null, label: 'From my plan' }, ...[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} days` }))]}
+          hint={
+            <>
+              How many days a week you aim to train. Streaks count weeks that reach it, so rest days never break them.
+              "From my plan" uses the number of days in your active plan (or 2 without a plan).
+            </>
+          }
+        />
+        <SettingRow name="warmUp" title="Warm-up" options={onOff('Checklist at the start', 'Off')} hint={WARMUP_HINT} />
+        <SettingRow name="stretching" title="Stretching at the end" label="Stretching" options={STRETCHING} hint={STRETCH_HINT} />
+        <SettingRow
+          name="keepAwake"
+          title="Screen during a workout"
+          options={onOff('Keep it on', 'Normal')}
+          hint={
+            <>
+              Keeps the phone from locking while a workout is open, so the timers and your sets stay in view. The phone
+              goes back to normal when you finish.
+            </>
+          }
+        />
+      </FoldCard>
 
       <FoldCard
         id="settingsSuggestions"
@@ -146,23 +163,6 @@ function Settings() {
         />
       </FoldCard>
 
-      <Setting
-        name="weeklyGoal"
-        title="Weekly goal"
-        label="Training days a week"
-        options={[{ value: null, label: 'From my plan' }, ...[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} days` }))]}
-        hint={
-          <>
-            How many days a week you aim to train. Streaks count weeks that reach it, so rest days never break them.
-            "From my plan" uses the number of days in your active plan (or 2 without a plan).
-          </>
-        }
-      />
-
-      <Setting name="warmUp" title="Warm-up" options={onOff('Checklist at the start', 'Off')} hint={WARMUP_HINT} />
-
-      <Setting name="stretching" title="Stretching at the end" label="Stretching" options={STRETCHING} hint={STRETCH_HINT} />
-
       <BackupSettings />
 
       <ShowTourAgain />
@@ -196,26 +196,15 @@ function ShowTourAgain() {
   );
 }
 
-// One card per setting: title, "?" hint and the choices. SettingRow: the
-// same inside a card with several (the Suggestions card), between lines.
+// One setting in a group card: title, "?" hint and the choices, between lines.
 // name: the key in settings.
-const Setting = (props) => (
-  <section className="card">
-    <SettingBody {...props} />
-  </section>
-);
-const SettingRow = (props) => (
-  <div className="setting-row">
-    <SettingBody {...props} />
-  </div>
-);
-function SettingBody({ name, title, label = title, hint, options }) {
+function SettingRow({ name, title, label = title, hint, options }) {
   const { settings, actions } = useData();
   return (
-    <>
+    <div className="setting-row">
       <CardTitle title={title} hint={hint} />
       <ChipGroup label={label} options={options} value={settings[name]} onChange={(v) => actions.setSetting(name, v)} />
-    </>
+    </div>
   );
 }
 

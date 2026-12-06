@@ -1,7 +1,7 @@
 // Tests for muscles.js: which muscles an exercise works and how sets are counted.
 
 import { describe, it, expect } from 'vitest';
-import { guessMuscles, workoutMuscleSets, recentMuscleSets, level, cycleMuscle, musclesOf, musclesByRole, similarExercises } from './muscles.js';
+import { guessMuscles, workoutMuscleSets, recentMuscleSets, level, cycleMuscle, musclesOf, musclesByRole, muscleLine, similarExercises } from './muscles.js';
 import { indexById, findExercises, createExercise } from './exercises.js';
 
 describe('Guessing muscles from the exercise name', () => {
@@ -68,6 +68,13 @@ describe('Editing muscles', () => {
   });
   it('names the main and helping muscles in body order', () => {
     expect(musclesByRole({ triceps: 0.5, chest: 1 })).toEqual({ main: ['Chest'], helping: ['Triceps'] });
+  });
+
+  it('writes them as one line: main + helping', () => {
+    expect(muscleLine({ triceps: 0.5, chest: 1, shoulders: 0.5 })).toBe('Chest + Shoulders, Triceps');
+    expect(muscleLine({ chest: 1 })).toBe('Chest');
+    expect(muscleLine({ triceps: 0.5 })).toBe('Triceps');
+    expect(muscleLine({})).toBe('');
   });
 });
 

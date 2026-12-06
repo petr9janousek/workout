@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import CreateExercise from '../../components/workout/CreateExercise.jsx';
+import ExerciseLabel from '../../components/workout/ExerciseLabel.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import Tour from '../../components/ui/Tour.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
 import { useRemembered } from '../../hooks/useRemembered.js';
-import { findExercises, typeOf, guessType, EXERCISE_TYPES } from '../../model/exercises.js';
+import { findExercises, typeOf, guessType } from '../../model/exercises.js';
 import { knownToAdd, isKnownName } from '../../model/catalog.js';
-import { MUSCLES, musclesOf, musclesByRole, muscleLabel, guessMuscles } from '../../model/muscles.js';
+import { MUSCLES, musclesOf, muscleLabel, guessMuscles } from '../../model/muscles.js';
 import { recentSessions } from '../../model/workouts.js';
 import { MOVES, doseOf } from '../../model/warmup.js';
 import { count } from '../../model/format.js';
@@ -63,22 +64,11 @@ export default function ExerciseLibrary() {
 
       <ul className="library">
         {list.map((e) => {
-          const { main, helping } = musclesByRole(musclesOf(e));
           const sessions = recentSessions(workouts, e.id, null, 999).length;
           return (
             <li key={e.id}>
               <button className="library-item" onClick={() => open(e)}>
-                <span className="library-text">
-                  <strong>{e.name}</strong>
-                  <span className="muted small">
-                    {main.join(', ') || 'No muscles set'}
-                    {helping.length > 0 && <span className="helping"> + {helping.join(', ')}</span>}
-                  </span>
-                </span>
-                <span className="library-meta">
-                  <span className="tag">{EXERCISE_TYPES.find((t) => t.id === typeOf(e))?.label}</span>
-                  {sessions > 0 && <span className="muted small">{sessions}×</span>}
-                </span>
+                <ExerciseLabel name={e.name} muscles={musclesOf(e)} type={typeOf(e)} meta={sessions > 0 && <span className="muted small">{sessions}×</span>} />
                 <Icon name="chevron" size={16} />
               </button>
             </li>
@@ -99,28 +89,16 @@ export default function ExerciseLibrary() {
 function KnownList({ names, onAdd }) {
   return (
     <section className="move-group">
-      <h3 className="muted small">Add from the app, with how-to</h3>
+      <h3 className="subhead">Add from the app, with how-to</h3>
       <ul className="library">
-        {names.map((name) => {
-          const { main, helping } = musclesByRole(guessMuscles(name));
-          return (
-            <li key={name}>
-              <button className="library-item" onClick={() => onAdd(name)}>
-                <span className="library-text">
-                  <strong>{name}</strong>
-                  <span className="muted small">
-                    {main.join(', ')}
-                    {helping.length > 0 && <span className="helping"> + {helping.join(', ')}</span>}
-                  </span>
-                </span>
-                <span className="library-meta">
-                  <span className="tag">{EXERCISE_TYPES.find((t) => t.id === guessType(name))?.label}</span>
-                </span>
-                <Icon name="plus" size={16} />
-              </button>
-            </li>
-          );
-        })}
+        {names.map((name) => (
+          <li key={name}>
+            <button className="library-item" onClick={() => onAdd(name)}>
+              <ExerciseLabel name={name} muscles={guessMuscles(name)} type={guessType(name)} />
+              <Icon name="plus" size={16} />
+            </button>
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -135,19 +113,19 @@ function MoveList({ moves, titled }) {
   ].filter(([, list]) => list.length);
   return (
     <>
-      {titled && <h2 className="moves-title">Warm-up &amp; stretch</h2>}
+      {titled && <h2 className="section-title">Warm-up &amp; stretch</h2>}
       {groups.map(([title, list]) => (
         <section key={title} className="move-group">
-          <h3 className="muted small">{title}</h3>
+          <h3 className="subhead">{title}</h3>
           <ul className="library">
             {list.map((m) => (
               <li key={m.id}>
                 <button className="library-item" onClick={() => go('plans', 'move', m.id)}>
-                  <span className="library-text">
+                  <span className="row-text">
                     <strong>{m.name}</strong>
-                    <span className="muted small">{m.muscles.map(muscleLabel).join(', ') || 'The whole body'}</span>
+                    <span className="muted">{m.muscles.map(muscleLabel).join(', ') || 'The whole body'}</span>
                   </span>
-                  <span className="library-meta">
+                  <span className="row-meta">
                     <span className="tag">{doseOf(m)}</span>
                   </span>
                   <Icon name="chevron" size={16} />

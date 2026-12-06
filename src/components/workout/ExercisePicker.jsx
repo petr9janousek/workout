@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import CreateExercise from './CreateExercise.jsx';
+import ExerciseLabel from './ExerciseLabel.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { typeOf, guessType, nameMatches } from '../../model/exercises.js';
-import { musclesOf, muscleLabel } from '../../model/muscles.js';
+import { musclesOf, guessMuscles } from '../../model/muscles.js';
 import { knownToAdd, isKnownName } from '../../model/catalog.js';
 
-// "Lats / back, Biceps ½": main muscles, then helping ones.
-const muscleSummary = (e) =>
-  Object.entries(musclesOf(e))
-    .sort((a, b) => b[1] - a[1])
-    .map(([m, w]) => (w === 1 ? muscleLabel(m) : `${muscleLabel(m)} ½`))
-    .join(', ');
-
-const TYPE_TAGS = { reps: 'Bodyweight', time: 'Timed', assisted: 'Assisted ±' };
+// One of your exercises as a row: tap to pick it.
+const PickItem = ({ exercise: e, onPick }) => (
+  <li>
+    <button className="pick-item" onClick={() => onPick(e)}>
+      <ExerciseLabel name={e.name} muscles={musclesOf(e)} type={typeOf(e)} />
+    </button>
+  </li>
+);
 
 // A full-screen list for choosing an exercise, with search: your exercises,
 // then the ones the app knows (with a how-to, catalog.js) that you don't
@@ -46,45 +47,24 @@ export default function ExercisePicker({ onPick, onClose, suggestions = [], sugg
       <div className="sheet-body">
         {!q && suggestions.length > 0 && (
           <>
-            <h3 className="pick-heading">{suggestionsTitle}</h3>
+            <h3 className="subhead">{suggestionsTitle}</h3>
             <ul className="pick-list suggestions">
-              {suggestions.map((e) => (
-                <li key={e.id}>
-                  <button className="pick-item" onClick={() => onPick(e)}>
-                    <span>
-                      {e.name}
-                      <span className="muted small block">{muscleSummary(e)}</span>
-                    </span>
-                    {TYPE_TAGS[typeOf(e)] && <span className="tag">{TYPE_TAGS[typeOf(e)]}</span>}
-                  </button>
-                </li>
-              ))}
+              {suggestions.map((e) => <PickItem key={e.id} exercise={e} onPick={onPick} />)}
             </ul>
-            <h3 className="pick-heading">All exercises</h3>
+            <h3 className="subhead">All exercises</h3>
           </>
         )}
         <ul className="pick-list">
-          {matches.map((e) => (
-            <li key={e.id}>
-              <button className="pick-item" onClick={() => onPick(e)}>
-                <span>{e.name}</span>
-                {TYPE_TAGS[typeOf(e)] && <span className="tag">{TYPE_TAGS[typeOf(e)]}</span>}
-              </button>
-            </li>
-          ))}
+          {matches.map((e) => <PickItem key={e.id} exercise={e} onPick={onPick} />)}
         </ul>
         {known.length > 0 && (
           <>
-            <h3 className="pick-heading">Add from the app, with how-to</h3>
+            <h3 className="subhead">Add from the app, with how-to</h3>
             <ul className="pick-list">
               {known.map((name) => (
                 <li key={name}>
                   <button className="pick-item" onClick={() => onPick(actions.addExercise(name, guessType(name)))}>
-                    <span>
-                      <Icon name="plus" size={16} /> {name}
-                      <span className="muted small block">{muscleSummary({ name })}</span>
-                    </span>
-                    {TYPE_TAGS[guessType(name)] && <span className="tag">{TYPE_TAGS[guessType(name)]}</span>}
+                    <ExerciseLabel name={name} muscles={guessMuscles(name)} type={guessType(name)} icon={<Icon name="plus" size={16} />} />
                   </button>
                 </li>
               ))}

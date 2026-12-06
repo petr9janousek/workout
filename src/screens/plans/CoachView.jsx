@@ -101,9 +101,9 @@ export default function CoachView({ report }) {
         {results.length ? (
           results.map((r) => (
             <div key={`${r.exerciseId}-${r.date}`} className="coach-row">
-              <span className="coach-row-main">
-                <span>{r.name}</span>
-                <span className="muted small">
+              <span className="row-text">
+                <strong>{r.name}</strong>
+                <span className="muted">
                   {shortWhen(r.date)} · {formatSet(r.set, r.type)}
                   {r.type === 'weight' && ` · max ≈ ${formatNumber(Math.round(r.level))} kg`}
                 </span>
@@ -121,9 +121,9 @@ export default function CoachView({ report }) {
         {goingWell.length ? (
           goingWell.map((g) => (
             <div key={g.name} className="coach-row">
-              <span className="coach-row-main">
-                <span>{g.name}</span>
-                <span className="muted small">stronger since {shortWhen(g.since)}</span>
+              <span className="row-text">
+                <strong>{g.name}</strong>
+                <span className="muted">stronger since {shortWhen(g.since)}</span>
               </span>
               <span className="coach-change up">{formatChange(g.change)}</span>
             </div>
