@@ -1,0 +1,9 @@
+/* Narrow screens: after the files it changes (cards, sets), before coach.css
+   and together.css, whose own paddings win on narrow screens too */
+
+/* ---- Narrow screens (small iPhones, or Display Zoom / bigger text) ---- */
+@media (max-width: 359px) {
+  .card { padding: 12px; }
+  .set-grid { gap: 4px; }
+  .set-input, .signed-input input { font-size: 16px; }
+}

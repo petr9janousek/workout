@@ -16,8 +16,8 @@
 
 import { newId } from './ids.js';
 import { isDoneSet, val, estimated1RM, withoutTarget } from './sets.js';
+import { round1 } from './format.js';
 
-const round1 = (n) => Math.round(n * 10) / 10;
 
 // meta: optional { name, planId, dayId } when started from a plan day.
 export function createWorkout(entries = [], startedAt = new Date().toISOString(), meta = {}) {

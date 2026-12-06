@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useState } from 'react';
-import WorkoutEditor, { useNewEntry } from '../../components/workout/WorkoutEditor.jsx';
+import WorkoutEditor from '../../components/workout/WorkoutEditor.jsx';
+import FriendWorkout from '../../components/workout/FriendWorkout.jsx';
+import SameAsYou from '../../components/workout/SameAsYou.jsx';
 import Totals from '../../components/workout/Totals.jsx';
 import MovesCard from '../../components/workout/MovesCard.jsx';
 import MuscleCard from '../../components/charts/MuscleCard.jsx';
@@ -12,24 +14,21 @@ import { PeopleBar, PeoplePages } from '../../components/ui/People.jsx';
 import { useData, DataOverride } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
-import { firstTimeThisSession, setSessionState, useSessionState } from '../../hooks/useSessionState.js';
+import { firstTimeThisSession, useSessionState } from '../../hooks/useSessionState.js';
+import { useShownPerson } from './shownPerson.js';
 import { stopSharing } from '../../hooks/useFriend.js';
 import { useTogetherLive } from '../../components/workout/TogetherLive.jsx';
 import { go, back } from '../../hooks/useRoute.js';
 import { workoutTotals } from '../../model/workouts.js';
 import { workoutMuscleSets } from '../../model/muscles.js';
-import { indexById, typeOf } from '../../model/exercises.js';
-import { formatSet } from '../../model/sets.js';
-import { closeWorkout, partnerLibrary, newlyTicked, nextTurn } from '../../model/partner.js';
+import { indexById, exercisesByName } from '../../model/exercises.js';
+import { closeWorkout, partnerLibrary, changeFor, partnerColor } from '../../model/partner.js';
 import { swapInPlan } from '../../model/plans.js';
 import { friendColor, friendScope, trainingNow } from '../../model/together.js';
 import { formatDate, formatClock, keepLastWord } from '../../model/format.js';
 import { countEvent } from '../../analytics.js';
 
-// Whose page is on screen ('me', a partner's id, or 'friend'), kept while you
-// look at other screens (useSessionState).
-const personKey = (workoutId) => `workout.${workoutId}.person`;
-export const showPerson = (workoutId, person) => setSessionState(personKey(workoutId), person);
+const NO_PARTNERS = []; // the same empty list every time, for useMemo
 
 // The first workout's walkthrough (Tour.jsx).
 const WORKOUT_TOUR = [
@@ -38,10 +37,6 @@ const WORKOUT_TOUR = [
   { target: '.set-grid', text: 'Type what you lift and tick ✓ when the set is done; the rest timer then counts down at the bottom. Next time, the plan shows here in grey: tick ✓ to take it as it is.' },
   { target: '.finish-workout', text: 'Done? Finish saves the workout. Sets you didn’t tick are left out.' },
 ];
-
-// Colours for training partners' pages (you are orange); see styles.css.
-const PARTNER_COLORS = ['var(--person-2)', 'var(--person-3)', 'var(--person-4)'];
-export const partnerColor = (i) => PARTNER_COLORS[i % PARTNER_COLORS.length];
 
 // The workout in progress: totals and timers pinned on top, muscle map,
 // the warm-up, the exercises, stretches, notes, and Finish / Discard.
@@ -58,8 +53,8 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   useWakeLock(settings.keepAwake);
   const [watch, setWatch] = useSessionState(`workout.${workout.id}.stopwatch`, NEW_WATCH); // runs on while closed
   const [watchOpen, setWatchOpen] = useState(false);
-  const partners = workout.partners || [];
-  const [person, choose] = useSessionState(personKey(workout.id), 'me');
+  const partners = workout.partners ?? NO_PARTNERS;
+  const [person, choose] = useShownPerson(workout.id);
 
   // A workout opens at the top the first time (it may start from further down
   // Home, e.g. Train together), but coming back to it from an exercise's page
@@ -144,51 +139,11 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     actions.deleteWorkout(workout.id);
   }
 
-  // Saves one person's changed workout. Doing the same workout, you take
-  // turns (nextTurn in partner.js): a newly ticked set makes it the next
-  // person's turn on that exercise.
-  const scopeOf = (id) => scopes[partners.findIndex((x) => x.id === id)];
-  function change(personId, changed) {
-    const mine = personId === 'me';
-    const before = mine ? workout : partners.find((x) => x.id === personId).workout;
-    let next = mine ? changed : { ...workout, partners: partners.map((x) => (x.id === personId ? { ...x, workout: changed } : x)) };
-    const turnTakers = next.partners?.filter((x) => x.turns) || [];
-    const exerciseId = turnTakers.length && (mine || turnTakers.some((x) => x.id === personId)) ? newlyTicked(before.entries, changed.entries) : null;
-    if (exerciseId) {
-      const group = [
-        { id: 'me', entries: next.entries, nameOf: (id) => exercisesById.get(id)?.name },
-        ...turnTakers.map((x) => ({ id: x.id, entries: x.workout.entries, nameOf: (id) => scopeOf(x.id)?.exercisesById.get(id)?.name })),
-      ];
-      const name = group.find((g) => g.id === personId).nameOf(exerciseId);
-      next = { ...next, turn: name ? nextTurn(group, personId, name) : null };
-    }
-    actions.saveWorkout(next);
-  }
+  // Saves one person's changed workout (taking turns: changeFor in partner.js).
+  const libraryOf = (personId) => (personId === 'me' ? exercisesById : scopes[partners.findIndex((x) => x.id === personId)]?.exercisesById);
+  const change = (personId, changed) => actions.saveWorkout(changeFor(workout, personId, changed, (pid, id) => libraryOf(pid)?.get(id)?.name));
 
-  // A new turn: show that person's page, with the exercise at the same
-  // height on screen as it was on the page before.
-  const turn = workout.turn;
-  const showTurn = useEffectEvent(() => {
-    const index = (id) => people.findIndex((p) => p.id === id);
-    if (index(turn.person) < 0) return;
-    const card = (id) => document.querySelectorAll('.person-page')[index(id)]?.querySelector(`[data-exercise="${CSS.escape(turn.exercise)}"]`);
-    const top = card(person)?.getBoundingClientRect().top;
-    choose(turn.person);
-    setTimeout(() => {
-      const to = card(turn.person);
-      if (to && top != null) window.scrollBy({ top: to.getBoundingClientRect().top - top, behavior: 'smooth' });
-    }, 80);
-  });
-  useEffect(() => {
-    if (turn && firstTimeThisSession(`turn.${turn.at}`)) showTurn(); // not again when the workout reopens
-  }, [turn?.at]);
-
-  function removePartner(partner) {
-    if (!confirm(`Remove ${partner.name} from this workout? Their sets from today will be lost.`)) return;
-    actions.saveWorkout({ ...workout, partners: partners.filter((x) => x.id !== partner.id) });
-    choose('me');
-  }
-
+  // Everyone with a page: you, training partners on this phone, a friend.
   const people = [
     { id: 'me', name: settings.name || 'You', color: 'var(--accent)', workout, onChange: (w) => change('me', w) },
     ...partners.map((p, i) => ({
@@ -217,9 +172,33 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     return { ...p, detail: p.status || `${t.sets}/${t.planned} sets`, waiting: p.status === 'invited' };
   });
 
+  // A new turn: show that person's page, with the exercise at the same
+  // height on screen as it was on the page before.
+  const turn = workout.turn;
+  const showTurn = useEffectEvent(() => {
+    const index = (id) => people.findIndex((p) => p.id === id);
+    if (index(turn.person) < 0) return;
+    const card = (id) => document.querySelectorAll('.person-page')[index(id)]?.querySelector(`[data-exercise="${CSS.escape(turn.exercise)}"]`);
+    const top = card(person)?.getBoundingClientRect().top;
+    choose(turn.person);
+    setTimeout(() => {
+      const to = card(turn.person);
+      if (to && top != null) window.scrollBy({ top: to.getBoundingClientRect().top - top, behavior: 'smooth' });
+    }, 80);
+  });
+  useEffect(() => {
+    if (turn && firstTimeThisSession(`turn.${turn.at}`)) showTurn(); // not again when the workout reopens
+  }, [turn?.at]);
+
+  function removePartner(partner) {
+    if (!confirm(`Remove ${partner.name} from this workout? Their sets from today will be lost.`)) return;
+    actions.saveWorkout({ ...workout, partners: partners.filter((x) => x.id !== partner.id) });
+    choose('me');
+  }
+
   // A partner's exercise as one of yours (same name), for its how-to page.
-  const yourByName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
-  const yourExerciseFor = (p, id) => yourByName.get(p.scope.exercisesById.get(id)?.name.toLowerCase());
+  const yours = exercisesByName(exercises);
+  const yourExerciseFor = (p, id) => yours.find(p.scope.exercisesById.get(id)?.name);
 
   // One person's page: the same as a workout on your own.
   // Your warm-up and stretches: on your page, and the same checklist on the
@@ -229,7 +208,7 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
   const page = (p) =>
     p.friend ? (
       <FriendPage friend={friend} you={yourName} training={friendTraining} joined={joined} here={here} offline={offline} onSend={send} onAlone={trainAlone}>
-        {p.workout && theirPage(p)}
+        {p.workout && <FriendWorkout workout={p.workout} scope={p.scope} cheered={new Set(workout.together?.cheered || [])} onCheer={cheer} />}
       </FriendPage>
     ) : (
     <>
@@ -257,37 +236,6 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
           Remove {p.name} from this workout
         </button>
       )}
-    </>
-  );
-
-  // A linked friend's page: the same parts as yours, with their data
-  // (DataOverride, from what their phone sent), inside a disabled fieldset
-  // so nothing can be changed; the buttons for changing are hidden (CSS).
-  const nothing = () => {};
-  const theirPage = (p) => (
-    <>
-      <MuscleCard id="workout" title="Muscles worked" sets={workoutMuscleSets(p.workout, p.scope.exercisesById)} scale="workout" />
-      <fieldset className="read-only" disabled>
-        <MovesCard part="warmup" workout={p.workout} onChange={nothing} settings={p.scope.settings} exercisesById={p.scope.exercisesById} />
-        <WorkoutEditor
-          workout={p.workout}
-          onChange={nothing}
-          picking={false}
-          onOpenPicker={nothing}
-          onClosePicker={nothing}
-          swapping={null}
-          onCloseSwap={nothing}
-          onOpenExercise={null}
-          canOpen={() => false}
-          keepSwap={null}
-          cheer={{
-            cheered: new Set(workout.together?.cheered || []),
-            onCheer: (set, exercise) => cheer({ id: set.id, exercise: exercise?.name || 'Exercise', value: formatSet(set, typeOf(exercise)) }),
-          }}
-        >
-          <MovesCard part="stretch" workout={p.workout} onChange={nothing} settings={p.scope.settings} exercisesById={p.scope.exercisesById} />
-        </WorkoutEditor>
-      </fieldset>
     </>
   );
 
@@ -332,29 +280,6 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
       {/* room so the rest timer (in App.jsx) never covers Finish */}
       <div className="rest-space" aria-hidden="true" />
     </div>
-  );
-}
-
-// On a partner's page while it's empty: start with your exercises (found
-// by name in hers, so her history plans them). yours: your exercises by id.
-function SameAsYou({ partner, you, yours }) {
-  const { exercises } = useData(); // hers, inside her page
-  const newEntry = useNewEntry(partner.workout);
-  if (partner.workout.entries.length || !you.workout.entries.length) return null;
-
-  function add() {
-    const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
-    const entries = you.workout.entries
-      .map((e) => [byName.get(yours.get(e.exerciseId)?.name.toLowerCase()), e.sets.length])
-      .filter(([exercise]) => exercise)
-      .map(([exercise, sets]) => newEntry(exercise, sets));
-    partner.onChange({ ...partner.workout, entries });
-  }
-
-  return (
-    <button className="btn btn-secondary btn-wide same-as-you" onClick={add}>
-      Same exercises as {you.name === 'You' ? 'you' : you.name}
-    </button>
   );
 }
 

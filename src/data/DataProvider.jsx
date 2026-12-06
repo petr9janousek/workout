@@ -10,7 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as db from './db.js';
 import { migrate, needsMigration } from './migrations.js';
-import { createExercise, indexById, starterExercises } from '../model/exercises.js';
+import { createExercise, exercisesByName, indexById, starterExercises } from '../model/exercises.js';
 import { activeWorkout } from '../model/workouts.js';
 import { planWorkout } from '../model/progression.js';
 import { createPlan, createDay, planFromTemplate, startPlanDay } from '../model/plans.js';
@@ -82,6 +82,14 @@ export function DataProvider({ children }) {
   const upsert = (list, item, key = 'id') =>
     list.some((x) => x[key] === item[key]) ? list.map((x) => (x[key] === item[key] ? item : x)) : [...list, item];
 
+  // Exercises created along the way (for a plan, a friend's workout…): into
+  // the list and the database.
+  function addExercises(created) {
+    if (!created.length) return;
+    setState((s) => ({ ...s, exercises: [...s.exercises, ...created] }));
+    created.forEach((e) => save(db.put('exercises', e)));
+  }
+
   const actions = {
     // A running workout notes when it last changed (touchedAt, workouts.js).
     saveWorkout(workout) {
@@ -115,19 +123,10 @@ export function DataProvider({ children }) {
     // Start a friend's workout (together.js): their exercises, found by name
     // in yours or added, with your own weights and suggestions.
     startFriendWorkout(training, more = {}) {
-      const created = [];
-      const entries = friendExercises(training, state.exercises).map(({ name, type, exercise }) => {
-        if (!exercise) {
-          exercise = createExercise(name, type);
-          created.push(exercise);
-        }
-        return { exerciseId: exercise.id };
-      });
-      if (created.length) {
-        setState((s) => ({ ...s, exercises: [...s.exercises, ...created] }));
-        created.forEach((e) => save(db.put('exercises', e)));
-      }
-      const all = indexById([...state.exercises, ...created]);
+      const names = exercisesByName(state.exercises);
+      const entries = friendExercises(training).map(({ name, type }) => ({ exerciseId: names.findOrCreate({ name, type }).id }));
+      addExercises(names.created);
+      const all = indexById([...state.exercises, ...names.created]);
       const workout = { ...planWorkout({ name: training.workout.name, entries }, all, state), ...more };
       actions.saveWorkout(workout);
       return workout;
@@ -164,22 +163,9 @@ export function DataProvider({ children }) {
     // With extras: the healthy extras (extras.js) are added to every day.
     newPlanFromTemplate(template, { extras = false } = {}) {
       if (extras) template = withExtras(template);
-      const known = new Map(state.exercises.map((e) => [e.name.toLowerCase(), e]));
-      const created = [];
-      const idForName = (name) => {
-        let exercise = known.get(name.toLowerCase());
-        if (!exercise) {
-          exercise = createExercise(name);
-          known.set(name.toLowerCase(), exercise);
-          created.push(exercise);
-        }
-        return exercise.id;
-      };
-      const plan = planFromTemplate(template, idForName);
-      if (created.length) {
-        setState((s) => ({ ...s, exercises: [...s.exercises, ...created] }));
-        created.forEach((e) => save(db.put('exercises', e)));
-      }
+      const names = exercisesByName(state.exercises);
+      const plan = planFromTemplate(template, (name) => names.findOrCreate({ name }).id);
+      addExercises(names.created);
       actions.savePlan(plan);
       actions.setSetting('activePlanId', plan.id);
       return plan;
@@ -187,10 +173,7 @@ export function DataProvider({ children }) {
     // A plan from a plan file (planFile.js). Not made active. Returns it.
     importPlan(filePlan) {
       const { plan, created } = planFromFile(filePlan, state.exercises, state.plans);
-      if (created.length) {
-        setState((s) => ({ ...s, exercises: [...s.exercises, ...created] }));
-        created.forEach((e) => save(db.put('exercises', e)));
-      }
+      addExercises(created);
       actions.savePlan(plan);
       return plan;
     },
@@ -198,10 +181,7 @@ export function DataProvider({ children }) {
     // Returns it; throws an Error with a message if it can't be added.
     importWorkout(data) {
       const { workout, created } = importHandOver(data, state.exercises, state.workouts, state.plans);
-      if (created.length) {
-        setState((s) => ({ ...s, exercises: [...s.exercises, ...created] }));
-        created.forEach((e) => save(db.put('exercises', e)));
-      }
+      addExercises(created);
       actions.saveWorkout(workout);
       return workout;
     },
@@ -229,8 +209,10 @@ export function DataProvider({ children }) {
   };
 
   // Values worked out from the data, recalculated only when it changes.
-  const exercisesById = useMemo(() => (state ? indexById(state.exercises) : new Map()), [state?.exercises]);
-  const current = useMemo(() => (state ? activeWorkout(state.workouts) : null), [state?.workouts]);
+  const exercises = state?.exercises;
+  const workouts = state?.workouts;
+  const exercisesById = useMemo(() => (exercises ? indexById(exercises) : new Map()), [exercises]);
+  const current = useMemo(() => (workouts ? activeWorkout(workouts) : null), [workouts]);
 
   if (!state) return <div className="loading">Loading…</div>;
 

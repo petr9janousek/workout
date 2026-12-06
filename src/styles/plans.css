@@ -1,0 +1,60 @@
+/* Plans: new plan, overview, day editor */
+
+/* ---- New plan ---- */
+.template-card { display: flex; flex-direction: column; gap: 10px; }
+.template-card.recommended { border-color: var(--accent); }
+.template-card .badge { display: inline-block; margin: 0 0 6px; }
+.for-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.for-row .chips { margin: 0; }
+.template-head { display: grid; grid-template-columns: 1fr 38%; gap: 8px; align-items: center; }
+.template-name { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1; text-transform: uppercase; margin: 0 0 4px; }
+.template-card p { margin: 0; }
+.template-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.template-days li { display: flex; align-items: center; gap: 8px; }
+.day-name-field { flex-direction: row; align-items: center; gap: 10px; margin-bottom: 8px; }
+.create-plan { margin-top: 18px; }
+
+/* ---- Plan overview ---- */
+.plan-title { cursor: text; }
+.plan-rename { font-size: 1.4rem; margin: 0.5rem 0 1rem; }
+.plan-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.plan-days { list-style: none; margin: 0; padding: 0; }
+.plan-day { display: grid !important; grid-template-columns: 34px 1fr 92px; align-items: center; gap: 10px; padding: 8px 12px; }
+.plan-day-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--accent); color: var(--accent);
+  font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+}
+.plan-day-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-day-map .body-map { margin: 0; }
+
+/* ---- Day editor ---- */
+.day-editor-head { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
+.day-name-input {
+  flex: 1; min-width: 0;
+  font-family: var(--font-display); font-weight: 800; font-size: 2rem; text-transform: uppercase;
+  background: none; border: 0; border-bottom: 2px solid var(--border); padding: 2px 0;
+}
+.day-name-input:focus { outline: none; border-bottom-color: var(--accent); }
+.plan-items { list-style: none; margin: 0 0 12px; padding: 0; }
+.plan-item {
+  display: grid; grid-template-columns: 36px 1fr auto 32px; align-items: center; gap: 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.plan-item-order { display: flex; flex-direction: column; }
+.plan-item-order .icon-btn { height: 24px; }
+.plan-item-order .icon-btn:disabled { opacity: 0.25; }
+.plan-item-name { display: flex; flex-direction: column; min-width: 0; }
+.stepper { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.stepper button { width: 36px; height: 38px; background: none; border: 0; font-size: 1.2rem; color: var(--accent); }
+.stepper span { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Plans ---- */
+.library-options { margin: 0 0 14px; }
+.library-options .for-row { margin-bottom: 6px; }
+.library-options .for-row .chips { margin: 0; }
+.import-link { display: block; margin: 4px auto 0; padding: 10px; }
+.extra-badge { margin-left: 6px; background: color-mix(in srgb, var(--done) 16%, transparent); color: var(--done); }
+.muscle-ideas { margin: 2px 0 10px; text-align: center; }
+.muscle-ideas .chips { justify-content: center; margin-top: 6px; }

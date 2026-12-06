@@ -2,7 +2,7 @@
 // your phone and handing the workout over to hers.
 
 import { describe, it, expect } from 'vitest';
-import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, closeWorkout, importHandOver, setToWire, newlyTicked, nextTurn } from './partner.js';
+import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, closeWorkout, importHandOver, setToWire, newlyTicked, nextTurn, changeFor } from './partner.js';
 import { pack, unpack } from '../data/transfer.js';
 import { createExercise, indexById } from './exercises.js';
 import { createDay, createPlan, startPlanDay } from './plans.js';
@@ -190,5 +190,20 @@ describe('taking turns', () => {
   it('nobody else has it: no turn', () => {
     expect(nextTurn([me([set(false, 1)]), her([set(true, 2)])], 'me', 'Bench press')).toBe(null);
     expect(nextTurn([me([set(false, 1)])], 'me', 'Squat')).toBe(null);
+  });
+
+  it('changeFor: a ticked set in the shared workout passes the turn; without turns nothing extra', () => {
+    const diana = { id: 'diana', turns: true, workout: { entries: [{ exerciseId: 'hb', sets: [set(false, 3)] }] } };
+    const workout = { entries: [{ exerciseId: 'b', sets: [set(false, 1)] }], partners: [diana] };
+    const name = (_, id) => names[id];
+    const mine = { ...workout, entries: [{ exerciseId: 'b', sets: [set(true, 1)] }] };
+    expect(changeFor(workout, 'me', mine, name, 'now').turn).toEqual({ person: 'diana', exercise: 'bench press', label: 'Bench press', at: 'now' });
+    const hers = { entries: [{ exerciseId: 'hb', sets: [set(true, 3)] }] };
+    expect(changeFor(workout, 'diana', hers, name, 'now').turn.person).toBe('me');
+    const next = changeFor({ ...workout, entries: mine.entries }, 'diana', hers, name, 'now');
+    expect(next.partners[0].workout).toBe(hers);
+    expect(next.turn).toBeNull(); // you have no bench press sets left
+    const alone = { ...workout, partners: [{ ...diana, turns: false }] };
+    expect(changeFor(alone, 'me', { ...mine, partners: alone.partners }, name, 'now').turn).toBeUndefined();
   });
 });

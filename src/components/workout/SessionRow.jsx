@@ -31,8 +31,8 @@ export default function SessionRow({ workout: w, onOpen, showDate = true }) {
 
   const t = workoutTotals(w);
   const records = countRecords(w, workouts, exercisesById);
-  const parts = [when, formatDuration(Date.parse(w.finishedAt) - Date.parse(w.startedAt)), `${t.sets} sets`];
-  if (t.volume > 0) parts.push(`${formatTotal(t.volume)} kg`);
+  const parts = [when, formatDuration(Date.parse(w.finishedAt) - Date.parse(w.startedAt)), `${t.sets}\u00a0sets`];
+  if (t.volume > 0) parts.push(`${formatTotal(t.volume)}\u00a0kg`);
   return (
     <button className="session-row-btn" onClick={onOpen}>
       <span className="session-icon filled"><Icon name="exercises" size={18} /></span>

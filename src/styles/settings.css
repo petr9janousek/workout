@@ -1,0 +1,10 @@
+/* Settings */
+
+/* ---- Settings ---- */
+.exercise-form { display: flex; flex-direction: column; gap: 10px; }
+.exercise-form > .small { margin-top: 6px; }
+.message { color: var(--done); }
+
+/* ---- Settings → For testing (folded) ---- */
+.testing summary { font-weight: 700; cursor: pointer; padding: 2px 0; }
+.testing[open] summary { margin-bottom: 8px; }

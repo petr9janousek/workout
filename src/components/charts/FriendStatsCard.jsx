@@ -2,6 +2,7 @@ import CardTitle from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { progressStats } from '../../model/together.js';
 import { DAY } from '../../model/calendar.js';
+import { formatChange } from '../../model/format.js';
 
 // On a friend's tab in Progress: their numbers next to yours, a column each
 // (theirs in their colour). stats: what their phone shares (together.js
@@ -11,7 +12,7 @@ const ROWS = [
   ['Weekly goal streak', (s) => `${s.streak} wk`],
   ['Active days, last 30', (s) => s.activeDays30],
   ['Active minutes this week', (s) => s.activeMinutes],
-  ['Strength, last 4 weeks', (s) => (s.strength == null ? '–' : `${s.strength >= 0 ? '+' : '−'}${Math.abs(Math.round(s.strength * 100))}%`)],
+  ['Strength, last 4 weeks', (s) => (s.strength == null ? '–' : formatChange(s.strength))],
   ['Records, last 30 days', (s) => s.records30],
 ];
 

@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import WorkoutDetail from './WorkoutDetail.jsx';
 import FriendProgress from './FriendProgress.jsx';
+import ExerciseList from './ExerciseList.jsx';
 import ActivityDetail from '../activities/ActivityDetail.jsx';
 import ActivityForm from '../activities/ActivityForm.jsx';
 import ExercisePage from '../exercises/ExercisePage.jsx';
-import { ExerciseChart } from '../exercises/ExerciseProgress.jsx';
 import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import HabitCard from '../../components/charts/HabitCard.jsx';
 import BodyWeightCard from '../../components/charts/BodyWeightCard.jsx';
@@ -12,22 +11,16 @@ import SessionRow from '../../components/workout/SessionRow.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
 import { PeopleBar, PeoplePages } from '../../components/ui/People.jsx';
 import Tour from '../../components/ui/Tour.jsx';
-import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { relayReady } from '../../data/relay.js';
 import { useFriendsOnce } from '../../hooks/useFriend.js';
 import { useSessionState } from '../../hooks/useSessionState.js';
 import { go } from '../../hooks/useRoute.js';
-import { finishedWorkouts, exerciseHistory, recentSessions } from '../../model/workouts.js';
+import { finishedWorkouts } from '../../model/workouts.js';
 import { isActivity } from '../../model/activities.js';
-import { suggestNext } from '../../model/progression.js';
-import { settingsFor } from '../../model/settings.js';
 import { recentMuscleSets } from '../../model/muscles.js';
 import { weeklyGoal, weeklyCounts } from '../../model/calendar.js';
-import { typeOf } from '../../model/exercises.js';
 import { friendColor } from '../../model/together.js';
-import { formatSetList } from '../../model/sets.js';
-import { formatDate } from '../../model/format.js';
 
 // The Progress tab: you over time. With linked friends, everyone's page side
 // by side as in a workout (People.jsx): names on top, swipe between pages;
@@ -143,71 +136,5 @@ function AllWorkouts() {
         </div>
       ))}
     </FoldCard>
-  );
-}
-
-// Exercises done at least once, most recent first. Tap one to open it: its
-// chart (with the switch), next and last time, and More (its page: records,
-// every session). One open at a time.
-function ExerciseList() {
-  const { exercises, workouts } = useData();
-  const [open, setOpen] = useState(null);
-  const tracked = exercises
-    .map((exercise) => ({ exercise, history: exerciseHistory(workouts, exercise.id) }))
-    .filter((t) => t.history.length > 0)
-    .sort((a, b) => b.history.at(-1).date.localeCompare(a.history.at(-1).date));
-
-  return (
-    <FoldCard id="exercises" title="Exercises" count={tracked.length}>
-      {tracked.length === 0 && <p className="muted small">Finish a workout and your exercises will appear here.</p>}
-      {tracked.map((t) => (
-        <ExerciseRow key={t.exercise.id} {...t} open={open === t.exercise.id} onToggle={() => setOpen(open === t.exercise.id ? null : t.exercise.id)} />
-      ))}
-    </FoldCard>
-  );
-}
-
-function ExerciseRow({ exercise, history, open, onToggle }) {
-  return (
-    <div className="exercise-row">
-      <button className="list-row" onClick={onToggle} aria-expanded={open}>
-        <span className="list-row-text">
-          <strong>{exercise.name}</strong>
-          <span className="muted small">
-            {history.length} {history.length === 1 ? 'session' : 'sessions'} · last {formatDate(history.at(-1).date)}
-          </span>
-        </span>
-        <span className={open ? 'chevron down open' : 'chevron down'}>
-          <Icon name="down" size={16} />
-        </span>
-      </button>
-      {open && <ExerciseMore exercise={exercise} history={history} />}
-    </div>
-  );
-}
-
-function ExerciseMore({ exercise, history }) {
-  const { workouts, settings } = useData();
-  const type = typeOf(exercise);
-  const next = suggestNext(recentSessions(workouts, exercise.id), exercise, settingsFor(settings, exercise));
-  return (
-    <div className="exercise-row-more">
-      <ExerciseChart exercise={exercise} history={history} />
-      <table className="exercise-row-table small">
-        <tbody>
-          <tr>
-            <th scope="row">Next</th>
-            <td>{formatSetList(next.sets, type)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Last time</th>
-            <td>{formatSetList(history.at(-1).sets, type)}</td>
-          </tr>
-        </tbody>
-      </table>
-      <button className="btn-text small-link" onClick={() => go('progress', 'exercise', exercise.id)}>
-        Show more: records and every session
-      </button>
-    </div>
   );
 }

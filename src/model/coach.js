@@ -31,7 +31,7 @@ import { finishedWorkouts, recentSessions } from './workouts.js';
 import { isBigLift, typeOf } from './exercises.js';
 import { REP_RANGES, repRangeIdFor, summarize, setLevel, testPlanned } from './progression.js';
 import { val, isDoneSet } from './sets.js';
-import { formatNumber, shortWhen } from './format.js';
+import { shortWhen, formatSets, plural } from './format.js';
 import { DAY } from './calendar.js';
 
 const WEEK = 7 * DAY;
@@ -42,7 +42,7 @@ const NEW_RANGE_FOR = 4 * WEEK;
 const MOST_SETS = 5; // a plan exercise never gets more sets than this
 
 const iso = (ms) => new Date(ms).toISOString();
-const sets = (n) => `${formatNumber(Math.round(n * 2) / 2)} ${n === 1 ? 'set' : 'sets'}`;
+const sets = (n) => `${formatSets(n)} ${plural(n, 'set')}`;
 
 export function coachReport({ workouts, plans, exercises, exercisesById, settings, now = Date.now() }) {
   const plan = plans.find((p) => p.id === settings.activePlanId) || null;

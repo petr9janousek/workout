@@ -13,7 +13,7 @@ import { musclesOf, musclesByRole } from '../../model/muscles.js';
 import { exerciseHistory, notesOf } from '../../model/workouts.js';
 import { plansUsing } from '../../model/plans.js';
 import { tipsFor, videoSearchUrl } from '../../model/tips.js';
-import { formatDate } from '../../model/format.js';
+import { formatDate, count } from '../../model/format.js';
 
 // One exercise, two pages that link to each other:
 //   How to:   the muscles, three cues and the common mistake, your notes,
@@ -113,7 +113,7 @@ function ProgressPage({ exercise, back, onHowTo }) {
       {history.length > 0 ? (
         <>
           <p className="muted page-subtitle">
-            {history.length} {history.length === 1 ? 'session' : 'sessions'} · last {formatDate(history.at(-1).date)}
+            {count(history.length, 'session')} · last {formatDate(history.at(-1).date)}
           </p>
           <ExerciseProgress exercise={exercise} />
         </>

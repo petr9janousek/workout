@@ -1,0 +1,14 @@
+/* The app's styles, one file per part of the app. The order matters: a
+   later rule wins over an earlier one of the same strength, and the
+   narrow-screen rules come before the coach and training together, whose
+   own sizes win there too (as they always have). */
+@import './base.css';
+@import './home.css';
+@import './workout.css';
+@import './progress.css';
+@import './plans.css';
+@import './exercises.css';
+@import './settings.css';
+@import './narrow.css';
+@import './coach.css';
+@import './together.css';

@@ -19,7 +19,7 @@ import { DAY } from './calendar.js';
 const EMPTY = { weight: -Infinity, oneRM: 0, reps: 0, time: 0, repsAtTop: 0 };
 
 // The best so far, after adding one more set.
-function addToBest(best, set, type) {
+function addToBest(best, set) {
   const weight = val(set.weight);
   return {
     weight: Math.max(best.weight, weight),
@@ -30,7 +30,7 @@ function addToBest(best, set, type) {
   };
 }
 
-const bestOf = (sets, type) => sets.reduce((best, s) => addToBest(best, s, type), EMPTY);
+const bestOf = (sets) => sets.reduce(addToBest, EMPTY);
 
 // Does this set beat the best so far?
 function beats(set, best, type) {
@@ -46,10 +46,10 @@ function beats(set, best, type) {
 export function recordSetIds(sets, earlierSets, type) {
   const ids = new Set();
   if (!earlierSets.length) return ids;
-  let best = bestOf(earlierSets, type);
+  let best = bestOf(earlierSets);
   for (const set of sets.filter(isDoneSet)) {
     if (beats(set, best, type)) ids.add(set.id);
-    best = addToBest(best, set, type);
+    best = addToBest(best, set);
   }
   return ids;
 }
@@ -57,14 +57,6 @@ export function recordSetIds(sets, earlierSets, type) {
 // Every set of an exercise in finished workouts that started before `beforeIso`.
 export const setsBefore = (workouts, exerciseId, beforeIso) =>
   recentSessions(workouts, exerciseId, beforeIso, Infinity).flatMap((s) => s.sets);
-
-// How many records a workout has, over all its exercises.
-export function countRecords(workout, workouts, exercisesById) {
-  return workout.entries.reduce((count, entry) => {
-    const type = typeOf(exercisesById.get(entry.exerciseId));
-    return count + recordSetIds(entry.sets, setsBefore(workouts, entry.exerciseId, workout.startedAt), type).size;
-  }, 0);
-}
 
 // The record sets of a workout: [{ exerciseId, set }, …] in workout order.
 export function workoutRecords(workout, workouts, exercisesById) {
@@ -74,6 +66,9 @@ export function workoutRecords(workout, workouts, exercisesById) {
     return entry.sets.filter((s) => ids.has(s.id)).map((set) => ({ exerciseId: entry.exerciseId, set }));
   });
 }
+
+// How many records a workout has, over all its exercises.
+export const countRecords = (workout, workouts, exercisesById) => workoutRecords(workout, workouts, exercisesById).length;
 
 // Records from workouts in the last `days` days, newest workout first:
 // [{ workout, exerciseId, set }, …]

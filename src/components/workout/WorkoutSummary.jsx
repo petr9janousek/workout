@@ -5,7 +5,7 @@ import { workoutTotals, previousLike } from '../../model/workouts.js';
 import { workoutRecords } from '../../model/records.js';
 import { typeOf, exerciseName } from '../../model/exercises.js';
 import { formatSet } from '../../model/sets.js';
-import { formatDate } from '../../model/format.js';
+import { formatDate, plural } from '../../model/format.js';
 
 // The top of a finished workout: totals, how it
 // compares with the last time you did the same day, and the new records.
@@ -24,7 +24,7 @@ export default function WorkoutSummary({ workout }) {
       {records.length > 0 && (
         <div className="summary-records">
           <h4 className="record-count">
-            <Icon name="trophy" size={16} /> {records.length} new {records.length === 1 ? 'record' : 'records'}
+            <Icon name="trophy" size={16} /> {records.length} new {plural(records.length, 'record')}
           </h4>
           <ul>
             {records.map(({ exerciseId, set }) => {

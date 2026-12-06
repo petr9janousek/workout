@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatShortDate } from '../../model/format.js';
+import { formatShortDate, count } from '../../model/format.js';
 
 // Training days per week as bars, with the weekly goal as a dashed line.
 // Bars that reached the goal are orange; tap a bar for its numbers.
@@ -42,7 +42,7 @@ export default function WeeksChart({ weeks, goal }) {
         <text x={W - pad.right} y={H - 4} textAnchor="end" className="axis">this week</text>
       </svg>
       <p className="chart-readout">
-        <strong>{a.days} {a.days === 1 ? 'day' : 'days'}</strong>{' '}
+        <strong>{count(a.days, 'day')}</strong>{' '}
         <span className="muted">· week of {formatShortDate(a.start)}{a.days >= goal ? ' · goal reached' : ''}</span>
       </p>
     </div>

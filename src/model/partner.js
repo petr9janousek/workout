@@ -19,7 +19,7 @@ import { newId } from './ids.js';
 import { newSet, shown, val, estimated1RM, emptySets } from './sets.js';
 import { createWorkout, createEntry, finishWorkout, recentSessions } from './workouts.js';
 import { startPlanDay } from './plans.js';
-import { createExercise, typeOf } from './exercises.js';
+import { createExercise, exercisesByName, typeOf } from './exercises.js';
 import { DEFAULT_SETTINGS } from './settings.js';
 
 const FIELDS = ['weight', 'reps', 'time', 'rpe'];
@@ -158,6 +158,10 @@ export function partnerFromPass(pass, now = new Date().toISOString()) {
   };
 }
 
+// Colours for training partners' pages (you are orange); see styles/base.css.
+const PARTNER_COLORS = ['var(--person-2)', 'var(--person-3)', 'var(--person-4)'];
+export const partnerColor = (i) => PARTNER_COLORS[i % PARTNER_COLORS.length];
+
 export const newPartner = (name, now) => partnerFromPass({ name }, now);
 
 // Someone who just joins your workout (no code needed): your exercises with
@@ -227,18 +231,8 @@ export function handOver(partner, yourExercisesById, finishedAt = new Date().toI
 export function importHandOver(data, exercises, workouts, plans = []) {
   if (data?.kind !== 'workout' || !data.workout?.entries) throw new Error("This isn't a workout from a training partner.");
   if (workouts.some((w) => w.id === data.workout.id)) throw new Error('You already have this workout.');
-  const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
-  const created = [];
-  const ids = []; // place in data.exercises → her exercise id
-  for (const def of data.exercises || []) {
-    let exercise = byName.get(def.name.toLowerCase());
-    if (!exercise) {
-      exercise = { ...createExercise(def.name, def.type), ...(def.muscles ? { muscles: def.muscles } : {}) };
-      byName.set(exercise.name.toLowerCase(), exercise);
-      created.push(exercise);
-    }
-    ids.push(exercise.id);
-  }
+  const { findOrCreate, created } = exercisesByName(exercises);
+  const ids = (data.exercises || []).map((def) => findOrCreate(def).id); // place in data.exercises → her exercise id
   const { id, startedAt, finishedAt, name, planId, dayId, notes = '' } = data.workout;
   const plan = plans.find((p) => p.id === planId && p.days.some((d) => d.id === dayId));
   const workout = {
@@ -265,6 +259,27 @@ export function importHandOver(data, exercises, workouts, plans = []) {
 export function newlyTicked(before, after) {
   const wasDone = new Set(before.flatMap((e) => e.sets.filter((s) => s.done).map((s) => s.id)));
   return after.find((e) => e.sets.some((s) => s.done && !wasDone.has(s.id)))?.exerciseId ?? null;
+}
+
+// One person's changed workout ('me' or a partner's id), put into the shared
+// workout. Doing the same workout, partners take turns (`turns`): a newly
+// ticked set by you or one of them makes it the next person's turn on that
+// exercise (workout.turn, see nextTurn).
+// nameOf(personId, exerciseId) → that person's name for the exercise.
+export function changeFor(workout, personId, changed, nameOf, at) {
+  const partners = workout.partners || [];
+  const mine = personId === 'me';
+  const before = mine ? workout : partners.find((x) => x.id === personId).workout;
+  const next = mine ? changed : { ...workout, partners: partners.map((x) => (x.id === personId ? { ...x, workout: changed } : x)) };
+  const turnTakers = next.partners?.filter((x) => x.turns) || [];
+  const exerciseId = turnTakers.length && (mine || turnTakers.some((x) => x.id === personId)) ? newlyTicked(before.entries, changed.entries) : null;
+  if (!exerciseId) return next;
+  const group = [{ id: 'me', entries: next.entries }, ...turnTakers.map((x) => ({ id: x.id, entries: x.workout.entries }))].map((g) => ({
+    ...g,
+    nameOf: (id) => nameOf(g.id, id),
+  }));
+  const name = nameOf(personId, exerciseId);
+  return { ...next, turn: name ? nextTurn(group, personId, name, at) : null };
 }
 
 // After `personId` ticked a set of `exerciseName`: whose turn is next, going
