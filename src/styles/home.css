@@ -62,7 +62,7 @@
    capitals sit a little low in their line, so they're lifted by hand. */
 .plan-hero-stepper .day-title {
   flex: 1; min-width: 0; margin: 0; text-align: center; text-wrap: balance;
-  font-size: clamp(2.2rem, 11vw, 2.9rem); line-height: 1;
+  font-size: 2.1rem; line-height: 1; /* as big as the page title, so most names fit on one line */
   text-box: trim-both cap alphabetic;
 }
 @supports not (text-box: trim-both cap alphabetic) {
