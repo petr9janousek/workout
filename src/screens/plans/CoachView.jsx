@@ -6,12 +6,12 @@ import { putOff } from '../../model/coach.js';
 import { formatSet } from '../../model/sets.js';
 import { formatNumber, shortWhen, formatChange } from '../../model/format.js';
 
-// The Coach page in Plans: tips from your plan and your training (coach.js),
+// The Coach page in Progress: tips from your plan and your training (coach.js),
 // what you applied (with a way back), what tests showed, and what's going
 // well. Nothing changes until a button is tapped; "Not now" hides a tip for
 // 4 weeks. Tests and Going well are always there (empty at first, saying
 // what will show up); each part has a "?". Hidden with Settings → Coach.
-// report: coachReport(…), worked out by PlansHome (it also counts the tips).
+// report: useCoachReport(), from ProgressScreen (it also counts the tips).
 
 const TIP_ICONS = { stuck: 'progress', volume: 'plans', rpe: 'info', test: 'test' };
 
@@ -27,17 +27,50 @@ const GOING_WELL_HINT =
   'left out: that is usually finding the right weight, not getting stronger.';
 const APPLIED_HINT = 'What you applied from tips and is still running. Each stops by itself, or tap Stop or Cancel.';
 
-export default function CoachView({ report }) {
-  const { settings, actions } = useData();
-  const [applied, setApplied] = useState(null); // the title of the tip just applied
-  const { plan, tips, planned, results, goingWell } = report;
-
-  // A change from coach.js: a whole plan, an exercise's fields or a setting.
-  function apply(change) {
+// A change from coach.js: a whole plan, an exercise's fields or a setting.
+function useApply() {
+  const { actions } = useData();
+  return (change) => {
     if (change.plan) actions.savePlan(change.plan);
     if (change.exercise) actions.updateExercise(change.exercise.id, change.exercise.changes);
     if (change.setting) actions.setSetting(change.setting.key, change.setting.value);
-  }
+  };
+}
+
+// One tip with its button and "Not now" (also on Home, the first one).
+export function CoachTip({ tip, onApplied, children }) {
+  const { settings } = useData();
+  const apply = useApply();
+  return (
+    <section className={`card coach-tip ${tip.kind}`}>
+      <h3>
+        <Icon name={TIP_ICONS[tip.kind]} size={18} /> {tip.title}
+      </h3>
+      <p className="small">{tip.text}</p>
+      <div className="coach-tip-actions">
+        <button
+          className="btn btn-primary btn-small"
+          onClick={() => {
+            apply(tip.apply.change);
+            onApplied?.();
+          }}
+        >
+          {tip.apply.label}
+        </button>
+        <button className="btn-text small-link muted" onClick={() => apply(putOff(settings, tip.id))}>
+          Not now
+        </button>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default function CoachView({ report }) {
+  const [applied, setApplied] = useState(null); // the title of the tip just applied
+  const { plan, tips, planned, results, goingWell } = report;
+
+  const apply = useApply();
 
   return (
     <div className="coach-view">
@@ -60,26 +93,7 @@ export default function CoachView({ report }) {
       )}
 
       {tips.map((tip) => (
-        <section key={tip.id} className={`card coach-tip ${tip.kind}`}>
-          <h3>
-            <Icon name={TIP_ICONS[tip.kind]} size={18} /> {tip.title}
-          </h3>
-          <p className="small">{tip.text}</p>
-          <div className="coach-tip-actions">
-            <button
-              className="btn btn-primary btn-small"
-              onClick={() => {
-                apply(tip.apply.change);
-                setApplied(tip.title);
-              }}
-            >
-              {tip.apply.label}
-            </button>
-            <button className="btn-text small-link muted" onClick={() => apply(putOff(settings, tip.id))}>
-              Not now
-            </button>
-          </div>
-        </section>
+        <CoachTip key={tip.id} tip={tip} onApplied={() => setApplied(tip.title)} />
       ))}
 
       {planned.length > 0 && (

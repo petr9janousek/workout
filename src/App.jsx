@@ -9,6 +9,7 @@ import { useRoute, TABS, TAB_LABELS } from './hooks/useRoute.js';
 import { useNow } from './hooks/useNow.js';
 import Icon from './components/ui/Icon.jsx';
 import RestTimer from './components/workout/RestTimer.jsx';
+import { DialogHost } from './components/ui/Dialog.jsx';
 import TogetherLive from './components/workout/TogetherLive.jsx';
 import HomeScreen from './screens/home/HomeScreen.jsx';
 import ProgressScreen from './screens/progress/ProgressScreen.jsx';
@@ -73,6 +74,9 @@ function Shell() {
           </button>
         ))}
       </nav>
+
+      {/* The app's own yes/no questions (Dialog.jsx), above everything */}
+      <DialogHost />
     </div>
   );
 }

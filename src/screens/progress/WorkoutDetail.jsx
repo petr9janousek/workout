@@ -12,6 +12,7 @@ import { isDoneSet, formatSet } from '../../model/sets.js';
 import { formatDate, formatDuration, formatTime, keepLastWord } from '../../model/format.js';
 import { recordSetIds, setsBefore } from '../../model/records.js';
 import Icon from '../../components/ui/Icon.jsx';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // One finished workout: summary, muscles, sets. Repeat, edit or delete it.
 // Addresses: #/progress/workout/<id>[/edit[/add]]
@@ -24,8 +25,8 @@ export default function WorkoutDetail({ workoutId, editing, picking }) {
     return <NotFound what="workout" label="Progress" fallback={['progress']} />;
   }
 
-  function remove() {
-    if (!confirm('Delete this workout permanently?')) return;
+  async function remove() {
+    if (!(await ask('Delete this workout permanently?', { ok: 'Delete', danger: true }))) return;
     actions.deleteWorkout(workout.id);
     back('progress');
   }

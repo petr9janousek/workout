@@ -8,6 +8,7 @@ import { openTab, TAB_LABELS } from '../../hooks/useRoute.js';
 import { makePass } from '../../model/partner.js';
 import LinkFriend from './LinkFriend.jsx';
 import JoinFriend from './JoinFriend.jsx';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // Train together, the pages behind the buttons on Home (TogetherActions) and
 // in Settings → Friends (from: which tab, for Back):
@@ -71,10 +72,10 @@ function ShowCode({ dayId, from }) {
 function GetWorkout({ from }) {
   const { settings, actions } = useData();
 
-  function receive(data) {
+  async function receive(data) {
     if (data.kind === 'pass') throw new Error("That's a code for starting together. Scan the one their phone shows after finishing.");
     if (data.to && settings.name && data.to.toLowerCase() !== settings.name.toLowerCase()) {
-      if (!confirm(`This workout is for ${data.to}. Save it on this phone anyway?`)) throw new Error('Not saved.');
+      if (!(await ask(`This workout is for ${data.to}. Save it on this phone anyway?`, { ok: 'Save' }))) throw new Error('Not saved.');
     }
     const workout = actions.importWorkout(data);
     openTab('home', 'done', workout.id); // its summary, with Done going Home

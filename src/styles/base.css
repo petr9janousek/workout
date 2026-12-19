@@ -1,4 +1,15 @@
-/* Colours, layout, cards, buttons, type and shared parts (card titles, the walkthrough…) */
+/* Colours, layout, cards, buttons, type and shared parts (card titles, the walkthrough…)
+
+   One meaning per look, everywhere:
+   - Orange: something to do or chosen (buttons, chosen chips), what's active or
+     next (badges: Active, Next up), links (orange text).
+   - Orange outline all round (.notice): something waiting for you (a partner's
+     workout, one the app finished, a plan ready); yellow (.notice.warn): a risk
+     (no backup yet).
+   - Green: done or better. Gold (--record): records only. Red: remove or worse.
+     A person's colour: that person. Grey: everything else (.badge.info, tags).
+   - Corners: cards and sheets --radius, things inside them (buttons, inputs,
+     tiles, the coach line) --radius-sm, chips and badges round, icons and people circles. */
 
 /* ---- Colours and sizes used everywhere. Change them here. ---- */
 :root {
@@ -14,8 +25,10 @@
   /* Days on the calendar: gym = solid orange, other activity = orange ring,
      both = the ring around the circle with a thin gap (see .day-gym / .day-active). */
   --danger: #ff5c5c;
-  --radius: 14px;
+  --radius: 14px; /* cards, sheets, notices */
+  --radius-sm: 10px; /* buttons, inputs, tiles, blocks inside a card */
   --warning: #f5b14c;
+  --record: var(--record); /* gold: records only */
   /* Training together: each person's stripe (you are --accent) */
   --person-2: #b197fc;
   --person-3: #f472b6;
@@ -122,6 +135,9 @@ h3 { font-size: var(--fs-lg); margin: 0 0 0.5rem; }
   margin-bottom: 12px;
   text-align: left;
 }
+/* Waiting for you: orange all round; a risk (no backup): yellow */
+.card.notice { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.card.notice.warn { border-color: color-mix(in srgb, var(--warning) 50%, transparent); background: color-mix(in srgb, var(--warning) 7%, var(--surface)); }
 .card-button { display: flex; flex-direction: column; gap: 4px; }
 .card-button.row-between { flex-direction: row; }
 .card-button:active { background: var(--surface-2); }
@@ -138,25 +154,61 @@ h3 { font-size: var(--fs-lg); margin: 0 0 0.5rem; }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 48px;
   padding: 0 18px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-weight: 600;
 }
 .btn-wide { width: 100%; }
-.btn-small { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: var(--fs-md); }
+.btn-small { min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm); font-size: var(--fs-md); }
 .btn-big { width: 100%; min-height: 56px; font-size: var(--fs-lg); }
 .btn-primary { background: var(--accent); color: var(--accent-text); }
 .btn-primary:active { filter: brightness(0.9); }
 .btn-secondary { background: var(--surface-2); border-color: var(--border); }
 .btn-ghost { background: none; color: var(--accent); min-height: 40px; padding: 0 4px; margin-top: 6px; }
 .btn-danger-ghost { background: none; color: var(--danger); }
+/* In a dialog: the grey button with red words, like Discard under a workout */
+.btn-danger { background: var(--surface-2); border-color: var(--border); color: var(--danger); }
+
+/* Pages side by side to swipe between (SwipePages) */
+.swipe-pages {
+  /* relative: also clips what's positioned inside (e.g. a .visually-hidden label) */
+  position: relative; display: flex; align-items: flex-start; margin: 0 -16px;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.swipe-pages::-webkit-scrollbar { display: none; }
+.swipe-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 16px; }
+
+/* A tab's title as the switch between its pages (TitleTabs): halves of the width,
+   the page on screen white with an orange line under it */
+.title-tabs {
+  display: grid; grid-template-columns: repeat(var(--tabs), 1fr); margin: 0 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.title-tabs button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: -1px; padding: 4px 4px 10px; background: none; border: 0; border-bottom: 3px solid transparent;
+  font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1.1; text-transform: uppercase;
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+.title-tabs button[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
+.title-tabs .count-pill { font-family: var(--font-body); font-size: var(--fs-xs); }
+
+/* The app's yes/no question (Dialog.jsx): a card in the middle, the page dimmed */
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgb(0 0 0 / 0.6);
+}
+.dialog { width: 100%; max-width: 360px; margin: 0; outline: none; }
+.dialog p { margin: 0 0 16px; line-height: 1.45; }
+.dialog-buttons { display: flex; gap: 10px; }
+.dialog-buttons .btn { flex: 1; }
 .btn-text { background: none; border: 0; padding: 8px; }
 .link { background: none; border: 0; padding: 8px 0; text-align: left; flex: 1; }
 
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px;
-  background: none; border: 0; border-radius: 10px;
+  background: none; border: 0; border-radius: var(--radius-sm);
 }
 .icon-btn.subtle { color: var(--muted); }
 .icon-btn.small { width: 36px; height: 36px; }
@@ -205,6 +257,8 @@ h1, h2, .day-title { text-wrap: balance; }
   color: var(--accent); font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 600;
   text-transform: none; letter-spacing: normal; white-space: nowrap; vertical-align: middle;
 }
+/* Grey: information, not a state ("Healthy extra") */
+.badge.info { background: var(--surface-2); color: var(--muted); }
 .badge.big { margin: 0; padding: 6px 12px; font-size: var(--fs-sm); }
 .warning { color: var(--warning); }
 
@@ -221,7 +275,7 @@ h1, h2, .day-title { text-wrap: balance; }
 .days-picker { display: grid; gap: 6px; margin: 4px 0 14px; }
 .days-option {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-  padding: 10px 0 8px; border-radius: 12px; border: 1px solid var(--border);
+  padding: 10px 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
   background: var(--surface); color: var(--text);
 }
 .days-option.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
@@ -248,7 +302,7 @@ details[open] > summary::after { margin-bottom: 0; transform: rotate(45deg); }
 }
 .hint-btn.open { background: var(--surface-2); color: var(--text); }
 .hint-text {
-  margin: 0 0 10px; padding: 10px 12px; border-radius: 10px;
+  margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-sm);
   background: var(--surface-2); color: var(--muted); font-size: var(--fs-sm); line-height: 1.45;
 }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ChipGroup from '../../components/ui/ChipGroup.jsx';
-import FoldCard from '../../components/ui/FoldCard.jsx';
+import { ask } from '../../components/ui/Dialog.jsx';
 import FriendAvatar from '../../components/ui/FriendAvatar.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
@@ -10,7 +10,7 @@ import { FRIEND_COLORS, friendColor } from '../../model/together.js';
 import { nextDayIndex } from '../../model/plans.js';
 import { shortWhen } from '../../model/format.js';
 
-// Settings → Friends, a fold: who you train with. First your name (how
+// Settings → FRIENDS: who you train with. First your name (how
 // friends and training partners see you). With the relay: your linked friends, each with their colour (how they look
 // on this phone), whether they get your progress numbers (Progress shows
 // theirs next to yours), and Unlink; then Link a friend.
@@ -23,14 +23,14 @@ export default function FriendsSection() {
 
   const change = (friend, changes) => actions.setSetting('linkedFriends', friends.map((f) => (f.id === friend.id ? { ...f, ...changes } : f)));
 
-  function unlink(friend) {
-    if (!confirm(`Unlink ${friend.name}? To train together again, you'd scan a code once more.`)) return;
+  async function unlink(friend) {
+    if (!(await ask(`Unlink ${friend.name}? To train together again, you'd scan a code once more.`, { ok: 'Unlink', danger: true }))) return;
     actions.setSetting('linkedFriends', friends.filter((f) => f.id !== friend.id));
     removeSlot(friend).catch(() => {}); // their phone hears nothing more from this one
   }
 
   return (
-    <FoldCard id="friends" title="Friends" count={friends.length || null}>
+    <section className="card">
       <div className="friends">
         <YourName />
         {relayReady && (
@@ -60,7 +60,7 @@ export default function FriendsSection() {
           </button>
         </div>
       </div>
-    </FoldCard>
+    </section>
   );
 }
 

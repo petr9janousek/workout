@@ -4,6 +4,7 @@ import { readBackup } from '../../data/backup.js';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { isStoragePersisted } from '../../data/db.js';
 import { formatDate } from '../../model/format.js';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // Save all data to a file, or restore from one.
 export default function BackupSettings() {
@@ -28,7 +29,7 @@ export default function BackupSettings() {
     if (!file) return;
     try {
       const data = readBackup(await file.text());
-      if (!confirm(`Restore ${data.workouts.length} workouts from this backup? Everything currently in the app will be replaced.`)) return;
+      if (!(await ask(`Restore ${data.workouts.length} workouts from this backup? Everything currently in the app will be replaced.`, { ok: 'Restore', danger: true }))) return;
       await actions.restore(data);
       setMessage('Backup restored.');
     } catch (err) {

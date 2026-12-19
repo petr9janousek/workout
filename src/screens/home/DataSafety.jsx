@@ -86,7 +86,7 @@ function BackupCard({ lastBackup, onLater }) {
 // The card itself: the same look for both.
 function Nudge({ title, text, action, onAction, onLater, message }) {
   return (
-    <section className="reminder" role="status">
+    <section className="card notice warn reminder" role="status">
       <p>
         <strong>{title}</strong> {text}
       </p>

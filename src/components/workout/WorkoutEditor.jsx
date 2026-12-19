@@ -7,6 +7,7 @@ import { lastSession, lastNoteOf } from '../../model/workouts.js';
 import { setsBefore } from '../../model/records.js';
 import { similarExercises } from '../../model/muscles.js';
 import { exerciseName } from '../../model/exercises.js';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // A new entry for `exercise` in this workout, planned from its history (see
 // planEntry). In a finished workout (fixing it), the sets count as done.
@@ -70,14 +71,14 @@ export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker
 
   // The bin on an exercise. Healthy extras are optional, so it says so;
   // either way only this workout changes, never the plan.
-  function removeEntry(entry) {
+  async function removeEntry(entry) {
     const name = exerciseName(exercisesById.get(entry.exerciseId));
     const question = entry.extra
       ? `Skip ${name} today? It's an optional healthy extra and stays in your plan.`
       : finished
         ? `Remove ${name} from this workout?`
         : `Remove ${name} from today's workout?${workout.planId ? ' Your plan stays the same.' : ''}`;
-    if (!confirm(question)) return;
+    if (!(await ask(question, { ok: entry.extra ? 'Skip' : 'Remove', danger: !entry.extra }))) return;
     update({ entries: workout.entries.filter((e) => e.id !== entry.id) });
   }
 

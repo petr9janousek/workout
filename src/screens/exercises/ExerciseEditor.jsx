@@ -11,6 +11,7 @@ import { countWorkoutsWith, recentSessions } from '../../model/workouts.js';
 import { plansUsing } from '../../model/plans.js';
 import { formatNumber } from '../../model/format.js';
 import { weightStepFor } from '../../model/settings.js';
+import { ask, tell } from '../../components/ui/Dialog.jsx';
 
 // Weight jumps an exercise can have of its own (null = like in Settings).
 const OWN_STEPS = [null, 1, 1.25, 2, 2.5, 5];
@@ -44,17 +45,17 @@ export default function ExerciseEditor({ exerciseId, base }) {
     back(...base);
   }
 
-  function remove() {
+  async function remove() {
     const used = countWorkoutsWith(workouts, exercise.id);
     if (used) {
-      alert(`“${exercise.name}” is used in ${used} workout(s), so it can't be deleted. You can rename it instead.`);
+      await tell(`“${exercise.name}” is used in ${used} workout(s), so it can't be deleted. You can rename it instead.`);
       return;
     }
     if (inPlans.length) {
-      alert(`“${exercise.name}” is part of the plan “${inPlans[0].name}”. Remove it from the plan first.`);
+      await tell(`“${exercise.name}” is part of the plan “${inPlans[0].name}”. Remove it from the plan first.`);
       return;
     }
-    if (!confirm(`Delete “${exercise.name}”?`)) return;
+    if (!(await ask(`Delete “${exercise.name}”?`, { ok: 'Delete', danger: true }))) return;
     actions.deleteExercise(exercise.id);
     openTab(base[0]); // the page it came from is gone too
   }

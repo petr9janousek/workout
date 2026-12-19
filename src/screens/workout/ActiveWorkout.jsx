@@ -27,6 +27,7 @@ import { swapInPlan } from '../../model/plans.js';
 import { friendColor, friendScope, trainingNow } from '../../model/together.js';
 import { formatDate, formatClock, keepLastWord } from '../../model/format.js';
 import { countEvent } from '../../analytics.js';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 const NO_PARTNERS = []; // the same empty list every time, for useMemo
 
@@ -101,13 +102,13 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     [partners, exercises],
   );
 
-  function finish() {
+  async function finish() {
     const { mine, waiting, skipped } = closeWorkout(workout, exercisesById);
     if (!mine && !waiting.length) {
-      if (confirm('No sets are ticked as done, so there is nothing to save. Discard this workout?')) actions.deleteWorkout(workout.id);
+      if (await ask('No sets are ticked as done, so there is nothing to save. Discard this workout?', { ok: 'Discard', danger: true })) actions.deleteWorkout(workout.id);
       return;
     }
-    if (skipped && !confirm(`${skipped} set(s) not ticked as done will be left out. Finish workout?`)) return;
+    if (skipped && !(await ask(`${skipped} set(s) not ticked as done will be left out. Finish workout?`, { ok: 'Finish' }))) return;
     if (waiting.length) actions.setSetting('outbox', [...settings.outbox, ...waiting]);
     countEvent('workout-finished', 'Workout finished');
     if (friend) stopSharing(friend, yourName);
@@ -133,8 +134,8 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     },
   };
 
-  function discard() {
-    if (!confirm('Discard this workout? Nothing from it will be saved.')) return;
+  async function discard() {
+    if (!(await ask('Discard this workout? Nothing from it will be saved.', { ok: 'Discard', danger: true }))) return;
     if (friend) stopSharing(friend, yourName);
     actions.deleteWorkout(workout.id);
   }
@@ -190,8 +191,8 @@ export default function ActiveWorkout({ workout, picking, swapping }) {
     if (turn && firstTimeThisSession(`turn.${turn.at}`)) showTurn(); // not again when the workout reopens
   }, [turn?.at]);
 
-  function removePartner(partner) {
-    if (!confirm(`Remove ${partner.name} from this workout? Their sets from today will be lost.`)) return;
+  async function removePartner(partner) {
+    if (!(await ask(`Remove ${partner.name} from this workout? Their sets from today will be lost.`, { ok: 'Remove', danger: true }))) return;
     actions.saveWorkout({ ...workout, partners: partners.filter((x) => x.id !== partner.id) });
     choose('me');
   }
