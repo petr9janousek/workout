@@ -12,6 +12,7 @@ import { planToFile } from '../../model/planFile.js';
 import { shareFile } from '../../data/backup.js';
 import { MUSCLES } from '../../model/muscles.js';
 import { formatSets, keepLastWord } from '../../model/format.js';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // Major muscles that should get some work every week (WHO: all major muscle groups).
 const MAJOR = ['chest', 'lats', 'shoulders', 'quads', 'glutes', 'hamstrings'];
@@ -44,8 +45,8 @@ export default function PlanOverview({ planId, justMade = false }) {
     shareFile(planToFile(plan, exercisesById), `workout-plan-${slug}`, plan.name);
   }
 
-  function remove() {
-    if (!confirm(`Delete the plan “${plan.name}”? Your finished workouts stay in History.`)) return;
+  async function remove() {
+    if (!(await ask(`Delete the plan “${plan.name}”? Your finished workouts stay in History.`, { ok: 'Delete', danger: true }))) return;
     actions.deletePlan(plan.id);
     switchTab('plans');
   }
@@ -84,7 +85,7 @@ export default function PlanOverview({ planId, justMade = false }) {
       </div>
 
       {justMade && (
-        <section className="card plan-ready">
+        <section className="card notice plan-ready">
           <p>
             {plan.days.every((d) => d.items.length)
               ? 'Your plan is ready. Change anything below if you like; your next workout waits on Home.'
@@ -98,7 +99,7 @@ export default function PlanOverview({ planId, justMade = false }) {
       <ol className="plan-days">
         {plan.days.map((day, i) => (
           <li key={day.id}>
-            <button className="card card-button plan-day" onClick={() => go('plans', plan.id, day.id)}>
+            <button className={`card card-button plan-day${active && i === next ? ' next' : ''}`} onClick={() => go('plans', plan.id, day.id)}>
               <span className="plan-day-num">{i + 1}</span>
               <span className="plan-day-text">
                 <span className="day-title small-title">

@@ -1,6 +1,9 @@
 import ChipGroup from '../../components/ui/ChipGroup.jsx';
 import CardTitle from '../../components/ui/CardTitle.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
+import SwipePages from '../../components/ui/SwipePages.jsx';
+import TitleTabs from '../../components/ui/TitleTabs.jsx';
+import { useRemembered } from '../../hooks/useRemembered.js';
 import BackupSettings from './BackupSettings.jsx';
 import { APP_VERSION } from '../../version.js';
 import FriendsSection from './FriendsSection.jsx';
@@ -12,27 +15,43 @@ import { WEIGHT_STEPS, REST_OPTIONS } from '../../model/settings.js';
 import { formatClock } from '../../model/format.js';
 import { STRETCHING } from '../../model/warmup.js';
 import { WARMUP_HINT, STRETCH_HINT } from '../../components/workout/MovesCard.jsx';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // The Settings tab. Addresses (after #/settings):
-//   (nothing)        Friends, then the settings in folding groups (About
-//                    you, Workouts, Suggestions), backups and the walkthrough
+//   (nothing)        SETTINGS | FRIENDS: the settings in folding groups (About
+//                    you, Workouts, Suggestions), backups and the walkthrough;
+//                    or your name, linked friends and one-phone training
 //   together/…       linking a friend, the one-phone codes (TogetherScreen)
 export default function SettingsScreen({ path = [] }) {
   if (path[0] === 'together') return <TogetherScreen path={path.slice(1)} from="settings" />;
   return <Settings />;
 }
 
+const PAGES = [
+  { id: 'settings', label: 'Settings' },
+  { id: 'friends', label: 'Friends' },
+];
+
+// SETTINGS | FRIENDS on top (the title is the switch; swipe sideways too).
 function Settings() {
+  const [view, setView] = useRemembered('settings.view', 'settings');
+  return (
+    <div>
+      <TitleTabs label="Settings or friends" value={view} onChange={setView} tabs={PAGES.map((p) => ({ value: p.id, label: p.label }))} />
+      <SwipePages pages={PAGES} shown={view} onSwipe={setView}>
+        {(p) => (p.id === 'friends' ? <FriendsSection /> : <AllSettings />)}
+      </SwipePages>
+    </div>
+  );
+}
+
+function AllSettings() {
   const { settings } = useData();
   const mode = PROGRESSION_MODES.find((m) => m.id === settings.progression);
   const range = REP_RANGES.find((r) => r.id === settings.repRange);
 
   return (
-    <div>
-      <h1>Settings</h1>
-
-      <FriendsSection />
-
+    <>
       <FoldCard id="settingsYou" title="About you" defaultOpen>
         <SettingRow
           name="body"
@@ -84,7 +103,7 @@ function Settings() {
       <FoldCard
         id="settingsSuggestions"
         title="Suggestions"
-        hint="How the app plans your next sets and rests: the line above each exercise, the grey values, the rest timer, and the Coach in Plans."
+        hint="How the app plans your next sets and rests: the line above each exercise, the grey values, the rest timer, and the Coach in Progress."
         defaultOpen
       >
         <SettingRow
@@ -152,10 +171,10 @@ function Settings() {
         <SettingRow
           name="coach"
           title="Coach"
-          options={onOff('Show in Plans', 'Hide')}
+          options={onOff('Show in Progress', 'Hide')}
           hint={
             <>
-              Tips in Plans → Coach, from your plan and your last 8 weeks: an exercise that stopped improving, too few or too many
+              Tips in Progress → Coach, from your plan and your last 8 weeks: an exercise that stopped improving, too few or too many
               sets a week for a muscle, a test set now and then (as many reps as you can, once), and whether your RPE matches
               what the tests show. Nothing changes until you tap a tip's button. Hidden, everything it planned stops too.
             </>
@@ -174,7 +193,7 @@ function Settings() {
         <br />
         The app counts visits anonymously (no cookies, no workout data).
       </p>
-    </div>
+    </>
   );
 }
 
@@ -218,13 +237,13 @@ function TestingTools() {
   const { actions } = useData();
 
   async function sample() {
-    if (!confirm('Replace everything on this phone with sample data (8 weeks of made-up workouts)? Your own workouts and plans will be deleted. Save a backup first if you want to keep them.')) return;
+    if (!(await ask('Replace everything on this phone with sample data (8 weeks of made-up workouts)? Your own workouts and plans will be deleted. Save a backup first if you want to keep them.', { ok: 'Replace', danger: true }))) return;
     await actions.loadSampleData();
     openTab('home');
   }
 
   async function reset() {
-    if (!confirm('Delete ALL workouts, plans and settings on this phone and start like a new install? This cannot be undone.')) return;
+    if (!(await ask('Delete ALL workouts, plans and settings on this phone and start like a new install? This cannot be undone.', { ok: 'Delete all', danger: true }))) return;
     await actions.resetApp();
     openTab('home');
   }

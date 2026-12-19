@@ -32,7 +32,7 @@ export default function PlanCard({ plan, index, next, onPick }) {
   const minutes = sessionMinutes(todo.items, restTarget(settings), { warmUp: settings.warmUp, moreMinutes: stretchMinutes });
 
   return (
-    <section className="plan-hero">
+    <section className="card plan-hero">
       <div className="plan-hero-top">
         <button className="plan-hero-plan" onClick={() => openTab('plans', plan.id)}>
           {plan.name}

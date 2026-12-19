@@ -4,6 +4,7 @@ import { go, back } from '../../hooks/useRoute.js';
 import { activityLabel, activitySummary, countsAsActiveDay, whoMinutes, MIN_ACTIVE_MINUTES } from '../../model/activities.js';
 import { SportIcon } from '../../components/ui/Icon.jsx';
 import { formatDate, formatTime } from '../../model/format.js';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // One logged activity: what, when, how long and hard; change or delete it.
 // Address: #/history/<id>
@@ -11,8 +12,8 @@ export default function ActivityDetail({ activity }) {
   const { actions } = useData();
   const label = activityLabel(activity);
 
-  function remove() {
-    if (!confirm(`Delete “${label}” on this day?`)) return;
+  async function remove() {
+    if (!(await ask(`Delete “${label}” on this day?`, { ok: 'Delete', danger: true }))) return;
     actions.deleteWorkout(activity.id);
     back('progress');
   }

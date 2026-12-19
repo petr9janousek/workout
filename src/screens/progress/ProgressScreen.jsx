@@ -1,6 +1,7 @@
 import WorkoutDetail from './WorkoutDetail.jsx';
 import FriendProgress from './FriendProgress.jsx';
 import ExerciseList from './ExerciseList.jsx';
+import RecentRecords from './RecentRecords.jsx';
 import ActivityDetail from '../activities/ActivityDetail.jsx';
 import ActivityForm from '../activities/ActivityForm.jsx';
 import ExercisePage from '../exercises/ExercisePage.jsx';
@@ -9,12 +10,15 @@ import HabitCard from '../../components/charts/HabitCard.jsx';
 import BodyWeightCard from '../../components/charts/BodyWeightCard.jsx';
 import SessionRow from '../../components/workout/SessionRow.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
+import TitleTabs from '../../components/ui/TitleTabs.jsx';
+import CoachView from '../plans/CoachView.jsx';
 import { PeopleBar, PeoplePages } from '../../components/ui/People.jsx';
 import Tour from '../../components/ui/Tour.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { relayReady } from '../../data/relay.js';
 import { useFriendsOnce } from '../../hooks/useFriend.js';
 import { useSessionState } from '../../hooks/useSessionState.js';
+import { useCoachReport } from '../../hooks/useCoachReport.js';
 import { go } from '../../hooks/useRoute.js';
 import { finishedWorkouts } from '../../model/workouts.js';
 import { isActivity } from '../../model/activities.js';
@@ -22,10 +26,14 @@ import { recentMuscleSets } from '../../model/muscles.js';
 import { weeklyGoal, weeklyCounts } from '../../model/calendar.js';
 import { friendColor } from '../../model/together.js';
 
-// The Progress tab: you over time. With linked friends, everyone's page side
-// by side as in a workout (People.jsx): names on top, swipe between pages;
-// a friend's page (FriendProgress) shows what they share. Your page: the
-// habit card with the calendar (tap a day to see what you did), body weight,
+// The Progress tab: how you're doing. PROGRESS | COACH on top (the title is
+// the switch; Coach: CoachView, its tips, tests and what's going well; not
+// there with the coach hidden). With linked friends, everyone's page side by
+// side as in a workout (People.jsx): names on top, swipe between pages, and
+// swiping on from the last one brings the Coach; a friend's page
+// (FriendProgress) shows what they share. Your page: the
+// habit card with the calendar (tap a day to see what you did), this week's
+// records, body weight,
 // muscles this week, your exercises (each opens into its chart, next and
 // last time, and More for its page) and, last, every workout and activity.
 // Addresses (after #/progress):
@@ -48,18 +56,12 @@ function ProgressHome() {
   const { settings, workouts, activePlan } = useData();
   const friends = relayReady ? settings.linkedFriends : [];
   const reads = useFriendsOnce(friends);
+  const report = useCoachReport();
   const [shown, choose] = useSessionState('progress.person', 'me');
-  if (!friends.length) {
-    return (
-      <div>
-        <h1>Progress</h1>
-        <MyProgress />
-      </div>
-    );
-  }
+  const [coachOn, showCoach] = useSessionState('progress.coach', false);
 
   // You and each linked friend, the same way as in a workout: names on top
-  // with this week against the goal, pages to swipe between.
+  // with this week against the goal, pages to swipe between; then the Coach.
   const goal = weeklyGoal(settings, activePlan);
   const thisWeek = (stats) => `${stats.week.days}/${stats.week.goal} this week`;
   const people = [
@@ -70,14 +72,46 @@ function ProgressHome() {
       return { id: f.id, name: f.name, color: friendColor(f, friends), friend: f, read, waiting: read === undefined, detail: stats ? thisWeek(stats) : read === undefined ? '…' : 'not shared' };
     }),
   ];
+  const onCoach = Boolean(report) && coachOn;
+  const swipe = (id) => (id === 'coach' ? showCoach(true) : (showCoach(false), choose(id)));
+
+  if (!friends.length && !report) {
+    return (
+      <div>
+        <h1>Progress</h1>
+        <MyProgress />
+      </div>
+    );
+  }
   return (
     <div>
-      <h1>Progress</h1>
-      <div className="progress-people">
-        <PeopleBar people={people} shown={shown} onChoose={choose} label="Whose progress" />
-      </div>
-      <PeoplePages people={people} shown={shown} onSwipe={choose} label={(p) => `${p.name}'s progress`} stripe={false}>
-        {(p) => (p.friend ? <FriendProgress friend={p.friend} color={p.color} read={p.read} /> : <MyProgress />)}
+      {report ? (
+        <TitleTabs
+          label="Progress or coach"
+          value={onCoach ? 'coach' : 'progress'}
+          onChange={(v) => showCoach(v === 'coach')}
+          tabs={[
+            { value: 'progress', label: 'Progress' },
+            { value: 'coach', label: 'Coach', count: report.tips.length },
+          ]}
+        />
+      ) : (
+        <h1>Progress</h1>
+      )}
+      {friends.length > 0 && !onCoach && (
+        <div className="progress-people">
+          <PeopleBar people={people} shown={shown} onChoose={choose} label="Whose progress" />
+        </div>
+      )}
+      <PeoplePages
+        people={people}
+        more={report ? [{ id: 'coach', label: 'Coach' }] : []}
+        shown={onCoach ? 'coach' : shown}
+        onSwipe={swipe}
+        label={(p) => `${p.name}'s progress`}
+        stripe={false}
+      >
+        {(p) => (p.id === 'coach' ? <CoachView report={report} /> : p.friend ? <FriendProgress friend={p.friend} color={p.color} read={p.read} /> : <MyProgress />)}
       </PeoplePages>
     </div>
   );
@@ -88,6 +122,7 @@ function MyProgress() {
   return (
     <>
       <HabitCard />
+      <RecentRecords />
       {settings.trackBodyWeight && <BodyWeightCard />}
       <MuscleCard
         id="week"

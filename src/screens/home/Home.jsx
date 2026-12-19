@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import FitHeading from '../../components/ui/FitHeading.jsx';
-import WeekStrip from '../../components/charts/WeekStrip.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import LinkCard from '../../components/ui/LinkCard.jsx';
 import TogetherStart, { useTogetherHome } from './TogetherActions.jsx';
@@ -8,21 +7,21 @@ import { relayReady } from '../../data/relay.js';
 import Tour from '../../components/ui/Tour.jsx';
 import DataSafety from './DataSafety.jsx';
 import PlanCard from './PlanCard.jsx';
+import { CoachTip } from '../plans/CoachView.jsx';
+import { useCoachReport } from '../../hooks/useCoachReport.js';
+import { setSessionState } from '../../hooks/useSessionState.js';
 import { useData } from '../../data/DataProvider.jsx';
 import { go, openTab } from '../../hooks/useRoute.js';
 import { finishedWorkouts } from '../../model/workouts.js';
 import { nextDayIndex } from '../../model/plans.js';
-import { exerciseName, typeOf } from '../../model/exercises.js';
-import { recentRecords } from '../../model/records.js';
-import { dayKey, workoutsByDay, thisWeek, dayMarks, weeklyGoal } from '../../model/calendar.js';
-import { formatSet } from '../../model/sets.js';
-import { formatDate, shortWhen } from '../../model/format.js';
+import { dayKey } from '../../model/calendar.js';
+import { shortWhen } from '../../model/format.js';
 
-// Home: today. Top to bottom: this week, a backup reminder when one is due,
-// partners' workouts waiting to be handed over, then the ways to start: your
-// plan's day (never the only way; with Train together under its Start), an
-// empty workout or an activity. Then this week's records, Friends and
-// Settings. While a workout runs, the workout replaces this screen (see
+// Home: starting a workout. Top to bottom: a backup reminder when one is
+// due, partners' workouts waiting to be handed over, then the ways to start:
+// your plan's day (never the only way; with Train together under its Start),
+// an empty workout or an activity; last, the coach's first tip (a test for
+// your next workout…). How you're doing is in Progress. While a workout runs, the workout replaces this screen (see
 // HomeScreen.jsx).
 export default function Home() {
   const { workouts, activePlan, settings } = useData();
@@ -40,13 +39,11 @@ export default function Home() {
     <div className="home">
       <FitHeading>{trainedToday ? 'Nice work today' : 'Ready to train'}</FitHeading>
 
-      <WeekStrip onOpen={() => openTab('progress')} />
-      <GoalNote />
       <DataSafety />
       <AutoFinishedNote />
 
       {settings.outbox.map((o) => (
-        <LinkCard key={o.id} className="hand-over" icon="qr" title={`${o.data.to}'s workout is waiting`} sub="Show the code to their phone" onClick={() => go('home', 'send', o.id)} />
+        <LinkCard key={o.id} className="notice hand-over" icon="qr" title={`${o.data.to}'s workout is waiting`} sub="Show the code to their phone" onClick={() => go('home', 'send', o.id)} />
       ))}
 
       {hasPlan ? (
@@ -71,7 +68,7 @@ export default function Home() {
         </>
       )}
 
-      <RecentRecords />
+      <CoachNote />
 
       <Tour id="home" steps={HOME_TOUR} />
     </div>
@@ -104,7 +101,7 @@ function AutoFinishedNote() {
   const day = shortWhen(note.at);
   const dismiss = () => actions.setSetting('autoFinished', null);
   return (
-    <section className="card auto-finished" role="status">
+    <section className="card notice auto-finished" role="status">
       <p>
         <strong>{note.name}</strong> was still running, so it ended at {time}
         {day === 'Today' ? '' : `, ${day}`}: 2 hours after anything last happened in it.
@@ -128,18 +125,6 @@ function AutoFinishedNote() {
   );
 }
 
-// Under the week strip, once this week's goal is reached.
-function GoalNote() {
-  const { workouts, settings, activePlan } = useData();
-  const byDay = workoutsByDay(workouts);
-  const done = thisWeek().filter((d) => {
-    const { gym, active } = dayMarks(byDay[dayKey(d)]);
-    return gym || active;
-  }).length;
-  if (done < weeklyGoal(settings, activePlan)) return null;
-  return <p className="goal-note small">Weekly goal reached. Rest days count too; a walk is a good one.</p>;
-}
-
 // Two small tiles: an empty workout, or a run, swim…
 //   main: no plan, so the empty workout is the main way to start (solid icon)
 function QuickStarts({ main = false }) {
@@ -160,33 +145,23 @@ function QuickStarts({ main = false }) {
   );
 }
 
-// Personal records from the last 7 days; tap one to see the exercise.
-function RecentRecords() {
-  const { workouts, exercisesById } = useData();
-  const records = recentRecords(workouts, exercisesById, 7);
-  if (!records.length) return null;
-  const shown = records.slice(0, 3);
-
+// The coach's first tip, as in Progress → Coach, and how many more are there.
+function CoachNote() {
+  const report = useCoachReport();
+  const tip = report?.tips[0];
+  if (!tip) return null;
+  const more = report.tips.length - 1;
+  const open = () => {
+    setSessionState('progress.coach', true); // Progress opens on its Coach page
+    openTab('progress');
+  };
   return (
-    <section className="card records-card">
-      <h3 className="record-count">
-        <Icon name="trophy" size={18} /> {records.length === 1 ? 'A new record this week' : `${records.length} new records this week`}
-      </h3>
-      <ul className="records-list">
-        {shown.map(({ workout, exerciseId, set }) => {
-          const exercise = exercisesById.get(exerciseId);
-          return (
-            <li key={set.id}>
-              <button className="records-item" onClick={() => go('home', 'exercise', exerciseId)}>
-                <span>{exerciseName(exercise)}</span>
-                <strong>{formatSet(set, typeOf(exercise))}</strong>
-                <span className="muted small">{dayKey(new Date(workout.startedAt)) === dayKey(new Date()) ? 'Today' : formatDate(workout.startedAt).split(',')[0]}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {records.length > shown.length && <p className="muted small">and {records.length - shown.length} more</p>}
-    </section>
+    <CoachTip tip={tip}>
+      {more > 0 && (
+        <button className="btn-text small-link coach-more" onClick={open}>
+          {more === 1 ? '1 more tip' : `${more} more tips`} in Coach
+        </button>
+      )}
+    </CoachTip>
   );
 }

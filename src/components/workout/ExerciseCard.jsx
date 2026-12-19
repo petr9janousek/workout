@@ -118,7 +118,7 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
           ) : (
             name
           )}
-          {entry.extra && <span className="badge extra-badge">Healthy extra</span>}
+          {entry.extra && <span className="badge info">Healthy extra</span>}
         </h3>
         <span className="card-header-actions">
           <button

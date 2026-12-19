@@ -8,9 +8,10 @@ import { useData } from '../../data/DataProvider.jsx';
 import { useStartWorkout } from '../../hooks/useStartWorkout.js';
 import { go, back } from '../../hooks/useRoute.js';
 import { updateDay, addItem, setItemSets, removeItem, moveItem, dayMuscleSets, dayLine } from '../../model/plans.js';
-import { exerciseName, typeOf, EXERCISE_TYPES, findExercises } from '../../model/exercises.js';
-import { musclesOf, muscleLabel } from '../../model/muscles.js';
+import { exerciseName, typeOf, typeTag, findExercises } from '../../model/exercises.js';
+import { musclesOf, muscleLabel, muscleLine } from '../../model/muscles.js';
 import { restTarget } from '../../model/settings.js';
+import { ask } from '../../components/ui/Dialog.jsx';
 
 // Planning one day of a plan: which exercises, in which order, how many sets.
 // No weights or reps here: those come from your history when you start the day.
@@ -34,8 +35,8 @@ export default function DayEditor({ planId, dayId, picking }) {
     if (text.trim()) change((d) => ({ ...d, name: text.trim() }));
   }
 
-  function removeDay() {
-    if (!confirm(`Remove “${day.name}” from the plan?`)) return;
+  async function removeDay() {
+    if (!(await ask(`Remove “${day.name}” from the plan?`, { ok: 'Remove', danger: true }))) return;
     actions.savePlan({ ...plan, days: plan.days.filter((d) => d.id !== day.id) });
     back('plans', plan.id);
   }
@@ -67,7 +68,7 @@ export default function DayEditor({ planId, dayId, picking }) {
       <ul className="plan-items">
         {day.items.map((item, i) => {
           const exercise = exercisesById.get(item.exerciseId);
-          const type = EXERCISE_TYPES.find((t) => t.id === typeOf(exercise))?.label;
+          const tag = typeTag(typeOf(exercise));
           return (
             <li key={`${item.exerciseId}-${i}`} className="plan-item">
               <div className="plan-item-order">
@@ -78,12 +79,15 @@ export default function DayEditor({ planId, dayId, picking }) {
                   <Icon name="down" size={16} />
                 </button>
               </div>
-              <div className="plan-item-name">
+              <div className="plan-item-name row-text">
                 <strong>{exerciseName(exercise)}</strong>
-                <span className="muted small">
-                  {type}
-                  {item.extra && <span className="badge extra-badge">Healthy extra</span>}
-                </span>
+                <span className="muted">{muscleLine(musclesOf(exercise)) || 'No muscles set'}</span>
+                {(tag || item.extra) && (
+                  <span className="plan-item-tags">
+                    {tag && <span className="tag">{tag}</span>}
+                    {item.extra && <span className="badge info">Healthy extra</span>}
+                  </span>
+                )}
               </div>
               <div className="stepper" aria-label={`${exerciseName(exercise)} sets`}>
                 <button onClick={() => change((d) => setItemSets(d, i, item.sets - 1))} aria-label="One set less">−</button>

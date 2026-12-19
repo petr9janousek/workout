@@ -1,5 +1,5 @@
 // The coach: recommendations from your plan and your training, shown in the
-// Coach tab of Plans (CoachView). It only reads: nothing changes until you tap
+// Coach switch of Progress (CoachView). It only reads: nothing changes until you tap
 // Apply on a tip, and a tip can be put off ("Not now", 4 weeks).
 //
 // coachReport(data) → { tips, planned, results, goingWell, plan }

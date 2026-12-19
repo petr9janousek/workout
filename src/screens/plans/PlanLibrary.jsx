@@ -84,7 +84,7 @@ function TemplateCard({ template, recommended, onUse }) {
   const count = template.days.length;
 
   return (
-    <section className={`card template-card${recommended ? ' recommended' : ''}`}>
+    <section className="card template-card">
       <div className="template-head">
         <div>
           {recommended && <span className="badge">Recommended for you</span>}

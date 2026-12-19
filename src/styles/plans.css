@@ -2,7 +2,6 @@
 
 /* ---- New plan ---- */
 .template-card { display: flex; flex-direction: column; gap: 10px; }
-.template-card.recommended { border-color: var(--accent); }
 .template-card .badge { display: inline-block; margin: 0 0 6px; }
 .for-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .for-row .chips { margin: 0; }
@@ -23,9 +22,10 @@
 .plan-day-num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; border-radius: 50%;
-  border: 2px solid var(--accent); color: var(--accent);
+  border: 2px solid var(--border); color: var(--muted);
   font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg);
 }
+.plan-day.next .plan-day-num { border-color: var(--accent); color: var(--accent); }
 .plan-day-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .plan-day-map .body-map { margin: 0; }
 
@@ -45,8 +45,10 @@
 .plan-item-order { display: flex; flex-direction: column; }
 .plan-item-order .icon-btn { height: 24px; }
 .plan-item-order .icon-btn:disabled { opacity: 0.25; }
-.plan-item-name { display: flex; flex-direction: column; min-width: 0; }
-.stepper { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.plan-item-name > .muted { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.plan-item-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.plan-item-tags .badge { margin-left: 0; }
+.stepper { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .stepper button { width: 36px; height: 38px; background: none; border: 0; font-size: var(--fs-xl); color: var(--accent); }
 .stepper span { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -55,6 +57,5 @@
 .library-options .for-row { margin-bottom: 6px; }
 .library-options .for-row .chips { margin: 0; }
 .import-link { display: block; margin: 4px auto 0; padding: 10px; }
-.extra-badge { margin-left: 6px; background: color-mix(in srgb, var(--done) 16%, transparent); color: var(--done); }
 .muscle-ideas { margin: 2px 0 10px; text-align: center; }
 .muscle-ideas .chips { justify-content: center; margin-top: 6px; }

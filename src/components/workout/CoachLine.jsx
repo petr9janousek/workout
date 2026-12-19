@@ -53,10 +53,10 @@ export default function CoachLine({ suggestion, last, type, onChoose }) {
   );
 }
 
-// The coach's test set today (asked for in Plans → Coach): a second line
+// The coach's test set today (asked for in Progress → Coach): a second line
 // like the one above, with the flask. Open: what to do, and "Not today" (a
 // normal set; the test waits for the next workout). Gone once the set is
-// ticked; what it showed is in Plans → Coach.
+// ticked; what it showed is in Progress → Coach.
 // index: the test set's number, hold: a timed hold (max time, not reps),
 // rpe: the RPE column is on.
 export function TestLine({ index, hold = false, rpe, onSkip }) {
@@ -67,7 +67,7 @@ export function TestLine({ index, hold = false, rpe, onSkip }) {
         {hold
           ? 'Hold as long as you can with good form. '
           : `As many reps as you can with good form: stop when the next one wouldn't make it${rpe ? ' (RPE 10)' : ''}. `}
-        It shows your real level, so the suggestions fit you better{rpe && !hold ? ', and it checks your RPE' : ''}. Once, from Plans → Coach,
+        It shows your real level, so the suggestions fit you better{rpe && !hold ? ', and it checks your RPE' : ''}. Once, from Progress → Coach,
         where the result shows.
       </p>
       <button className="btn-text small-link coach-switch" onClick={onSkip}>Not today</button>

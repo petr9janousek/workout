@@ -4,10 +4,11 @@
 /* Plans → Coach (CoachView) and the coach's test set in a workout */
 .test-mark { display: inline-flex; color: var(--accent); }
 
+.coach-more { display: block; margin-top: 10px; }
 .count-pill {
-  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
   display: inline-grid; place-items: center;
-  background: var(--accent); color: #fff; font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--accent); color: var(--accent-text); font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .coach-view > .muted { margin: 0 0 12px; }
 .coach-tip h3 { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; font-size: var(--fs-base); line-height: 1.3; }

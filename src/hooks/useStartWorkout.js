@@ -1,5 +1,6 @@
 import { useData } from '../data/DataProvider.jsx';
 import { openTab } from './useRoute.js';
+import { tell } from '../components/ui/Dialog.jsx';
 
 // Start a workout from another screen (a plan day, a recent one to repeat)
 // and show it on Home. One workout at a time: if one is running, say so.
@@ -7,9 +8,9 @@ import { openTab } from './useRoute.js';
 //   start(() => actions.startPlanDay(plan, day));
 export function useStartWorkout() {
   const { activeWorkout } = useData();
-  return (begin) => {
+  return async (begin) => {
     if (activeWorkout) {
-      alert('Finish or discard the workout in progress first.');
+      await tell('Finish or discard the workout in progress first.');
       return;
     }
     begin();
