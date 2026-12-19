@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../components/ui/Icon.jsx';
-import CardTitle from '../../components/ui/CardTitle.jsx';
+import CardTitle, { HintButton } from '../../components/ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { putOff } from '../../model/coach.js';
 import { formatSet } from '../../model/sets.js';
@@ -37,16 +37,21 @@ function useApply() {
   };
 }
 
-// One tip with its button and "Not now" (also on Home, the first one).
-export function CoachTip({ tip, onApplied, children }) {
+// One tip with its button and "Not now". short (Home's test set): the
+// explanation behind a "?" instead of under the title.
+export function CoachTip({ tip, onApplied, short = false }) {
   const { settings } = useData();
   const apply = useApply();
+  const [why, setWhy] = useState(false);
   return (
     <section className={`card coach-tip ${tip.kind}`}>
-      <h3>
-        <Icon name={TIP_ICONS[tip.kind]} size={18} /> {tip.title}
-      </h3>
-      <p className="small">{tip.text}</p>
+      <div className="coach-tip-title">
+        <h3>
+          <Icon name={TIP_ICONS[tip.kind]} size={18} /> {tip.title}
+        </h3>
+        {short && <HintButton open={why} onToggle={() => setWhy(!why)} about={tip.title} />}
+      </div>
+      {(!short || why) && <p className={short ? 'hint-text' : 'small'}>{tip.text}</p>}
       <div className="coach-tip-actions">
         <button
           className="btn btn-primary btn-small"
@@ -61,7 +66,6 @@ export function CoachTip({ tip, onApplied, children }) {
           Not now
         </button>
       </div>
-      {children}
     </section>
   );
 }

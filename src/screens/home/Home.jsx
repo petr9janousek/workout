@@ -20,8 +20,8 @@ import { shortWhen } from '../../model/format.js';
 // Home: starting a workout. Top to bottom: a backup reminder when one is
 // due, partners' workouts waiting to be handed over, then the ways to start:
 // your plan's day (never the only way; with Train together under its Start),
-// an empty workout or an activity; last, the coach's first tip (a test for
-// your next workout…). How you're doing is in Progress. While a workout runs, the workout replaces this screen (see
+// an empty workout or an activity; last, from the coach, a test set for your
+// next workout and a way in to its tips. How you're doing is in Progress. While a workout runs, the workout replaces this screen (see
 // HomeScreen.jsx).
 export default function Home() {
   const { workouts, activePlan, settings } = useData();
@@ -145,23 +145,28 @@ function QuickStarts({ main = false }) {
   );
 }
 
-// The coach's first tip, as in Progress → Coach, and how many more are there.
+// From the coach, only what's for your next workout: a test set to add (the
+// same card as in Progress → Coach, its explanation behind a "?"), and the
+// way in to Coach, with how many other tips there are.
 function CoachNote() {
   const report = useCoachReport();
-  const tip = report?.tips[0];
-  if (!tip) return null;
-  const more = report.tips.length - 1;
+  if (!report) return null;
+  const test = report.tips.find((t) => t.kind === 'test');
+  const others = report.tips.length - (test ? 1 : 0);
   const open = () => {
     setSessionState('progress.coach', true); // Progress opens on its Coach page
     openTab('progress');
   };
   return (
-    <CoachTip tip={tip}>
-      {more > 0 && (
-        <button className="btn-text small-link coach-more" onClick={open}>
-          {more === 1 ? '1 more tip' : `${more} more tips`} in Coach
-        </button>
-      )}
-    </CoachTip>
+    <>
+      {test && <CoachTip tip={test} short />}
+      <LinkCard
+        icon="coach"
+        title="Coach"
+        badge={others > 0 && <span className="count-pill">{others}</span>}
+        sub={others === 0 ? "Tests, what's going well, tips" : others === 1 ? 'A tip for your plan' : `${others} tips for your plan`}
+        onClick={open}
+      />
+    </>
   );
 }
