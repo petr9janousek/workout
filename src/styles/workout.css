@@ -231,6 +231,17 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .exercise-card .card-header h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .exercise-card .card-header .badge { margin-left: 0; }
 .pick-list.suggestions { flex: none; overflow: visible; }
+/* A superset: its two exercises in one frame, the cards a touch lighter */
+.superset { margin: 0 0 12px; padding: 8px 8px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--text) 4%, var(--bg)); }
+.superset-head { display: flex; align-items: center; gap: 6px; min-height: 32px; margin: 0 4px 6px 6px; font-size: var(--fs-sm); }
+.superset-head .small-link { margin-left: auto; padding: 4px 6px; }
+.superset-pick { max-height: 80vh; display: flex; flex-direction: column; }
+.superset-pick .pick-list { margin: 0 -16px 10px; border-top: 1px solid var(--border); }
+.superset-pick p.small { margin: 0 0 12px; }
+.superset-pick-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.superset-pick .hint-text { margin: 0 0 12px; }
+.superset .exercise-card { background: color-mix(in srgb, var(--text) 5%, var(--surface)); margin-bottom: 8px; }
+.superset .exercise-card:last-child { margin-bottom: 0; }
 /* Under the search: your exercises, the app's to add, Create; one scroll */
 .sheet-body { flex: 1; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom); }
 .sheet-body .pick-list { flex: none; overflow: visible; padding-bottom: 0; }
@@ -306,11 +317,25 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .rest-timer.turn { background: color-mix(in srgb, var(--person) 14%, var(--surface)); border-color: color-mix(in srgb, var(--person) 60%, transparent); }
 .turn-mark { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--person); color: #111315; font-weight: 800; font-size: var(--fs-lg); }
 .rest-timer.turn .rest-text span { white-space: normal; }
+/* After the first of a superset: which one is now, instead of a rest */
+.rest-timer.superset-now { background: var(--surface); animation: rest-fade 5s ease-in forwards; }
+.superset-mark { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) { .rest-timer.superset-now { animation: none; } }
 
 /* Notes per exercise per workout (ExerciseCard), and on the exercise's page */
+/* Under the sets: Add set, then Note, Swap and Superset (ExerciseCard) */
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; }
+.card-foot .btn-ghost { margin-top: 0; flex-shrink: 0; }
+.card-foot-actions { display: flex; align-items: center; margin-right: -8px; }
+.foot-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 8px;
+  background: none; border: 0; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
+}
+/* narrow phones: Note and Swap as icons only */
+@media (max-width: 379px) { .foot-btn .foot-label { display: none; } .foot-btn { padding: 0 7px; } }
 .note-btn { position: relative; }
-.note-btn.has-note::after { content: ''; position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.entry-note { display: grid; gap: 6px; margin: -2px 0 12px; }
+.note-btn.has-note::after { content: ''; position: absolute; top: 7px; left: 20px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.entry-note { display: grid; gap: 6px; margin: 4px 0 2px; }
 .entry-note p { margin: 0; }
 .entry-note textarea { width: 100%; font-size: 16px; padding: 10px 12px; resize: vertical; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .workout-notes ul { list-style: none; margin: 0; padding: 0; }

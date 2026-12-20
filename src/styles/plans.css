@@ -48,6 +48,24 @@
 .plan-item-name > .muted { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .plan-item-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .plan-item-tags .badge { margin-left: 0; }
+/* Supersets: a grey line along the pair, a chip on the line between them.
+   The Supersets switch shows a link chip between every two (DayEditor). */
+.section-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px; }
+.section-title-row .section-title { margin: 0; }
+.chip.small { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.chip.small.active { color: var(--accent-text); }
+.plan-item.in-superset, .superset-gap.joined { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--muted) 50%, transparent); }
+.plan-item:has(+ .superset-gap) { border-bottom: 0; }
+.superset-tip { margin: 0 0 10px; }
+.superset-tip svg { vertical-align: -2px; }
+.superset-gap { position: relative; height: 22px; display: flex; align-items: center; justify-content: center; }
+.superset-gap::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--border); }
+.superset-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: var(--fs-xs); font-weight: 600;
+}
+.superset-chip.on { border-color: color-mix(in srgb, var(--muted) 70%, transparent); color: var(--text); }
 .stepper { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .stepper button { width: 36px; height: 38px; background: none; border: 0; font-size: var(--fs-xl); color: var(--accent); }
 .stepper span { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -112,6 +112,7 @@ Other names work too; they just have no tips, and their muscles are guessed.
 | `sets` | yes | The sets, in order. |
 | `note` | no | Your note on this exercise in this workout; shown next time and listed on the exercise's page. |
 | `extra` | no | `true` for a "healthy extra" finisher from a plan. |
+| `superset` | no | The same short text on two entries next to each other: a superset (done back to back). |
 
 **Sets:**
 
@@ -127,7 +128,8 @@ Other names work too; they just have no tips, and their muscles are guessed.
 
 Converting notes:
 - **Warm-up sets** marked as such in another app: leave them out. There's no warm-up flag, so they would count towards records and totals.
-- **Dropsets, supersets, circuits:** just sets and entries in order. The same exercise can appear in several entries of one workout.
+- **Supersets:** the two entries next to each other, with the same `superset` text (any short text, different for each pair). Only pairs; for three or more, leave it out.
+- **Dropsets, circuits:** just sets and entries in order. The same exercise can appear in several entries of one workout.
 - **Distance or cardio inside a gym workout:** log it as an activity (below), or leave it out.
 - **Pounds:** convert to kg (× 0.4536) and round to the nearest 0.25.
 
@@ -163,7 +165,7 @@ Stored in the same `workouts` list, marked with `"kind": "activity"`:
 }
 ```
 
-Days have no weekday: the next day is the one after the last one done. `items[].sets` is the planned number of sets; `extra: true` marks a healthy extra. To make a plan the one shown on Home, set the `activePlanId` setting to its `id`.
+Days have no weekday: the next day is the one after the last one done. `items[].sets` is the planned number of sets; `extra: true` marks a healthy extra; `superset` works as in workouts. To make a plan the one shown on Home, set the `activePlanId` setting to its `id`.
 
 ## Settings
 

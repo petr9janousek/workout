@@ -30,12 +30,14 @@ const COLUMNS = {
 // earlier: every set of this exercise before this workout (for records).
 // onSwap: offer other exercises for the same muscles (machine taken).
 // onOpen: show how to do the exercise (the name becomes a button).
+// onSuperset: pick an exercise of this workout to do with it (supersets.js).
+// Under the sets: Add set, then Note (opens below), Swap and Superset.
 // swapNote: after a swap of a plan exercise, { from, onKeep } offers to keep
 // it in the plan, and { kept: true } says it's done.
 // lastNote: { date, note } from last time (lastNoteOf). The note icon opens
 // it and today's (entry.note); a dot on it
 // means there's one. All notes are on the exercise's page (notesOf).
-export default function ExerciseCard({ entry, exercise, last, lastNote, earlier = [], finished, onChange, onRemove, onSwap, onOpen, swapNote, onCheer = null, cheered = null }) {
+export default function ExerciseCard({ entry, exercise, last, lastNote, earlier = [], finished, onChange, onRemove, onSwap, onOpen, onSuperset, swapNote, onCheer = null, cheered = null }) {
   const { settings } = useData();
   const [dismissed, setDismissed] = useState(null); // id of a too-light set whose hint was closed
   const [noteOpen, setNoteOpen] = useState(false);
@@ -121,19 +123,6 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
           {entry.extra && <span className="badge info">Healthy extra</span>}
         </h3>
         <span className="card-header-actions">
-          <button
-            className={hasNote ? 'icon-btn subtle note-btn has-note' : 'icon-btn subtle note-btn'}
-            onClick={() => setNoteOpen(!noteOpen)}
-            aria-expanded={noteOpen}
-            aria-label={`Notes for ${name}`}
-          >
-            <Icon name="note" size={18} />
-          </button>
-          {onSwap && !finished && !entry.sets.some((s) => s.done) && (
-            <button className="icon-btn subtle swap-btn" onClick={onSwap} aria-label={`Swap ${name} for another exercise`} title="Swap">
-              <Icon name="swap" size={19} />
-            </button>
-          )}
           <button className="icon-btn subtle" onClick={onRemove} aria-label={`Remove ${name}`}>
             <Icon name="trash" size={18} />
           </button>
@@ -153,23 +142,6 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
             </>
           )}
         </p>
-      )}
-
-      {noteOpen && (
-        <div className="entry-note">
-          {lastNote && (
-            <p className="small">
-              <span className="muted">Last time ({formatDate(lastNote.date)}):</span> {lastNote.note}
-            </p>
-          )}
-          <textarea
-            rows={2}
-            value={entry.note || ''}
-            placeholder="Note for next time: seat, grip, how it felt…"
-            aria-label={`Today's note for ${name}`}
-            onChange={(e) => onChange((en) => ({ ...en, note: e.target.value }))}
-          />
-        </div>
       )}
 
       {exercise?.notes && <p className="exercise-notes-line">{exercise.notes}</p>}
@@ -226,9 +198,43 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
         </Suggestion>
       )}
 
-      <button className="btn btn-ghost" onClick={addSet}>
-        <Icon name="plus" size={16} /> Add set
-      </button>
+      <div className="card-foot">
+        <button className="btn btn-ghost" onClick={addSet}>
+          <Icon name="plus" size={16} /> Add set
+        </button>
+        <span className="card-foot-actions">
+          <button className={hasNote ? 'foot-btn note-btn has-note' : 'foot-btn note-btn'} onClick={() => setNoteOpen(!noteOpen)} aria-expanded={noteOpen} aria-label={`Notes for ${name}`}>
+            <Icon name="note" size={17} /> <span className="foot-label">Note</span>
+          </button>
+          {onSwap && !finished && !entry.sets.some((s) => s.done) && (
+            <button className="foot-btn swap-btn" onClick={onSwap} aria-label={`Swap ${name} for another exercise`}>
+              <Icon name="swap" size={17} /> <span className="foot-label">Swap</span>
+            </button>
+          )}
+          {onSuperset && (
+            <button className="foot-btn" onClick={onSuperset} aria-label={`Superset ${name} with another exercise`}>
+              <Icon name="link" size={17} /> Superset
+            </button>
+          )}
+        </span>
+      </div>
+
+      {noteOpen && (
+        <div className="entry-note">
+          {lastNote && (
+            <p className="small">
+              <span className="muted">Last time ({formatDate(lastNote.date)}):</span> {lastNote.note}
+            </p>
+          )}
+          <textarea
+            rows={2}
+            value={entry.note || ''}
+            placeholder="Note for next time: seat, grip, how it felt…"
+            aria-label={`Today's note for ${name}`}
+            onChange={(e) => onChange((en) => ({ ...en, note: e.target.value }))}
+          />
+        </div>
+      )}
     </section>
   );
 }

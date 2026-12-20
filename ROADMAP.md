@@ -14,10 +14,9 @@ Size: S = an evening, M = a few evenings, L = a week or more.
 8. **Travel mode:** today's plan with dumbbell or bodyweight swaps · M
 9. **A "rival" on your calendar:** one chosen friend's days on your own calendar and weeks chart, to see how you overlap · M
 10. **Bigger exercise library** (59 with how-tos now; common machines, cable and dumbbell versions) · M–L
-11. **Supersets** · M–L
-12. **Progress photos** (makes backups big) · L
-13. **TypeScript or type-checked JSDoc** · L
-14. **3D muscle figure** (low priority): a simple figure (head, hands and feet one piece each, under 20 bones) with the ~20 big muscles trained in a gym, roughly shaped; turn it around, tap a muscle to see what movement it makes and its exercises, and see an exercise's muscles light up. No animation, no anatomy model · L
+11. **Progress photos** (makes backups big) · L
+12. **TypeScript or type-checked JSDoc** · L
+13. **3D muscle figure** (low priority): a simple figure (head, hands and feet one piece each, under 20 bones) with the ~20 big muscles trained in a gym, roughly shaped; turn it around, tap a muscle to see what movement it makes and its exercises, and see an exercise's muscles light up. No animation, no anatomy model · L
 
 ## Ideas to decide
 - **Same exercise at the same time, training together on two phones:** when your friend is on an exercise that's later in your workout, offer to do it now together. Only for exercises where the order matters little (not moving a big lift to the end, where you'd be tired).

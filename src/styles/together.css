@@ -147,7 +147,7 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .cheer-set.done { filter: none; opacity: 1; background: color-mix(in srgb, var(--record) 20%, transparent); border-color: var(--record); }
 .cheer-set:active { transform: scale(0.9); }
 .read-only .card-header-actions,
-.read-only .exercise-card > .btn-ghost,
+.read-only .exercise-card > .card-foot,
 .read-only .exercise-card > .suggestion,
 .read-only .editor > .btn-secondary,
 .read-only .moves-skip,

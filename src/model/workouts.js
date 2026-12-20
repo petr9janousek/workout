@@ -13,10 +13,13 @@
 //   swappedFrom, swapKept: a swapped plan exercise, and whether it was kept in the plan (while it runs)
 //   note: your note on this exercise today (shown next time, see lastNoteOf; an
 //         exercise with a note but no sets done is kept when finishing)
+//   superset: the same short value on two entries next to each other, done
+//         back to back (supersets.js)
 
 import { newId } from './ids.js';
 import { isDoneSet, val, estimated1RM, withoutTarget } from './sets.js';
 import { round1 } from './format.js';
+import { tidy } from './supersets.js';
 
 
 // meta: optional { name, planId, dayId } when started from a plan day.
@@ -57,13 +60,13 @@ export const activeWorkout = (workouts) => workouts.find((w) => !w.finishedAt) |
 // (together; see together.js) and touchedAt are only for while it runs.
 export function finishWorkout({ movesDone, movesSkipped, turn, together, touchedAt, ...workout }, finishedAt = new Date().toISOString()) {
   const skipped = workout.entries.filter((e) => !e.extra).flatMap((e) => e.sets).filter((s) => !isDoneSet(s)).length;
-  const entries = workout.entries
+  const entries = tidy(workout.entries
     .map(({ suggestion, swappedFrom, swapKept, note, ...entry }) => ({
       ...entry,
       ...(note?.trim() ? { note: note.trim() } : {}),
       sets: entry.sets.filter(isDoneSet).map(withoutTarget),
     }))
-    .filter((e) => e.sets.length > 0 || e.note); // a skipped exercise stays for its note
+    .filter((e) => e.sets.length > 0 || e.note)); // a skipped exercise stays for its note
   return { workout: entries.some((e) => e.sets.length) ? { ...workout, entries, finishedAt } : null, skipped };
 }
 

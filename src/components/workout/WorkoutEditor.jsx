@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import ExercisePicker from './ExercisePicker.jsx';
 import ExerciseCard from './ExerciseCard.jsx';
 import Icon from '../ui/Icon.jsx';
+import { HintButton } from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { planEntry } from '../../model/progression.js';
 import { lastSession, lastNoteOf } from '../../model/workouts.js';
@@ -8,6 +10,7 @@ import { setsBefore } from '../../model/records.js';
 import { similarExercises } from '../../model/muscles.js';
 import { exerciseName } from '../../model/exercises.js';
 import { ask } from '../../components/ui/Dialog.jsx';
+import { groups, tidy, linkWith, unlink, partnerOf } from '../../model/supersets.js';
 
 // A new entry for `exercise` in this workout, planned from its history (see
 // planEntry). In a finished workout (fixing it), the sets count as done.
@@ -31,6 +34,9 @@ export function useNewEntry(workout) {
 // children: shown after Add exercise, before the notes (the stretches).
 // cheer: on a linked friend's page (together.js), { cheered: set ids, onCheer(set, exercise) }
 // for cheering their records.
+// Supersets (supersets.js) sit together in one frame. Superset under an
+// exercise asks which other exercise of the workout goes with it (that one
+// moves right after it); Unlink on the frame undoes it.
 export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker, onClosePicker, swapping, onOpenSwap, onCloseSwap, onOpenExercise, canOpen = () => true, keepSwap, cheer = null, children }) {
   const { workouts, exercises, exercisesById } = useData();
   const newEntry = useNewEntry(workout);
@@ -79,31 +85,62 @@ export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker
         ? `Remove ${name} from this workout?`
         : `Remove ${name} from today's workout?${workout.planId ? ' Your plan stays the same.' : ''}`;
     if (!(await ask(question, { ok: entry.extra ? 'Skip' : 'Remove', danger: !entry.extra }))) return;
-    update({ entries: workout.entries.filter((e) => e.id !== entry.id) });
+    update({ entries: tidy(workout.entries.filter((e) => e.id !== entry.id)) });
   }
+  const indexOf = (entry) => workout.entries.indexOf(entry);
+  const single = (entry) => partnerOf(workout.entries, indexOf(entry)) < 0;
+  const partnersFor = (entry) => workout.entries.filter((e) => e !== entry && single(e));
+  const canLink = (entry) => !finished && !cheer && single(entry) && partnersFor(entry).length > 0;
+  const [linking, setLinking] = useState(null); // the entry whose Superset was tapped
+  const [hint, setHint] = useState(false);
+  function linkTo(other) {
+    update({ entries: linkWith(workout.entries, indexOf(linking), indexOf(other)) });
+    setLinking(null);
+  }
+
+  const card = (entry) => (
+    <ExerciseCard
+      key={entry.id}
+      entry={entry}
+      exercise={exercisesById.get(entry.exerciseId)}
+      last={lastSession(workouts, entry.exerciseId, workout.startedAt)}
+      lastNote={lastNoteOf(workouts, entry.exerciseId, workout.startedAt)}
+      earlier={setsBefore(workouts, entry.exerciseId, workout.startedAt)}
+      finished={finished}
+      onChange={(change) => updateEntry(entry.id, change)}
+      onRemove={() => removeEntry(entry)}
+      onSwap={onOpenSwap && (() => onOpenSwap(entry.id))}
+      onOpen={onOpenExercise && canOpen(entry.exerciseId) ? () => onOpenExercise(entry.exerciseId) : null}
+      onSuperset={canLink(entry) ? () => setLinking(entry) : null}
+      swapNote={swapNote(entry)}
+      onCheer={cheer && ((set) => cheer.onCheer(set, exercisesById.get(entry.exerciseId)))}
+      cheered={cheer?.cheered}
+    />
+  );
 
   return (
     <div className="editor">
       {workout.entries.length === 0 && <p className="empty">Add your first exercise to get going.</p>}
 
-      {workout.entries.map((entry) => (
-        <ExerciseCard
-          key={entry.id}
-          entry={entry}
-          exercise={exercisesById.get(entry.exerciseId)}
-          last={lastSession(workouts, entry.exerciseId, workout.startedAt)}
-          lastNote={lastNoteOf(workouts, entry.exerciseId, workout.startedAt)}
-          earlier={setsBefore(workouts, entry.exerciseId, workout.startedAt)}
-          finished={finished}
-          onChange={(change) => updateEntry(entry.id, change)}
-          onRemove={() => removeEntry(entry)}
-          onSwap={onOpenSwap && (() => onOpenSwap(entry.id))}
-          onOpen={onOpenExercise && canOpen(entry.exerciseId) ? () => onOpenExercise(entry.exerciseId) : null}
-          swapNote={swapNote(entry)}
-          onCheer={cheer && ((set) => cheer.onCheer(set, exercisesById.get(entry.exerciseId)))}
-          cheered={cheer?.cheered}
-        />
-      ))}
+      {groups(workout.entries).map((g) =>
+        g.items.length === 1 ? (
+          card(g.items[0])
+        ) : (
+          <section key={g.items[0].id} className="superset" aria-label="Superset">
+            <header className="superset-head">
+              <Icon name="link" size={16} />
+              <strong>Superset</strong>
+              <span className="muted">· rest after both</span>
+              {!finished && !cheer && (
+                <button className="btn-text small-link" onClick={() => update({ entries: unlink(workout.entries, g.at) })}>
+                  Unlink
+                </button>
+              )}
+            </header>
+            {g.items.map(card)}
+          </section>
+        ),
+      )}
 
       <button className="btn btn-secondary btn-wide" onClick={onOpenPicker}>
         <Icon name="plus" size={18} /> Add exercise
@@ -115,6 +152,38 @@ export default function WorkoutEditor({ workout, onChange, picking, onOpenPicker
         <span>Notes</span>
         <textarea rows={2} placeholder="How did it feel?" value={workout.notes} onChange={(e) => update({ notes: e.target.value })} />
       </label>
+
+      {linking && (
+        <div className="dialog-backdrop" onClick={() => setLinking(null)}>
+          <div className="dialog card superset-pick" role="dialog" aria-modal="true" aria-label="Superset with" onClick={(e) => e.stopPropagation()}>
+            <div className="superset-pick-head">
+              <p>
+                <strong>{exerciseName(exercisesById.get(linking.exerciseId))}</strong> as a superset with:
+              </p>
+              <HintButton open={hint} onToggle={() => setHint(!hint)} about="supersets" />
+            </div>
+            {hint && (
+              <p className="hint-text">
+                A superset is two exercises done back to back: a set of one, straight away a set of the other, then
+                rest. It saves time, and works best for exercises of different muscles (biceps and triceps, chest and
+                back) that are close to each other in the gym.
+              </p>
+            )}
+            <ul className="pick-list">
+              {partnersFor(linking).map((e) => (
+                <li key={e.id}>
+                  <button className="pick-item" onClick={() => linkTo(e)}>
+                    <span>{exerciseName(exercisesById.get(e.exerciseId))}</span>
+                    <span className="muted small">{e.sets.length} sets</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="muted small">It moves right after it. You rest after both.</p>
+            <button className="btn btn-secondary btn-wide" onClick={() => setLinking(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
 
       {picking && <ExercisePicker onPick={addExercise} onClose={onClosePicker} />}
       {swapEntryNow && (
