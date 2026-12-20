@@ -147,6 +147,7 @@
 .fold-after { display: inline-flex; align-items: center; gap: 8px; }
 .fold-count { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .fold-card .card-title { margin-bottom: 0; }
+.fold-card .card-title + .hint-text { margin-top: 10px; } /* the "?" text, not touching the title row */
 .fold-body { margin-top: 6px; }
 .month-group:first-child .subhead { margin-top: 2px; }
 

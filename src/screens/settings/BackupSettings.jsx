@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../../data/DataProvider.jsx';
-import { readBackup } from '../../data/backup.js';
+import { readBackup, shareFile } from '../../data/backup.js';
+import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.js';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { isStoragePersisted } from '../../data/db.js';
 import { formatDate } from '../../model/format.js';
 import { ask } from '../../components/ui/Dialog.jsx';
 
-// Save all data to a file, or restore from one.
+// Save all data to a file, or restore from one. Progress photos have a file
+// of their own (big; restoring it adds them, it doesn't replace anything).
 export default function BackupSettings() {
   const { settings, actions } = useData();
   const saveBackup = useSaveBackup();
   const [message, setMessage] = useState('');
   const [persisted, setPersisted] = useState(null);
   const fileInput = useRef(null);
+  const photoInput = useRef(null);
+  const photoCount = usePhotoCount();
 
   useEffect(() => {
     isStoragePersisted().then(setPersisted);
@@ -32,6 +36,23 @@ export default function BackupSettings() {
       if (!(await ask(`Restore ${data.workouts.length} workouts from this backup? Everything currently in the app will be replaced.`, { ok: 'Restore', danger: true }))) return;
       await actions.restore(data);
       setMessage('Backup restored.');
+    } catch (err) {
+      setMessage(`Could not restore: ${err.message}`);
+    }
+  }
+
+  async function savePhotos() {
+    const date = new Date().toISOString().slice(0, 10);
+    await shareFile(await photosFile(await loadPhotos()), `workout-photos-${date}`, 'Progress photos');
+  }
+
+  async function restoreMorePhotos(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const added = await restorePhotos(await file.text());
+      setMessage(added ? `${added} photo${added === 1 ? '' : 's'} added.` : 'These photos are already here.');
     } catch (err) {
       setMessage(`Could not restore: ${err.message}`);
     }
@@ -57,6 +78,16 @@ export default function BackupSettings() {
         <button className="btn btn-secondary btn-wide" onClick={() => fileInput.current.click()}>Restore from backup</button>
       </div>
       <input ref={fileInput} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={restore} />
+
+      <h4 className="backup-photos-title">Progress photos</h4>
+      <p className="muted small">
+        Not in the backup above, they're big. {photoCount ? `${photoCount} on this phone.` : 'None on this phone.'}
+      </p>
+      <div className="actions">
+        {photoCount > 0 && <button className="btn btn-secondary btn-wide" onClick={savePhotos}>Save photos</button>}
+        <button className="btn btn-secondary btn-wide" onClick={() => photoInput.current.click()}>Restore photos</button>
+      </div>
+      <input ref={photoInput} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={restoreMorePhotos} />
       {message && <p className="message">{message}</p>}
 
     </section>
