@@ -8,6 +8,7 @@ The app's own code is the final word: `src/data/backup.js` (reading and writing)
 
 - JSON, UTF-8. The app saves it as `.txt` on phones (Android refuses to share `.json`) or `.json`; restoring accepts both.
 - **Restoring replaces everything in the app.** To add old workouts to what's already there, start from a fresh backup of the app, add the converted records to its lists, and restore that.
+- **Progress photos are not in it** (they're big). They have a file of their own (**Save photos** / **Restore photos**): `{ "app": "workout", "kind": "photos", "version": 1, "photos": [{ "id", "takenAt", "light", "image": "data:image/jpeg;base64,…" }] }`. Restoring it adds the photos that aren't there yet; nothing is replaced (`src/data/photos.js`).
 
 ```json
 {

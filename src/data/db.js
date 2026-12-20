@@ -5,12 +5,15 @@
 //   workouts   { id, startedAt, finishedAt, … }    see model/workouts.js
 //   plans      { id, name, days: [...] }           see model/plans.js
 //   settings   { key, value }                      see model/settings.js
+// and, apart from them (big, not in the normal backup or loaded at start):
+//   photos     { id, takenAt, image: Blob, adjust? } see data/photos.js
 //
 // All functions return Promises (IndexedDB is asynchronous).
 
 const DB_NAME = 'workout-app';
-const DB_VERSION = 2; // the database structure (2: plans); data changes are handled in migrations.js
+const DB_VERSION = 3; // the database structure (2: plans, 3: photos); data changes are handled in migrations.js
 const STORES = ['exercises', 'workouts', 'plans', 'settings'];
+export const PHOTOS = 'photos';
 
 let dbPromise = null;
 
@@ -20,7 +23,7 @@ function openDb() {
     // Runs the first time on a phone, and when DB_VERSION goes up: create missing stores.
     request.onupgradeneeded = () => {
       const db = request.result;
-      for (const store of STORES) {
+      for (const store of [...STORES, PHOTOS]) {
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: store === 'settings' ? 'key' : 'id' });
       }
     };
@@ -42,7 +45,8 @@ async function transaction(stores, mode, work) {
   });
 }
 
-const getAll = (store) => transaction(store, 'readonly', (tx) => tx.objectStore(store).getAll());
+export const getAll = (store) => transaction(store, 'readonly', (tx) => tx.objectStore(store).getAll());
+export const count = (store) => transaction(store, 'readonly', (tx) => tx.objectStore(store).count());
 export const put = (store, item) => transaction(store, 'readwrite', (tx) => tx.objectStore(store).put(item));
 export const remove = (store, id) => transaction(store, 'readwrite', (tx) => tx.objectStore(store).delete(id));
 

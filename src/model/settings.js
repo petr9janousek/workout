@@ -33,6 +33,8 @@ export const DEFAULT_SETTINGS = {
   warmUp: true, // the warm-up checklist at the start of a workout (warmup.js)
   stretching: 'off', // stretches at the end: 'off' | 'quick' | 'thorough' (warmup.js)
   toursSeen: [], // walkthroughs already shown: 'home', 'workout', 'progress' (Tour.jsx)
+  photoCamera: 'user', // progress photos: 'user' (front camera) | 'environment' (back)
+  photoTimer: 10, // progress photos: seconds before the photo is taken, 0 = none
 };
 
 export const WEIGHT_STEPS = ['auto', 1, 1.25, 2.5, 5];

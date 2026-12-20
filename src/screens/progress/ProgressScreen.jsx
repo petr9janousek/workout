@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import WorkoutDetail from './WorkoutDetail.jsx';
 import FriendProgress from './FriendProgress.jsx';
 import ExerciseList from './ExerciseList.jsx';
@@ -8,6 +9,8 @@ import ExercisePage from '../exercises/ExercisePage.jsx';
 import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import HabitCard from '../../components/charts/HabitCard.jsx';
 import BodyWeightCard from '../../components/charts/BodyWeightCard.jsx';
+import PhotosCard from '../../components/photos/PhotosCard.jsx';
+const PhotosPage = lazy(() => import('./PhotosPage.jsx')); // the camera too: loaded only when opened
 import SessionRow from '../../components/workout/SessionRow.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
 import TitleTabs from '../../components/ui/TitleTabs.jsx';
@@ -39,6 +42,7 @@ import { friendColor } from '../../model/together.js';
 // Addresses (after #/progress):
 //   workout/<id>[/edit[/add]]   one finished workout or activity
 //   exercise/<id>[/how|/edit…]  your progress on one exercise, linked to how to do it
+//   photos[/camera]             progress photos, and taking one
 export default function ProgressScreen({ path }) {
   const { workouts } = useData();
   const [first, id, mode, sheet] = path;
@@ -48,6 +52,12 @@ export default function ProgressScreen({ path }) {
     if (activity) return mode === 'edit' ? <ActivityForm key={id} activity={activity} /> : <ActivityDetail activity={activity} />;
     return <WorkoutDetail workoutId={id} editing={mode === 'edit'} picking={sheet === 'add'} />;
   }
+  if (first === 'photos')
+    return (
+      <Suspense fallback={null}>
+        <PhotosPage camera={id === 'camera'} />
+      </Suspense>
+    );
   if (first === 'exercise') return <ExercisePage key={id} prefix={['progress', 'exercise']} path={path.slice(1)} start="progress" backLabel="Progress" />;
   return <ProgressHome />;
 }
@@ -124,6 +134,7 @@ function MyProgress() {
       <HabitCard />
       <RecentRecords />
       {settings.trackBodyWeight && <BodyWeightCard />}
+      <PhotosCard />
       <MuscleCard
         id="week"
         title="Muscles: last 7 days"
