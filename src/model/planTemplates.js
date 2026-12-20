@@ -19,6 +19,10 @@
 // is chosen (type and muscles are guessed from the name).
 // Each item: [exercise name, number of sets]. Core and grip work come from
 // the optional healthy extras (extras.js), not from here.
+// Supersets (supersets.js) only for small exercises of different muscles near
+// the end (arms, shoulders, leg extension + curl), never the big lifts, and
+// not in the beginner plans: ...superset(item, item). Only new plans get them.
+const superset = (a, b) => [[...a, false, true], [...b, false, true]];
 
 export const PLAN_TEMPLATES = [
   // ---- 2 days ----
@@ -49,7 +53,7 @@ export const PLAN_TEMPLATES = [
     level: 'Beginner – intermediate',
     about: 'Two long days: everything that pushes (chest, shoulders, triceps, quads), then everything that pulls (back, biceps, hamstrings, glutes). Each muscle once a week with more sets.',
     days: [
-      ['Push', [['Squat', 4], ['Bench press', 4], ['Leg press', 4], ['Incline dumbbell press', 4], ['Overhead press', 2], ['Lateral raise', 3], ['Triceps pushdown', 2]]],
+      ['Push', [['Squat', 4], ['Bench press', 4], ['Leg press', 4], ['Incline dumbbell press', 4], ['Overhead press', 2], ...superset(['Lateral raise', 3], ['Triceps pushdown', 2])]],
       ['Pull', [['Romanian deadlift', 4], ['Pull-up', 4], ['Seated cable row', 4], ['Leg curl', 4], ['Hip thrust', 3], ['Dumbbell curl', 2]]],
     ],
   },
@@ -71,8 +75,8 @@ export const PLAN_TEMPLATES = [
     level: 'Beginner – intermediate',
     about: 'Pushing muscles, pulling muscles, then legs. Each muscle once a week with more sets per session.',
     days: [
-      ['Push', [['Bench press', 4], ['Incline dumbbell press', 4], ['Overhead press', 3], ['Lateral raise', 3], ['Triceps pushdown', 3]]],
-      ['Pull', [['Pull-up', 4], ['Barbell row', 3], ['Seated cable row', 3], ['Face pull', 3], ['Dumbbell curl', 3]]],
+      ['Push', [['Bench press', 4], ['Incline dumbbell press', 4], ['Overhead press', 3], ...superset(['Lateral raise', 3], ['Triceps pushdown', 3])]],
+      ['Pull', [['Pull-up', 4], ['Barbell row', 3], ['Seated cable row', 3], ...superset(['Face pull', 3], ['Dumbbell curl', 3])]],
       ['Legs', [['Squat', 4], ['Romanian deadlift', 4], ['Leg press', 4], ['Leg curl', 4], ['Calf raise', 3]]],
     ],
   },
@@ -98,7 +102,7 @@ export const PLAN_TEMPLATES = [
     about: 'Wide back and shoulders over a narrow waist: lots of lats and side shoulders, upper chest and arms, and just enough legs. The 3-day version of the 4-day V-taper.',
     days: [
       ['Back & chest', [['Pull-up', 3], ['Lat pulldown', 3], ['Incline bench press', 3], ['Incline dumbbell press', 2], ['Lateral raise', 3], ['Leg press', 3]]],
-      ['Shoulders & arms', [['Overhead press', 3], ['Lateral raise', 3], ['Cable lateral raise', 2], ['Barbell curl', 3], ['EZ bar skullcrusher', 3], ['Romanian deadlift', 3]]],
+      ['Shoulders & arms', [['Overhead press', 3], ['Lateral raise', 3], ['Cable lateral raise', 2], ...superset(['Barbell curl', 3], ['EZ bar skullcrusher', 3]), ['Romanian deadlift', 3]]],
       ['Back & chest', [['Underhand pulldown', 3], ['Seated cable row', 2], ['Wide-grip incline bench press', 3], ['Cable fly', 2], ['Machine lateral raise', 3], ['Leg curl', 2]]],
     ],
   },
@@ -109,9 +113,9 @@ export const PLAN_TEMPLATES = [
     level: 'Beginner – intermediate',
     about: 'Upper body and lower body on alternate days, each twice a week. A popular all-round split.',
     days: [
-      ['Upper A', [['Bench press', 4], ['Barbell row', 3], ['Overhead press', 2], ['Lat pulldown', 2], ['Dumbbell curl', 2], ['Triceps pushdown', 2]]],
-      ['Lower A', [['Squat', 3], ['Romanian deadlift', 3], ['Leg extension', 2], ['Leg curl', 2], ['Calf raise', 3]]],
-      ['Upper B', [['Incline dumbbell press', 4], ['Seated cable row', 2], ['Pull-up', 3], ['Lateral raise', 3], ['Hammer curl', 2], ['Overhead triceps extension', 2]]],
+      ['Upper A', [['Bench press', 4], ['Barbell row', 3], ['Overhead press', 2], ['Lat pulldown', 2], ...superset(['Dumbbell curl', 2], ['Triceps pushdown', 2])]],
+      ['Lower A', [['Squat', 3], ['Romanian deadlift', 3], ...superset(['Leg extension', 2], ['Leg curl', 2]), ['Calf raise', 3]]],
+      ['Upper B', [['Incline dumbbell press', 4], ['Seated cable row', 2], ['Pull-up', 3], ['Lateral raise', 3], ...superset(['Hammer curl', 2], ['Overhead triceps extension', 2])]],
       ['Lower B', [['Deadlift', 2], ['Bulgarian split squat', 3], ['Hip thrust', 2], ['Leg curl', 2], ['Calf raise', 3]]],
     ],
   },
@@ -123,9 +127,9 @@ export const PLAN_TEMPLATES = [
     about: 'Two leg days that put glutes and legs first, plus two lighter upper-body days to stay balanced.',
     days: [
       ['Glutes & hamstrings', [['Hip thrust', 4], ['Romanian deadlift', 4], ['Bulgarian split squat', 3], ['Leg curl', 4], ['Hip abduction', 2]]],
-      ['Upper A', [['Lat pulldown', 3], ['Incline dumbbell press', 4], ['Seated cable row', 3], ['Lateral raise', 3], ['Triceps pushdown', 2]]],
+      ['Upper A', [['Lat pulldown', 3], ['Incline dumbbell press', 4], ['Seated cable row', 3], ...superset(['Lateral raise', 3], ['Triceps pushdown', 2])]],
       ['Quads & glutes', [['Squat', 3], ['Leg press', 3], ['Lunge', 3], ['Leg extension', 3], ['Calf raise', 3]]],
-      ['Upper B', [['Overhead press', 3], ['Assisted pull-up', 3], ['Bench press', 4], ['Face pull', 3], ['Dumbbell curl', 2]]],
+      ['Upper B', [['Overhead press', 3], ['Assisted pull-up', 3], ['Bench press', 4], ...superset(['Face pull', 3], ['Dumbbell curl', 2])]],
     ],
   },
   {
@@ -137,7 +141,7 @@ export const PLAN_TEMPLATES = [
     about: 'Glutes and shoulders first, a strong back, and only light work for the thighs (no squats or leg press). Rounder glutes and shoulders make the waist look narrower between them.',
     days: [
       ['Glutes & back', [['Hip thrust', 4], ['Romanian deadlift', 3], ['Lat pulldown', 3], ['Seated cable row', 3], ['Hip abduction', 2]]],
-      ['Shoulders & arms', [['Dumbbell shoulder press', 3], ['Lateral raise', 4], ['Incline dumbbell press', 3], ['Face pull', 2], ['Dumbbell curl', 2], ['Triceps pushdown', 2]]],
+      ['Shoulders & arms', [['Dumbbell shoulder press', 3], ['Lateral raise', 4], ['Incline dumbbell press', 3], ['Face pull', 2], ...superset(['Dumbbell curl', 2], ['Triceps pushdown', 2])]],
       ['Glutes & hamstrings', [['Bulgarian split squat', 3], ['Glute kickback', 3], ['Cable pull-through', 3], ['Leg curl', 3], ['Hip abduction', 2]]],
       ['Upper & glutes', [['Assisted pull-up', 3], ['Cable lateral raise', 3], ['Push-up', 3], ['Cable fly', 2], ['Hip thrust', 3]]],
     ],
@@ -163,9 +167,9 @@ export const PLAN_TEMPLATES = [
     level: 'Intermediate',
     about: 'A five-day hybrid used in programs by evidence-based coaches such as Jeff Nippard: each muscle about twice a week.',
     days: [
-      ['Upper', [['Bench press', 3], ['Barbell row', 3], ['Overhead press', 2], ['Lat pulldown', 2], ['Dumbbell curl', 2], ['Triceps pushdown', 2]]],
-      ['Lower', [['Squat', 3], ['Romanian deadlift', 3], ['Leg extension', 2], ['Leg curl', 2], ['Calf raise', 3]]],
-      ['Push', [['Incline dumbbell press', 3], ['Dip', 2], ['Cable fly', 2], ['Lateral raise', 3], ['Overhead triceps extension', 2]]],
+      ['Upper', [['Bench press', 3], ['Barbell row', 3], ['Overhead press', 2], ['Lat pulldown', 2], ...superset(['Dumbbell curl', 2], ['Triceps pushdown', 2])]],
+      ['Lower', [['Squat', 3], ['Romanian deadlift', 3], ...superset(['Leg extension', 2], ['Leg curl', 2]), ['Calf raise', 3]]],
+      ['Push', [['Incline dumbbell press', 3], ['Dip', 2], ['Cable fly', 2], ...superset(['Lateral raise', 3], ['Overhead triceps extension', 2])]],
       ['Pull', [['Pull-up', 3], ['Seated cable row', 2], ['Face pull', 3], ['Hammer curl', 2], ['Dumbbell curl', 2]]],
       ['Legs', [['Bulgarian split squat', 3], ['Hip thrust', 2], ['Leg curl', 2], ['Leg press', 2], ['Calf raise', 3]]],
     ],
@@ -179,8 +183,8 @@ export const PLAN_TEMPLATES = [
       ['Chest', [['Bench press', 4], ['Incline dumbbell press', 3], ['Cable fly', 3]]],
       ['Back', [['Pull-up', 4], ['Barbell row', 3], ['Lat pulldown', 3], ['Face pull', 2]]],
       ['Shoulders', [['Overhead press', 3], ['Lateral raise', 4], ['Shrug', 3]]],
-      ['Legs', [['Squat', 4], ['Romanian deadlift', 4], ['Leg press', 3], ['Leg extension', 2], ['Leg curl', 4], ['Calf raise', 3]]],
-      ['Arms', [['Dumbbell curl', 3], ['Hammer curl', 3], ['Triceps pushdown', 3], ['Overhead triceps extension', 3]]],
+      ['Legs', [['Squat', 4], ['Romanian deadlift', 4], ['Leg press', 3], ...superset(['Leg extension', 2], ['Leg curl', 4]), ['Calf raise', 3]]],
+      ['Arms', [...superset(['Dumbbell curl', 3], ['Triceps pushdown', 3]), ...superset(['Hammer curl', 3], ['Overhead triceps extension', 3])]],
     ],
   },
   // ---- 6 days ----
@@ -190,11 +194,11 @@ export const PLAN_TEMPLATES = [
     level: 'Intermediate – advanced',
     about: 'Push, pull and legs twice a week with different exercises each time, in short sessions.',
     days: [
-      ['Push A', [['Bench press', 3], ['Overhead press', 2], ['Lateral raise', 2], ['Triceps pushdown', 2]]],
-      ['Pull A', [['Pull-up', 3], ['Barbell row', 2], ['Face pull', 2], ['Dumbbell curl', 2]]],
-      ['Legs A', [['Squat', 3], ['Romanian deadlift', 3], ['Leg extension', 2], ['Leg curl', 2], ['Calf raise', 3]]],
-      ['Push B', [['Incline dumbbell press', 3], ['Dip', 2], ['Cable fly', 2], ['Lateral raise', 2], ['Overhead triceps extension', 2]]],
-      ['Pull B', [['Lat pulldown', 3], ['Seated cable row', 2], ['Hammer curl', 2], ['Face pull', 2]]],
+      ['Push A', [['Bench press', 3], ['Overhead press', 2], ...superset(['Lateral raise', 2], ['Triceps pushdown', 2])]],
+      ['Pull A', [['Pull-up', 3], ['Barbell row', 2], ...superset(['Face pull', 2], ['Dumbbell curl', 2])]],
+      ['Legs A', [['Squat', 3], ['Romanian deadlift', 3], ...superset(['Leg extension', 2], ['Leg curl', 2]), ['Calf raise', 3]]],
+      ['Push B', [['Incline dumbbell press', 3], ['Dip', 2], ['Cable fly', 2], ...superset(['Lateral raise', 2], ['Overhead triceps extension', 2])]],
+      ['Pull B', [['Lat pulldown', 3], ['Seated cable row', 2], ...superset(['Hammer curl', 2], ['Face pull', 2])]],
       ['Legs B', [['Bulgarian split squat', 2], ['Hip thrust', 2], ['Leg curl', 3], ['Leg press', 2]]],
     ],
   },
@@ -206,10 +210,10 @@ export const PLAN_TEMPLATES = [
     about: 'Chest & back, shoulders & arms, legs, twice a week, as Arnold Schwarzenegger trained. Deliberately high volume, about 15–20 sets per muscle a week: for experienced lifters.',
     days: [
       ['Chest & back', [['Bench press', 4], ['Pull-up', 4], ['Incline dumbbell press', 3], ['Barbell row', 3], ['Cable fly', 2]]],
-      ['Shoulders & arms', [['Overhead press', 3], ['Lateral raise', 3], ['Dumbbell curl', 3], ['Triceps pushdown', 3], ['Face pull', 2]]],
-      ['Legs', [['Squat', 4], ['Romanian deadlift', 3], ['Leg extension', 3], ['Leg curl', 3], ['Calf raise', 4]]],
+      ['Shoulders & arms', [['Overhead press', 3], ['Lateral raise', 3], ...superset(['Dumbbell curl', 3], ['Triceps pushdown', 3]), ['Face pull', 2]]],
+      ['Legs', [['Squat', 4], ['Romanian deadlift', 3], ...superset(['Leg extension', 3], ['Leg curl', 3]), ['Calf raise', 4]]],
       ['Chest & back', [['Incline dumbbell press', 4], ['Lat pulldown', 4], ['Dip', 3], ['Seated cable row', 3], ['Cable fly', 2]]],
-      ['Shoulders & arms', [['Arnold press', 3], ['Lateral raise', 3], ['Hammer curl', 3], ['Overhead triceps extension', 3], ['Face pull', 2]]],
+      ['Shoulders & arms', [['Arnold press', 3], ['Lateral raise', 3], ...superset(['Hammer curl', 3], ['Overhead triceps extension', 3]), ['Face pull', 2]]],
       ['Legs', [['Deadlift', 3], ['Leg press', 3], ['Bulgarian split squat', 3], ['Leg curl', 3], ['Calf raise', 4]]],
     ],
   },

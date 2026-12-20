@@ -3,8 +3,10 @@
 //
 // A plan is a plain object, saved as one record in the database:
 //   { id, name, templateId, createdAt, days: [day, …] }
-//   day:  { id, name, items: [{ exerciseId, sets, extra? }] }
-//         sets = planned number of sets; extra = a healthy extra (extras.js)
+//   day:  { id, name, items: [{ exerciseId, sets, extra?, superset? }] }
+//         sets = planned number of sets; extra = a healthy extra (extras.js);
+//         superset = the same short value on two items next to each other
+//         (supersets.js)
 //
 // Days have no weekday on purpose: the next day is simply the one after the
 // last one you did, so a missed gym day never breaks the plan.
@@ -13,6 +15,7 @@ import { newId } from './ids.js';
 import { finishedWorkouts, createWorkout } from './workouts.js';
 import { planEntry } from './progression.js';
 import { muscleSets, addLoads } from './muscles.js';
+import { tidy, moveIn, partnerOf, groups } from './supersets.js';
 
 export const createDay = (name, items = []) => ({ id: newId(), name, items });
 
@@ -26,10 +29,23 @@ export function planFromTemplate(template, idForName) {
   const days = template.days.map(([name, items]) =>
     createDay(
       name,
-      items.map(([exerciseName, sets, extra]) => ({ exerciseId: idForName(exerciseName), sets, ...(extra ? { extra: true } : {}) })),
+      templateItems(items).map(({ name: exerciseName, ...item }) => ({ exerciseId: idForName(exerciseName), ...item })),
     ),
   );
   return createPlan(template.name, days, template.id);
+}
+
+// A template day's items ([exercise, sets, extra?, superset?], see
+// planTemplates.js) as { name, sets, extra?, superset? }: each two next to
+// each other marked as a superset become one pair.
+function templateItems(items) {
+  let open = -1; // the first of a pair still waiting for its second
+  const list = items.map(([name, sets, extra, superset], i) => {
+    const at = superset && open >= 0 ? open : i;
+    open = superset && open < 0 ? i : -1;
+    return { name, sets, ...(extra ? { extra: true } : {}), ...(superset ? { superset: `t${at}` } : {}) };
+  });
+  return tidy(list);
 }
 
 // The most recent finished workout that was a day of this plan.
@@ -57,10 +73,12 @@ export const totalSets = (day) => day.items.reduce((sum, item) => sum + item.set
 
 // About how long a session takes: each set ≈ 45 s of work plus your rest
 // time, extras ≈ 1½ min a set (short holds, little rest), plus ~5 min to
-// warm up. Rounded to 5 minutes.
+// warm up. A superset rests once per round (after both). Rounded to 5 minutes.
 //   warmUp: false leaves the warm-up out; moreMinutes: added (stretching)
 export function sessionMinutes(items, restSeconds = 120, { warmUp = true, moreMinutes = 0 } = {}) {
-  const minutes = items.reduce((sum, i) => sum + i.sets * (i.extra ? 1.5 : (45 + restSeconds) / 60), warmUp ? 5 : 0) + moreMinutes;
+  const time = (i) => i.sets * (i.extra ? 1.5 : (45 + restSeconds) / 60);
+  const pairTime = ([a, b]) => ((a.sets + b.sets) * 45 + Math.max(a.sets, b.sets) * restSeconds) / 60;
+  const minutes = groups(items).reduce((sum, g) => sum + (g.items.length === 2 ? pairTime(g.items) : time(g.items[0])), warmUp ? 5 : 0) + moreMinutes;
   return Math.round(minutes / 5) * 5;
 }
 
@@ -85,9 +103,9 @@ export function minutesLabel(days, restSeconds) {
   return lo === hi ? `~${lo}\u00a0min` : `~${lo}–${hi}\u00a0min`; // \u00a0: "min" never wraps alone
 }
 
-// Template days ([name, [[exercise, sets, extra?]]]) in the shape above.
+// Template days ([name, [[exercise, sets, extra?, superset?]]]) in the shape above.
 export const templateDays = (template) =>
-  template.days.map(([name, items]) => ({ name, items: items.map(([, sets, extra]) => ({ sets, extra })) }));
+  template.days.map(([name, items]) => ({ name, items: templateItems(items).map(({ sets, extra, superset }) => ({ sets, extra, superset })) }));
 
 // Today's workout for a plan day: each exercise with the planned number of
 // sets, filled from last time with the progression suggestion applied.
@@ -97,9 +115,9 @@ export function startPlanDay(plan, day, exercisesById, ctx, startedAt = new Date
     .filter((item) => exercisesById.has(item.exerciseId))
     .map((item) => {
       const entry = planEntry(exercisesById.get(item.exerciseId), { ...ctx, startedAt }, false, item.sets);
-      return item.extra ? { ...entry, extra: true } : entry;
+      return { ...entry, ...(item.extra ? { extra: true } : {}), ...(item.superset ? { superset: item.superset } : {}) };
     });
-  return createWorkout(entries, startedAt, { name: day.name, planId: plan.id, dayId: day.id });
+  return createWorkout(tidy(entries), startedAt, { name: day.name, planId: plan.id, dayId: day.id });
 }
 
 // Is an exercise used anywhere in these plans? (Then it can't be deleted.)
@@ -110,11 +128,14 @@ export const plansUsing = (plans, exerciseId) =>
 
 export const updateDay = (plan, dayId, change) => ({ ...plan, days: plan.days.map((d) => (d.id === dayId ? change(d) : d)) });
 
-// A new exercise goes before the healthy extras, which stay last as a finisher.
+// A new exercise goes before the healthy extras, which stay last as a finisher
+// (after a superset, not between its two).
 export function addItem(day, exerciseId, sets = 3) {
-  const at = day.items.findIndex((i) => i.extra);
+  let at = day.items.findIndex((i) => i.extra);
+  if (at === -1) at = day.items.length;
+  else if (partnerOf(day.items, at) === at - 1) at++;
   const items = [...day.items];
-  items.splice(at === -1 ? items.length : at, 0, { exerciseId, sets });
+  items.splice(at, 0, { exerciseId, sets });
   return { ...day, items };
 }
 
@@ -123,13 +144,10 @@ export const setItemSets = (day, index, sets) => ({
   items: day.items.map((item, i) => (i === index ? { ...item, sets: Math.max(1, Math.min(10, sets)) } : item)),
 });
 
-export const removeItem = (day, index) => ({ ...day, items: day.items.filter((_, i) => i !== index) });
+export const removeItem = (day, index) => ({ ...day, items: tidy(day.items.filter((_, i) => i !== index)) });
 
-// Move an item up (−1) or down (+1).
+// Move an item up (−1) or down (+1); a superset moves as one (moveIn).
 export function moveItem(day, index, by) {
-  const to = index + by;
-  if (to < 0 || to >= day.items.length) return day;
-  const items = [...day.items];
-  [items[index], items[to]] = [items[to], items[index]];
-  return { ...day, items };
+  const items = moveIn(day.items, index, by);
+  return items === day.items ? day : { ...day, items };
 }

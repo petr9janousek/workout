@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import BackButton from '../../components/ui/BackButton.jsx';
 import NotFound from '../../components/ui/NotFound.jsx';
 import BodyMap from '../../components/charts/BodyMap.jsx';
@@ -12,9 +12,13 @@ import { exerciseName, typeOf, typeTag, findExercises } from '../../model/exerci
 import { musclesOf, muscleLabel, muscleLine } from '../../model/muscles.js';
 import { restTarget } from '../../model/settings.js';
 import { ask } from '../../components/ui/Dialog.jsx';
+import { partnerOf, linkWithNext, unlink } from '../../model/supersets.js';
 
 // Planning one day of a plan: which exercises, in which order, how many sets.
 // No weights or reps here: those come from your history when you start the day.
+// Supersets: a line along the pair with a "Superset" chip between the two.
+// "Supersets" by the heading shows a link chip between every two exercises
+// (tap to link them, tap "Superset" to undo); "Done" hides them again.
 export default function DayEditor({ planId, dayId, picking }) {
   const { plans, exercises, exercisesById, settings, actions } = useData();
   const startWorkout = useStartWorkout();
@@ -22,6 +26,7 @@ export default function DayEditor({ planId, dayId, picking }) {
   const day = plan?.days.find((d) => d.id === dayId);
   const [name, setName] = useState(day?.name ?? '');
   const [muscle, setMuscle] = useState(null); // tapped on the body: show ideas for it
+  const [linking, setLinking] = useState(false); // the Supersets switch
 
   if (!day) {
     return <NotFound what="day" label="Plan" fallback={['plans', planId]} />;
@@ -58,19 +63,49 @@ export default function DayEditor({ planId, dayId, picking }) {
         </BodyMap>
       </section>
 
-      <h2 className="section-title">
-        Exercises{' '}
-        <span className="muted small">
-          · {dayLine(day, restTarget(settings), false)}
-        </span>
-      </h2>
+      <div className="section-title-row">
+        <h2 className="section-title">
+          Exercises{' '}
+          <span className="muted small">
+            · {dayLine(day, restTarget(settings), false)}
+          </span>
+        </h2>
+        {day.items.length > 1 && (
+          <button className={linking ? 'chip small active' : 'chip small'} onClick={() => setLinking(!linking)} aria-pressed={linking}>
+            <Icon name="link" size={15} /> {linking ? 'Done' : 'Supersets'}
+          </button>
+        )}
+      </div>
+      {linking && day.items.length > 1 && (
+        <p className="hint-text superset-tip">
+          Tap <Icon name="link" size={14} /> between two exercises to do them as a superset: back to back, resting after both.
+        </p>
+      )}
       {day.items.length === 0 && <p className="empty">Add the exercises for this day. Weights and reps come later, at the gym.</p>}
       <ul className="plan-items">
         {day.items.map((item, i) => {
           const exercise = exercisesById.get(item.exerciseId);
           const tag = typeTag(typeOf(exercise));
+          const paired = partnerOf(day.items, i) >= 0;
+          const withBefore = i > 0 && partnerOf(day.items, i) === i - 1;
           return (
-            <li key={`${item.exerciseId}-${i}`} className="plan-item">
+            <Fragment key={`${item.exerciseId}-${i}`}>
+            {i > 0 && (withBefore || linking) && (
+              <li className="superset-gap">
+                {!linking ? (
+                  <span className="superset-chip on"><Icon name="link" size={14} /> Superset</span>
+                ) : withBefore ? (
+                  <button className="superset-chip on" onClick={() => change((d) => ({ ...d, items: unlink(d.items, i) }))} aria-label={`Undo the superset of ${exerciseName(exercisesById.get(day.items[i - 1].exerciseId))} and ${exerciseName(exercise)}`}>
+                    <Icon name="link" size={14} /> Superset
+                  </button>
+                ) : (
+                  <button className="superset-chip" onClick={() => change((d) => ({ ...d, items: linkWithNext(d.items, i - 1) }))} aria-label={`Superset ${exerciseName(exercisesById.get(day.items[i - 1].exerciseId))} with ${exerciseName(exercise)}`}>
+                    <Icon name="link" size={14} />
+                  </button>
+                )}
+              </li>
+            )}
+            <li className={paired ? 'plan-item in-superset' : 'plan-item'}>
               <div className="plan-item-order">
                 <button className="icon-btn subtle small" disabled={i === 0} onClick={() => change((d) => moveItem(d, i, -1))} aria-label="Move up">
                   <Icon name="up" size={16} />
@@ -98,6 +133,7 @@ export default function DayEditor({ planId, dayId, picking }) {
                 <Icon name="close" size={16} />
               </button>
             </li>
+            </Fragment>
           );
         })}
       </ul>

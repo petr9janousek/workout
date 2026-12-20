@@ -21,6 +21,7 @@ import { createWorkout, createEntry, finishWorkout, recentSessions } from './wor
 import { startPlanDay } from './plans.js';
 import { createExercise, exercisesByName, typeOf } from './exercises.js';
 import { DEFAULT_SETTINGS } from './settings.js';
+import { otherWayRound, partnerOf } from './supersets.js';
 
 const FIELDS = ['weight', 'reps', 'time', 'rpe'];
 
@@ -85,6 +86,7 @@ export function makePass({ name, settings, exercisesById, workouts, plan = null,
         exercise: ids.indexOf(e.exerciseId),
         sets: e.sets.map((s) => setToWire(s, planned)),
         ...(e.extra ? { extra: true } : {}),
+        ...(e.superset ? { superset: e.superset } : {}),
         ...(e.suggestion ? { suggestion: suggestionToWire(e) } : {}),
       })),
     },
@@ -150,7 +152,7 @@ export function partnerFromPass(pass, now = new Date().toISOString()) {
       entries.filter((e) => idOf(e.exercise)).map((e) => {
         const suggestion = e.suggestion && { ...e.suggestion, sets: (e.suggestion.sets || e.sets).map((v) => wireValues(v)) };
         const entry = createEntry(idOf(e.exercise), e.sets.map(plannedSet), suggestion);
-        return e.extra ? { ...entry, extra: true } : entry;
+        return { ...entry, ...(e.extra ? { extra: true } : {}), ...(typeof e.superset === 'string' ? { superset: e.superset.slice(0, 12) } : {}) };
       }),
       now,
       name ? { name, planId, dayId } : {},
@@ -166,13 +168,16 @@ export const newPartner = (name, now) => partnerFromPass({ name }, now);
 
 // Someone who just joins your workout (no code needed): your exercises with
 // as many sets each, left empty for their own weights. They pick from your
-// exercises, so the names and how-to tips are the same.
+// exercises, so the names and how-to tips are the same. Supersets go the
+// other way round for them: they're on the second while you're on the first.
 export function joinYourWorkout(name, workout, now) {
   const partner = { ...newPartner(name, now), turns: true }; // same workout: you take turns (nextTurn)
-  const entries = workout.entries.map((e) => {
-    const entry = createEntry(e.exerciseId, emptySets(e.sets.length));
-    return e.extra ? { ...entry, extra: true } : entry;
-  });
+  const entries = otherWayRound(
+    workout.entries.map((e) => {
+      const entry = createEntry(e.exerciseId, emptySets(e.sets.length));
+      return { ...entry, ...(e.extra ? { extra: true } : {}), ...(e.superset ? { superset: e.superset } : {}) };
+    }),
+  );
   return { ...partner, workout: { ...partner.workout, entries, ...(workout.name ? { name: workout.name } : {}) } };
 }
 
@@ -218,6 +223,7 @@ export function handOver(partner, yourExercisesById, finishedAt = new Date().toI
         sets: e.sets.map((s) => setToWire(s)),
         ...(e.note ? { note: e.note } : {}),
         ...(e.extra ? { extra: true } : {}),
+        ...(e.superset ? { superset: e.superset } : {}),
       })),
     },
     exercises: ids.map((id) => exerciseToWire(known.get(id) || { name: 'Exercise' })),
@@ -239,7 +245,14 @@ export function importHandOver(data, exercises, workouts, plans = []) {
     id, startedAt, finishedAt, notes,
     entries: data.workout.entries
       .filter((e) => ids[e.exercise])
-      .map((e) => ({ id: newId(), exerciseId: ids[e.exercise], sets: e.sets.map(doneSet), ...(e.extra ? { extra: true } : {}), ...(e.note ? { note: String(e.note) } : {}) })),
+      .map((e) => ({
+        id: newId(),
+        exerciseId: ids[e.exercise],
+        sets: e.sets.map(doneSet),
+        ...(e.extra ? { extra: true } : {}),
+        ...(typeof e.superset === 'string' ? { superset: e.superset.slice(0, 12) } : {}),
+        ...(e.note ? { note: String(e.note) } : {}),
+      })),
     ...(name ? { name } : {}),
     ...(plan ? { planId, dayId } : {}),
   };
@@ -254,17 +267,21 @@ export function importHandOver(data, exercises, workouts, plans = []) {
 //             it matches across your and her exercises); label: as shown;
 //   at:       when the turn started (the screen switches pages on a new one).
 
-// The exercise of a set that became ticked between two versions of a
-// workout's entries, or null (nothing newly ticked; unticking doesn't count).
-export function newlyTicked(before, after) {
+// The entry (its index) with a set that became ticked between two versions
+// of a workout's entries, or -1 (nothing newly ticked; unticking doesn't count).
+function newlyTickedAt(before, after) {
   const wasDone = new Set(before.flatMap((e) => e.sets.filter((s) => s.done).map((s) => s.id)));
-  return after.find((e) => e.sets.some((s) => s.done && !wasDone.has(s.id)))?.exerciseId ?? null;
+  return after.findIndex((e) => e.sets.some((s) => s.done && !wasDone.has(s.id)));
 }
+
+// The exercise of that set, or null.
+export const newlyTicked = (before, after) => after[newlyTickedAt(before, after)]?.exerciseId ?? null;
 
 // One person's changed workout ('me' or a partner's id), put into the shared
 // workout. Doing the same workout, partners take turns (`turns`): a newly
 // ticked set by you or one of them makes it the next person's turn on that
-// exercise (workout.turn, see nextTurn).
+// exercise (workout.turn, see nextTurn). In a superset, it's the next
+// person's turn on either of its two (they do them the other way round).
 // nameOf(personId, exerciseId) → that person's name for the exercise.
 export function changeFor(workout, personId, changed, nameOf, at) {
   const partners = workout.partners || [];
@@ -272,27 +289,36 @@ export function changeFor(workout, personId, changed, nameOf, at) {
   const before = mine ? workout : partners.find((x) => x.id === personId).workout;
   const next = mine ? changed : { ...workout, partners: partners.map((x) => (x.id === personId ? { ...x, workout: changed } : x)) };
   const turnTakers = next.partners?.filter((x) => x.turns) || [];
-  const exerciseId = turnTakers.length && (mine || turnTakers.some((x) => x.id === personId)) ? newlyTicked(before.entries, changed.entries) : null;
-  if (!exerciseId) return next;
+  const tickedAt = turnTakers.length && (mine || turnTakers.some((x) => x.id === personId)) ? newlyTickedAt(before.entries, changed.entries) : -1;
+  if (tickedAt < 0) return next;
   const group = [{ id: 'me', entries: next.entries }, ...turnTakers.map((x) => ({ id: x.id, entries: x.workout.entries }))].map((g) => ({
     ...g,
     nameOf: (id) => nameOf(g.id, id),
   }));
-  const name = nameOf(personId, exerciseId);
-  return { ...next, turn: name ? nextTurn(group, personId, name, at) : null };
+  const names = [tickedAt, partnerOf(changed.entries, tickedAt)].filter((i) => i >= 0).map((i) => nameOf(personId, changed.entries[i].exerciseId));
+  return { ...next, turn: names[0] ? nextTurn(group, personId, names.filter(Boolean), at) : null };
 }
 
 // After `personId` ticked a set of `exerciseName`: whose turn is next, going
 // round people in order, among those with an unticked set of it; null when
 // nobody else has one (then it's just a normal rest).
+// A superset's two names (an array): their turn on the one of the two with
+// fewer sets done (the first of them in their order when it's even).
 // people: [{ id, entries, nameOf(exerciseId) }] in order, you first.
 export function nextTurn(people, personId, exerciseName, at = new Date().toISOString()) {
-  const name = exerciseName.toLowerCase();
+  const given = [exerciseName].flat();
+  const names = given.map((n) => n.toLowerCase());
   const start = people.findIndex((p) => p.id === personId);
+  const done = (e) => e.sets.filter((s) => s.done).length;
   for (let k = 1; k <= people.length; k++) {
     const p = people[(start + k) % people.length];
-    const left = p.entries.some((e) => p.nameOf(e.exerciseId)?.toLowerCase() === name && e.sets.some((s) => !s.done));
-    if (left && p.id !== personId) return { person: p.id, exercise: name, label: exerciseName, at };
+    if (p.id === personId) continue;
+    const left = p.entries.filter((e) => names.includes(p.nameOf(e.exerciseId)?.toLowerCase()) && e.sets.some((s) => !s.done));
+    const e = left.reduce((best, x) => (best && done(best) <= done(x) ? best : x), null);
+    if (e) {
+      const exercise = p.nameOf(e.exerciseId).toLowerCase();
+      return { person: p.id, exercise, label: given[names.indexOf(exercise)], at };
+    }
   }
   return null;
 }

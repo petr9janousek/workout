@@ -6,6 +6,9 @@ import { useKeyboardHeight } from '../../hooks/useKeyboardHeight.js';
 import { restTarget } from '../../model/settings.js';
 import { formatClock } from '../../model/format.js';
 import { partnerColor } from '../../model/partner.js';
+import { supersetNext } from '../../model/supersets.js';
+import { exerciseName } from '../../model/exercises.js';
+import Icon from '../ui/Icon.jsx';
 
 // After a ticked set: a small card above the tab bar with the rest left,
 // on every screen while the workout runs (it lives in App.jsx). It drains;
@@ -17,7 +20,10 @@ import { partnerColor } from '../../model/partner.js';
 // above it, so it stays in view while you type.
 // Taking turns with a training partner (workout.turn, see partner.js): the
 // card says whose turn it is ("Diana's turn", "Your turn") instead of a rest.
+// In a superset (supersets.js), after the first of the two there's no rest:
+// the card says which one is now for a few seconds, then goes away.
 const READY_MS = 3000; // how long "Ready" stays before it fades away
+const NOW_MS = 5000; // how long "Now: …" stays in a superset
 
 export default function RestTimer({ workout }) {
   const { settings, exercisesById } = useData();
@@ -35,16 +41,17 @@ export default function RestTimer({ workout }) {
   const rest = now - startedAt;
   const over = rest - goal;
   const onAdjust = (ms) => setExtra({ for: startedAt, ms: extraMs + ms });
+  const nextUp = entry && supersetNext(workout.entries, workout.entries.indexOf(entry)); // in a superset, no rest yet
 
   // A short buzz when the rest is over (Android; iPhones don't allow it).
   // Only right when it happens, not when reopening the workout later.
   const buzzedFor = useRef(0);
   useEffect(() => {
-    if (startedAt && over >= 0 && over < 5000 && buzzedFor.current !== startedAt) {
+    if (startedAt && !nextUp && over >= 0 && over < 5000 && buzzedFor.current !== startedAt) {
       buzzedFor.current = startedAt;
       navigator.vibrate?.(200);
     }
-  }, [startedAt, over]);
+  }, [startedAt, over, nextUp]);
 
   // Taking turns: whose turn it is instead of a rest (their set is your rest).
   const turn = workout.turn;
@@ -71,6 +78,21 @@ export default function RestTimer({ workout }) {
           </span>
           <HintButton open={hint} onToggle={() => setHint(!hint)} about="taking turns" />
         </div>
+      </div>
+    );
+  }
+
+  if (nextUp) {
+    if (rest > NOW_MS || hiddenFor === startedAt) return null;
+    return (
+      <div className="rest-timer superset-now" role="status" style={keyboard ? { bottom: keyboard + 8 } : {}}>
+        <button className="rest-main" onClick={() => setHiddenFor(startedAt)} aria-label="Hide">
+          <span className="superset-mark" aria-hidden="true"><Icon name="link" size={20} /></span>
+          <span className="rest-text">
+            <strong>Now: {exerciseName(exercisesById.get(nextUp.exerciseId))}</strong>
+            <span>Superset · rest after it</span>
+          </span>
+        </button>
       </div>
     );
   }

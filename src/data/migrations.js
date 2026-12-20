@@ -68,6 +68,7 @@ function migrateWorkout(workout) {
       sets: (entry.sets || []).map(migrateSet),
       suggestion: migrateSuggestion(entry.suggestion),
       ...(entry.extra ? { extra: true } : {}),
+      ...(typeof entry.superset === 'string' ? { superset: entry.superset } : {}),
       ...(entry.note ? { note: String(entry.note) } : {}),
     })),
   };
@@ -95,7 +96,15 @@ function migrateExercise(exercise) {
 function migratePlan(plan) {
   return {
     ...plan,
-    days: (plan.days || []).map((d) => ({ ...d, items: (d.items || []).map((i) => ({ exerciseId: i.exerciseId, sets: Number(i.sets) || 3, ...(i.extra ? { extra: true } : {}) })) })),
+    days: (plan.days || []).map((d) => ({
+      ...d,
+      items: (d.items || []).map((i) => ({
+        exerciseId: i.exerciseId,
+        sets: Number(i.sets) || 3,
+        ...(i.extra ? { extra: true } : {}),
+        ...(typeof i.superset === 'string' ? { superset: i.superset } : {}),
+      })),
+    })),
   };
 }
 

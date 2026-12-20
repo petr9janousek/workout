@@ -3,10 +3,11 @@
 // works on a phone that has never seen them. No workouts, no weights.
 //
 //   { app: 'workout', kind: 'plan', version: 1,
-//     plan: { name, days: [{ name, items: [{ name, type, muscles?, sets, extra? }] }] } }
+//     plan: { name, days: [{ name, items: [{ name, type, muscles?, sets, extra?, superset? }] }] } }
 
 import { exercisesByName, typeOf } from './exercises.js';
 import { createDay, createPlan } from './plans.js';
+import { tidy } from './supersets.js';
 
 export function planToFile(plan, exercisesById) {
   return {
@@ -17,8 +18,7 @@ export function planToFile(plan, exercisesById) {
       name: plan.name,
       days: plan.days.map((day) => ({
         name: day.name,
-        items: day.items
-          .filter((item) => exercisesById.has(item.exerciseId))
+        items: tidy(day.items.filter((item) => exercisesById.has(item.exerciseId)))
           .map((item) => {
             const e = exercisesById.get(item.exerciseId);
             return {
@@ -27,6 +27,7 @@ export function planToFile(plan, exercisesById) {
               ...(e.muscles ? { muscles: e.muscles } : {}),
               sets: item.sets,
               ...(item.extra ? { extra: true } : {}),
+              ...(item.superset ? { superset: item.superset } : {}),
             };
           }),
       })),
@@ -62,7 +63,17 @@ export function planFromFile(filePlan, exercises, plans = []) {
   const { findOrCreate, created } = exercisesByName(exercises);
   const idFor = (item) => findOrCreate(item).id;
   const days = filePlan.days.map((d) =>
-    createDay(d.name, d.items.map((i) => ({ exerciseId: idFor(i), sets: Math.min(10, Math.round(i.sets)), ...(i.extra ? { extra: true } : {}) }))),
+    createDay(
+      d.name,
+      tidy(
+        d.items.map((i) => ({
+          exerciseId: idFor(i),
+          sets: Math.min(10, Math.round(i.sets)),
+          ...(i.extra ? { extra: true } : {}),
+          ...(typeof i.superset === 'string' ? { superset: i.superset.slice(0, 12) } : {}),
+        })),
+      ),
+    ),
   );
   const names = new Set(plans.map((p) => p.name));
   let name = filePlan.name;
