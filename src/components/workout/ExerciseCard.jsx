@@ -52,7 +52,7 @@ export default function ExerciseCard({ entry, exercise, last, lastNote, earlier 
     ...columns.map((c) => (c.signed ? 'minmax(0, 1.4fr)' : 'minmax(0, 1fr)')),
     ...(settings.trackRpe ? ['minmax(0, 0.8fr)'] : []),
     '44px',
-    '28px',
+    onCheer ? '36px' : '28px', // 🎉 on a friend's page needs a little more than ✕
   ].join(' ');
 
   const setSets = (change) => onChange((e) => ({ ...e, sets: change(e.sets) }));

@@ -7,9 +7,10 @@
 //   assisted ±:     a better load (less assistance or more added weight),
 //                   or more reps at your best load
 //
-// Earlier sets of the same workout count too, so repeating a record on the
-// next set doesn't give a second trophy. The first time you do an exercise
-// there's nothing to beat, so no records.
+// One trophy per exercise in a workout: the best of its record sets (a
+// better set later moves it there), so a little more each set doesn't make
+// three. The first time you do an exercise there's nothing to beat, so no
+// records.
 
 import { estimated1RM, isDoneSet, val } from './sets.js';
 import { recentSessions, finishedWorkouts } from './workouts.js';
@@ -42,16 +43,25 @@ function beats(set, best, type) {
   return weight > best.weight || estimated1RM(set) > best.oneRM + 0.01;
 }
 
-// Ids of the record sets in a list of sets (in order), given all earlier sets.
+// How strong a set is, to pick the best of several records: [main, then].
+function strength(set, type) {
+  if (type === 'time') return [val(set.time), 0];
+  if (type === 'reps') return [val(set.reps), 0];
+  if (type === 'assisted') return [val(set.weight), val(set.reps)];
+  return [estimated1RM(set), val(set.weight)];
+}
+const stronger = (a, b, type) => {
+  const [x, y] = [strength(a, type), strength(b, type)];
+  return x[0] > y[0] || (x[0] === y[0] && x[1] > y[1]);
+};
+
+// The id of the record set in a list of sets (the best one, see above),
+// given all earlier sets: a Set with one id, or empty.
 export function recordSetIds(sets, earlierSets, type) {
-  const ids = new Set();
-  if (!earlierSets.length) return ids;
-  let best = bestOf(earlierSets);
-  for (const set of sets.filter(isDoneSet)) {
-    if (beats(set, best, type)) ids.add(set.id);
-    best = addToBest(best, set);
-  }
-  return ids;
+  if (!earlierSets.length) return new Set();
+  const best = bestOf(earlierSets);
+  const top = sets.filter((s) => isDoneSet(s) && beats(s, best, type)).reduce((a, s) => (a && !stronger(s, a, type) ? a : s), null);
+  return new Set(top ? [top.id] : []);
 }
 
 // Every set of an exercise in finished workouts that started before `beforeIso`.

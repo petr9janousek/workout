@@ -141,10 +141,10 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* …and in its place, on a record set: 🎉 to cheer it (SetRow) */
 .cheer-set {
   justify-self: center; display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: 50%; font-size: var(--fs-base); cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--record) 45%, transparent); filter: grayscale(0.4); opacity: 0.85;
+  width: 36px; height: 40px; font-size: var(--fs-base); cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
-.cheer-set.done { filter: none; opacity: 1; background: color-mix(in srgb, var(--record) 20%, transparent); border-color: var(--record); }
+.cheer-set.done { background: color-mix(in srgb, var(--record) 20%, var(--surface-2)); border-color: var(--record); }
 .cheer-set:active { transform: scale(0.9); }
 .read-only .card-header-actions,
 .read-only .exercise-card > .card-foot,

@@ -24,9 +24,12 @@ describe('Personal records', () => {
     expect(ids([set(60, 8), set(55, 8)], before)).toEqual([]);
   });
 
-  it('repeating a record on the next set gives only one trophy; beating it again gives another', () => {
+  it('one trophy per exercise in a workout: the best of the record sets', () => {
     const a = set(60, 9), b = set(60, 9), c = set(60, 10);
-    expect(ids([a, b, c], before)).toEqual([a.id, c.id]);
+    expect(ids([a, b, c], before)).toEqual([c.id]);
+    expect(ids([a, b], before)).toEqual([a.id]); // the same twice: the first
+    const heavy = set(65, 3), many = set(60, 12); // heavier, but less strong than 60 × 12
+    expect(ids([heavy, many], before)).toEqual([many.id]);
   });
 
   it('sets not ticked as done never count', () => {

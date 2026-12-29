@@ -28,7 +28,7 @@
   --radius: 14px; /* cards, sheets, notices */
   --radius-sm: 10px; /* buttons, inputs, tiles, blocks inside a card */
   --warning: #f5b14c;
-  --record: var(--record); /* gold: records only */
+  --record: #f7c948; /* gold: records only */
   /* Training together: each person's stripe (you are --accent) */
   --person-2: #b197fc;
   --person-3: #f472b6;
