@@ -63,7 +63,9 @@ export function saveFile(data, name, title) {
   return Promise.resolve(true);
 }
 
-export const backupName = () => `workout-backup-${new Date().toISOString().slice(0, 10)}`;
+// File names with today's date: workout-backup-2026-12-30.
+export const datedName = (name) => `${name}-${new Date().toISOString().slice(0, 10)}`;
+export const backupName = () => datedName('workout-backup');
 
 // Sending a file somewhere (to a friend, Messenger, mail…): the share sheet
 // where available, otherwise a normal download. Resolves to false if the

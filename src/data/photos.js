@@ -7,44 +7,40 @@
 //   await addPhoto(blob); await updatePhoto(id, { adjust }); await deletePhoto(id);
 //   urlOf(photo) → an address for <img src>
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
+import { createStore } from '../hooks/store.js';
 import { getAll, put, remove, count, PHOTOS } from './db.js';
 import { byDate, cleanAdjust } from '../model/photos.js';
 import { newId } from '../model/ids.js';
 
-let photos = null; // loaded on first use
-let photoCount = null;
-const listeners = new Set();
+const photos = createStore(null); // the list, loaded on first use
+const photoCount = createStore(null);
 const urls = new Map(); // photo id → object URL
-const changed = () => listeners.forEach((l) => l());
-const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
 
 async function reload() {
-  photos = byDate(await getAll(PHOTOS));
-  photoCount = photos.length;
-  changed();
+  const list = byDate(await getAll(PHOTOS));
+  photos.set(list);
+  photoCount.set(list.length);
 }
 
 export function usePhotos() {
-  const list = useSyncExternalStore(subscribe, () => photos);
   useEffect(() => {
-    if (!photos) reload();
+    if (!photos.get()) reload();
   }, []);
-  return list;
+  return photos.use();
 }
 
 export function usePhotoCount() {
-  const n = useSyncExternalStore(subscribe, () => photoCount);
   useEffect(() => {
-    if (photoCount === null) count(PHOTOS).then((c) => ((photoCount = c), changed()));
+    if (photoCount.get() === null) count(PHOTOS).then(photoCount.set);
   }, []);
-  return n;
+  return photoCount.use();
 }
 
 // All of them now (e.g. to save them to a file).
 export async function loadPhotos() {
-  if (!photos) await reload();
-  return photos;
+  if (!photos.get()) await reload();
+  return photos.get();
 }
 
 export function urlOf(photo) {

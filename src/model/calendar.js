@@ -69,9 +69,6 @@ export function monthGrid(year, month) {
   return weeks;
 }
 
-// The 7 days of the week containing `now`, Monday first.
-export const thisWeek = (now = new Date()) => Array.from({ length: 7 }, (_, i) => addDays(weekStart(now), i));
-
 // Active days per week for the last `count` weeks, oldest first:
 // [{ start: Date, days: 3 }, …]. Two workouts on one day count as one day.
 export function weeklyCounts(workouts, count = 12, now = new Date()) {

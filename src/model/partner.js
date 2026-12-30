@@ -269,13 +269,11 @@ export function importHandOver(data, exercises, workouts, plans = []) {
 
 // The entry (its index) with a set that became ticked between two versions
 // of a workout's entries, or -1 (nothing newly ticked; unticking doesn't count).
-function newlyTickedAt(before, after) {
+export function newlyTickedAt(before, after) {
   const wasDone = new Set(before.flatMap((e) => e.sets.filter((s) => s.done).map((s) => s.id)));
   return after.findIndex((e) => e.sets.some((s) => s.done && !wasDone.has(s.id)));
 }
 
-// The exercise of that set, or null.
-export const newlyTicked = (before, after) => after[newlyTickedAt(before, after)]?.exerciseId ?? null;
 
 // One person's changed workout ('me' or a partner's id), put into the shared
 // workout. Doing the same workout, partners take turns (`turns`): a newly

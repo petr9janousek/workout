@@ -8,7 +8,7 @@ import { createBackup, readBackup } from '../../data/backup.js';
 import { newCode, cleanCode, saveCopy, listCopies, openCopy, forget } from '../../data/vault.js';
 import { useAutoBackupStatus, backUpNow } from '../../hooks/useAutoBackup.js';
 import { formatDate, formatTime } from '../../model/format.js';
-import { go, back } from '../../hooks/useRoute.js';
+import { back } from '../../hooks/useRoute.js';
 
 // Backups on the relay, opened only by a recovery code (data/vault.js). Loaded
 // only when Settings → Backup shows them.
@@ -257,6 +257,3 @@ export function MoveScreen() {
     </div>
   );
 }
-
-export const openRestore = () => go('settings', 'restore');
-export const openMove = () => go('settings', 'move');

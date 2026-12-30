@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useData } from '../../data/DataProvider.jsx';
-import { readBackup, saveFile, savesByDownload } from '../../data/backup.js';
+import { readBackup, saveFile, savesByDownload, datedName } from '../../data/backup.js';
 import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.js';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { isStoragePersisted } from '../../data/db.js';
@@ -48,8 +48,7 @@ export default function BackupSettings() {
   }
 
   async function savePhotos() {
-    const date = new Date().toISOString().slice(0, 10);
-    await saveFile(await photosFile(await loadPhotos()), `workout-photos-${date}`, 'Progress photos');
+    await saveFile(await photosFile(await loadPhotos()), datedName('workout-photos'), 'Progress photos');
   }
 
   async function restoreMorePhotos(event) {

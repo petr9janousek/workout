@@ -2,7 +2,7 @@
 // your phone and handing the workout over to hers.
 
 import { describe, it, expect } from 'vitest';
-import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, closeWorkout, importHandOver, setToWire, newlyTicked, nextTurn, changeFor } from './partner.js';
+import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, closeWorkout, importHandOver, setToWire, newlyTickedAt, nextTurn, changeFor } from './partner.js';
 import { pack, unpack } from '../data/transfer.js';
 import { createExercise, indexById } from './exercises.js';
 import { createDay, createPlan, startPlanDay } from './plans.js';
@@ -171,8 +171,8 @@ describe('taking turns', () => {
 
   it('notices a newly ticked set, not an untick', () => {
     const before = [{ exerciseId: 'b', sets: [set(false, 1)] }];
-    expect(newlyTicked(before, [{ exerciseId: 'b', sets: [set(true, 1)] }])).toBe('b');
-    expect(newlyTicked([{ exerciseId: 'b', sets: [set(true, 1)] }], before)).toBe(null);
+    expect(newlyTickedAt(before, [{ exerciseId: 'a', sets: [] }, { exerciseId: 'b', sets: [set(true, 1)] }])).toBe(1);
+    expect(newlyTickedAt([{ exerciseId: 'b', sets: [set(true, 1)] }], before)).toBe(-1);
   });
 
   it('passes to the next person with sets left of the same exercise (by name)', () => {

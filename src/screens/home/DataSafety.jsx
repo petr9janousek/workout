@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { createStore } from '../../hooks/store.js';
 import { useData } from '../../data/DataProvider.jsx';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { backupDue } from '../../data/backup.js';
@@ -22,18 +23,12 @@ const isIos = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const installed = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
 
 // Chrome's install prompt arrives once, early, so it's caught when this file loads.
-let installPrompt = null;
-const watchers = new Set();
-const changed = () => watchers.forEach((f) => f());
+const installPrompt = createStore(null);
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault(); // our card offers it instead of Chrome's own bar
-  installPrompt = e;
-  changed();
+  installPrompt.set(e);
 });
-window.addEventListener('appinstalled', () => {
-  installPrompt = null;
-  changed();
-});
+window.addEventListener('appinstalled', () => installPrompt.set(null));
 
 const putOffFor = (iso, days) => Boolean(iso) && Date.now() - Date.parse(iso) < days * DAY;
 const putOffUntilWorkout = (iso, finished) => Boolean(iso) && !finished.some((w) => w.finishedAt > iso);
@@ -52,26 +47,20 @@ export default function DataSafety() {
 }
 
 function InstallCard({ onLater }) {
-  const [, update] = useState(0);
-  useEffect(() => {
-    const f = () => update((n) => n + 1);
-    watchers.add(f);
-    return () => watchers.delete(f);
-  }, []);
+  const prompt = installPrompt.use();
 
   const install = async () => {
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    installPrompt = null;
-    changed();
+    prompt.prompt();
+    await prompt.userChoice;
+    installPrompt.set(null);
   };
 
   const text = isIos()
     ? 'Safari might delete it after 7 days of inactivity. In Safari, tap Share, then Add to Home Screen.'
-    : installPrompt
+    : prompt
       ? 'The browser might clear it when the phone runs low on space.'
       : 'The browser might clear it when the phone runs low on space. In the browser menu, tap Install app or Add to Home screen.';
-  return <Nudge title="Install the app to keep your data." text={text} action={installPrompt && 'Install'} onAction={install} onLater={onLater} />;
+  return <Nudge title="Install the app to keep your data." text={text} action={prompt && 'Install'} onAction={install} onLater={onLater} />;
 }
 
 function BackupCard({ lastBackup, onLater }) {

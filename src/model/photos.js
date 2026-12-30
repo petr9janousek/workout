@@ -2,6 +2,8 @@
 // in components/photos and data/photos.js).
 //   photo: { id, takenAt, image: Blob, adjust? }
 
+import { DAY } from './calendar.js';
+
 export const PHOTOS_HINT =
   'Only on this phone, never shared. Take one every few weeks, in the same spot, light and time of day: then changes show that the mirror misses. Back them up in Settings → Backup (separately: photos are big).';
 
@@ -30,7 +32,7 @@ export const byDate = (photos) => [...photos].sort((a, b) => a.takenAt.localeCom
 // "Week 6" for a photo, counted from the first one ("First" for that one).
 export function weekLabel(photo, first) {
   if (!first || photo.id === first.id) return 'First';
-  const weeks = Math.round((Date.parse(photo.takenAt) - Date.parse(first.takenAt)) / (7 * 86400000));
+  const weeks = Math.round((Date.parse(photo.takenAt) - Date.parse(first.takenAt)) / (7 * DAY));
   return weeks < 1 ? 'Same week' : `Week ${weeks}`;
 }
 
@@ -41,7 +43,7 @@ export function weightNear(photo, bodyWeights = []) {
   let best = null;
   for (const entry of bodyWeights) {
     const gap = Math.abs(Date.parse(entry.date) - day);
-    if (gap <= 3 * 86400000 && (!best || gap < best.gap)) best = { gap, weight: entry.weight };
+    if (gap <= 3 * DAY && (!best || gap < best.gap)) best = { gap, weight: entry.weight };
   }
   return best?.weight ?? null;
 }

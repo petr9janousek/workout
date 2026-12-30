@@ -155,6 +155,8 @@ src/
     useNow.js              The current time, ticking (timers)
     useRemembered.js       State remembered on this phone between visits (e.g. folded cards; local.js)
     useSessionState.js     State that outlives its screen until the app closes (whose page a workout shows, the stopwatch)
+    store.js               createStore: a value outside React that screens follow (the open dialog, photos, the backup status)
+    useAutoBackup.js       Automatic backup: a locked copy to the relay after changes (vault.js)
     useSaveBackup.js       Save a backup file (used by Settings and the reminder on Home)
     useStartWorkout.js     Start a workout from another screen (plan day, repeat); one at a time
     useWakeLock.js         Keep the screen on during a workout

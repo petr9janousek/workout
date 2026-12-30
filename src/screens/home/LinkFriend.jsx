@@ -12,6 +12,7 @@ import { back, TAB_LABELS } from '../../hooks/useRoute.js';
 import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.js';
 import { DAY } from '../../model/calendar.js';
 import { shareFile } from '../../data/backup.js';
+import NameStep from './NameStep.jsx';
 
 // Linking a friend for training together on two phones (together.js), once:
 // one phone shows its code, the other scans it, and both remember each other.
@@ -21,7 +22,6 @@ export default function LinkFriend({ from = 'home' }) {
   const { settings, actions } = useData();
   const [mode, setMode] = useState('code'); // 'code' | 'scan'
   const [linked, setLinked] = useState(null); // the friend just linked
-  const [name, setName] = useState(settings.name);
 
   function keep(friend) {
     friend = { ...friend, sentName: settings.name, color: freeColor(settings.linkedFriends) }; // the link sent your name
@@ -38,14 +38,7 @@ export default function LinkFriend({ from = 'home' }) {
       <p className="muted small">You also see a few of each other's progress numbers in Progress (this week, streak, records). Each of you can turn that off in Settings → Friends.</p>
 
       {!settings.name ? (
-        <section className="card welcome-step">
-          <h3>Your name first</h3>
-          <p className="muted small">So your friend's phone shows who you are. You only do this once.</p>
-          <input className="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name or nickname" aria-label="Your name" />
-          <button className="btn btn-primary btn-wide" disabled={!name.trim()} onClick={() => actions.setSetting('name', name.trim())}>
-            Continue
-          </button>
-        </section>
+        <NameStep why="So your friend's phone shows who you are." />
       ) : linked ? (
         <section className="card link-done">
           <span className="link-done-icon"><Icon name="check" size={28} /></span>

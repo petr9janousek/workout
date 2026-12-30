@@ -1,4 +1,5 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
+import { createStore } from '../../hooks/store.js';
 
 // The app's own yes/no question and notice, in place of the browser's
 // confirm() and alert(). iPhones' Safari sometimes stops showing those (after
@@ -8,16 +9,11 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 //   await tell('Finish or discard the workout in progress first.');
 // One at a time; <DialogHost /> (in App.jsx) shows it.
 
-let current = null; // { message, ok, cancel, danger, resolve }
-const listeners = new Set();
-const set = (next) => {
-  current = next;
-  listeners.forEach((l) => l());
-};
+const open = createStore(null); // { message, ok, cancel, danger, resolve }
 
 export function ask(message, { ok = 'OK', cancel = 'Cancel', danger = false } = {}) {
-  current?.resolve(false); // a newer question replaces an open one
-  return new Promise((resolve) => set({ message, ok, cancel, danger, resolve }));
+  open.get()?.resolve(false); // a newer question replaces an open one
+  return new Promise((resolve) => open.set({ message, ok, cancel, danger, resolve }));
 }
 
 export function tell(message) {
@@ -25,15 +21,12 @@ export function tell(message) {
 }
 
 export function DialogHost() {
-  const dialog = useSyncExternalStore(
-    (l) => (listeners.add(l), () => listeners.delete(l)),
-    () => current,
-  );
+  const dialog = open.use();
   const box = useRef(null);
   useEffect(() => box.current?.focus(), [dialog]); // for screen readers and keyboards, without a ring on a button
   if (!dialog) return null;
   const answer = (yes) => {
-    set(null);
+    open.set(null);
     dialog.resolve(yes);
   };
   return (

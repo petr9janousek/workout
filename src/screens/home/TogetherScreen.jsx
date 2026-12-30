@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import BackButton from '../../components/ui/BackButton.jsx';
 import QrCode from '../../components/ui/QrCode.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { shareFile } from '../../data/backup.js';
+import NameStep from './NameStep.jsx';
 import { openTab, TAB_LABELS } from '../../hooks/useRoute.js';
 import { makePass } from '../../model/partner.js';
 import LinkFriend from './LinkFriend.jsx';
@@ -25,9 +26,8 @@ export default function TogetherScreen({ path = [], from = 'home' }) {
 }
 
 function ShowCode({ dayId, from }) {
-  const { settings, activePlan, workouts, exercisesById, actions } = useData();
+  const { settings, activePlan, workouts, exercisesById } = useData();
   const day = activePlan?.days.find((d) => d.id === dayId) || null;
-  const [name, setName] = useState(settings.name);
   // Made again only when the data changes (a new code would be drawn too).
   // It uses the saved name, not the one being typed.
   const pass = useMemo(
@@ -56,14 +56,7 @@ function ShowCode({ dayId, from }) {
           </section>
         </>
       ) : (
-        <section className="card welcome-step">
-          <h3>Your name first</h3>
-          <p className="muted small">So the other phone shows whose sets are whose. You only do this once.</p>
-          <input className="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name or nickname" aria-label="Your name" />
-          <button className="btn btn-primary btn-wide" disabled={!name.trim()} onClick={() => actions.setSetting('name', name.trim())}>
-            Show my code
-          </button>
-        </section>
+        <NameStep why="So the other phone shows whose sets are whose." button="Show my code" />
       )}
     </div>
   );
