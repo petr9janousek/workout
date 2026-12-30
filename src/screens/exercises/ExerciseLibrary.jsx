@@ -6,12 +6,12 @@ import Tour from '../../components/ui/Tour.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
 import { useRemembered } from '../../hooks/useRemembered.js';
-import { findExercises, typeOf, guessType } from '../../model/exercises.js';
-import { knownToAdd, isKnownName } from '../../model/catalog.js';
-import { MUSCLES, musclesOf, muscleLabel, guessMuscles } from '../../model/muscles.js';
-import { recentSessions } from '../../model/workouts.js';
-import { MOVES, doseOf } from '../../model/warmup.js';
-import { count } from '../../model/format.js';
+import { findExercises, typeOf, guessType } from '../../model/exercises.ts';
+import { knownToAdd, isKnownName } from '../../model/catalog.ts';
+import { MUSCLES, musclesOf, muscleLabel, guessMuscles } from '../../model/muscles.ts';
+import { recentSessions } from '../../model/workouts.ts';
+import { MOVES, doseOf } from '../../model/warmup.ts';
+import { count } from '../../model/format.ts';
 
 // The walkthrough's last part (Tour.jsx).
 const EXERCISES_TOUR = [

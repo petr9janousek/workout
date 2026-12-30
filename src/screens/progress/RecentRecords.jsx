@@ -1,11 +1,11 @@
 import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
-import { exerciseName, typeOf } from '../../model/exercises.js';
-import { recentRecords } from '../../model/records.js';
-import { dayKey } from '../../model/calendar.js';
-import { formatSet } from '../../model/sets.js';
-import { formatDate } from '../../model/format.js';
+import { exerciseName, typeOf } from '../../model/exercises.ts';
+import { recentRecords } from '../../model/records.ts';
+import { dayKey } from '../../model/calendar.ts';
+import { formatSet } from '../../model/sets.ts';
+import { formatDate } from '../../model/format.ts';
 
 // Your personal records from the last 7 days, the 3 newest (Progress, under
 // the habit card); tap one for its exercise. Nothing when there are none.

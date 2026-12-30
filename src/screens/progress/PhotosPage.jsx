@@ -8,8 +8,8 @@ import PhotoView from '../../components/photos/PhotoView.jsx';
 import { ask } from '../../components/ui/Dialog.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { usePhotos, deletePhoto, updatePhoto } from '../../data/photos.js';
-import { weekLabel, weightNear, cleanAdjust, ADJUST, PHOTOS_HINT } from '../../model/photos.js';
-import { formatDate, formatNumber } from '../../model/format.js';
+import { weekLabel, weightNear, cleanAdjust, ADJUST, PHOTOS_HINT } from '../../model/photos.ts';
+import { formatDate, formatNumber } from '../../model/format.ts';
 import { go, back, switchTab } from '../../hooks/useRoute.js';
 
 // Progress photos (Progress → Photos): one big, the newest at first, and all

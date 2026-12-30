@@ -3,8 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { sampleData } from './sampleData.js';
 import { migrate, needsMigration } from './migrations.js';
-import { weekStreak } from '../model/calendar.js';
-import { settingsFromList } from '../model/settings.js';
+import { weekStreak } from '../model/calendar.ts';
+import { settingsFromList } from '../model/settings.ts';
 
 describe('Sample data', () => {
   const now = new Date('2026-10-26T20:00:00');

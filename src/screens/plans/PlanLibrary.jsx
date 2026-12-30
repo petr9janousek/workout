@@ -6,11 +6,11 @@ import DaysPicker from '../../components/ui/DaysPicker.jsx';
 import { HintButton } from '../../components/ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { switchTab } from '../../hooks/useRoute.js';
-import { templatesForDays, isRecommended } from '../../model/planTemplates.js';
-import { withExtras } from '../../model/extras.js';
-import { minutesLabel, templateDays } from '../../model/plans.js';
-import { restTarget } from '../../model/settings.js';
-import { guessMuscles } from '../../model/muscles.js';
+import { templatesForDays, isRecommended } from '../../model/planTemplates.ts';
+import { withExtras } from '../../model/extras.ts';
+import { minutesLabel, templateDays } from '../../model/plans.ts';
+import { restTarget } from '../../model/settings.ts';
+import { guessMuscles } from '../../model/muscles.ts';
 
 // The ready-made plans. Choosing one copies it into your plans (then it's
 // yours to change); the others stay here, not in your list.

@@ -1,8 +1,8 @@
 import LineChart from './LineChart.jsx';
 import ChipGroup from '../ui/ChipGroup.jsx';
 import { useSessionState } from '../../hooks/useSessionState.js';
-import { typeOf } from '../../model/exercises.js';
-import { round1 } from '../../model/format.js';
+import { typeOf } from '../../model/exercises.ts';
+import { round1 } from '../../model/format.ts';
 
 // What can be charted for each exercise type.
 const METRICS = {

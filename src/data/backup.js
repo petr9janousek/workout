@@ -1,8 +1,8 @@
 // Backups: all data in one JSON file the user keeps (Files, Google Drive…).
 
 import { migrate, SCHEMA_VERSION } from './migrations.js';
-import { settingsToList } from '../model/settings.js';
-import { DAY } from '../model/calendar.js';
+import { settingsToList } from '../model/settings.ts';
+import { DAY } from '../model/calendar.ts';
 
 // The backup object for { exercises, workouts, plans, settings } (settings as an object).
 export function createBackup({ exercises, workouts, plans, settings }) {

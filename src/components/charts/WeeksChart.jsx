@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatShortDate, count } from '../../model/format.js';
+import { formatShortDate, count } from '../../model/format.ts';
 
 // Training days per week as bars, with the weekly goal as a dashed line.
 // Bars that reached the goal are orange; tap a bar for its numbers.

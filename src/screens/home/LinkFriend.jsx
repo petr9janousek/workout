@@ -9,8 +9,8 @@ import { loadLocal, saveLocal } from '../../data/local.js';
 import { newKey, newPairId, readFriend, writeSlot } from '../../data/relay.js';
 import { useFriend } from '../../hooks/useFriend.js';
 import { back, TAB_LABELS } from '../../hooks/useRoute.js';
-import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.js';
-import { DAY } from '../../model/calendar.js';
+import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.ts';
+import { DAY } from '../../model/calendar.ts';
 import { shareFile } from '../../data/backup.js';
 import NameStep from './NameStep.jsx';
 

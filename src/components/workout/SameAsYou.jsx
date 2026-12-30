@@ -1,6 +1,6 @@
 import { useNewEntry } from './WorkoutEditor.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { exercisesByName } from '../../model/exercises.js';
+import { exercisesByName } from '../../model/exercises.ts';
 
 // On a training partner's page while it's empty: start with your exercises
 // (found by name in hers, so her history plans them).

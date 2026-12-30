@@ -5,7 +5,7 @@ import { relayReady } from '../../data/relay.js';
 import { useFriend } from '../../hooks/useFriend.js';
 import { useRemembered } from '../../hooks/useRemembered.js';
 import { go } from '../../hooks/useRoute.js';
-import { pickFriend, trainingNow } from '../../model/together.js';
+import { pickFriend, trainingNow } from '../../model/together.ts';
 
 // Train together, on top of your page in a workout (ActiveWorkout), for
 // adding someone after starting (an empty workout too):

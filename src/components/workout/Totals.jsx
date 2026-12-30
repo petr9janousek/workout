@@ -1,5 +1,5 @@
-import { workoutTotals } from '../../model/workouts.js';
-import { formatTotal, formatSeconds } from '../../model/format.js';
+import { workoutTotals } from '../../model/workouts.ts';
+import { formatTotal, formatSeconds } from '../../model/format.ts';
 
 // A row of totals for a workout: sets, weight lifted, reps, time held.
 // live: for a workout in progress, show sets as "done/planned".

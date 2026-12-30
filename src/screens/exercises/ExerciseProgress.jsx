@@ -2,12 +2,12 @@ import ExerciseChart from '../../components/charts/ExerciseChart.jsx';
 import Suggestion from '../../components/ui/Suggestion.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { exerciseHistory, recentSessions } from '../../model/workouts.js';
-import { suggestNext } from '../../model/progression.js';
-import { settingsFor } from '../../model/settings.js';
-import { typeOf } from '../../model/exercises.js';
-import { formatSetList } from '../../model/sets.js';
-import { formatDate, formatNumber, formatTotal, formatSigned, formatSeconds, count } from '../../model/format.js';
+import { exerciseHistory, recentSessions } from '../../model/workouts.ts';
+import { suggestNext } from '../../model/progression.ts';
+import { settingsFor } from '../../model/settings.ts';
+import { typeOf } from '../../model/exercises.ts';
+import { formatSetList } from '../../model/sets.ts';
+import { formatDate, formatNumber, formatTotal, formatSigned, formatSeconds, count } from '../../model/format.ts';
 
 // Personal records for each exercise type: [label, field, format].
 const RECORDS = {

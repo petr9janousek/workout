@@ -7,7 +7,7 @@ import { useData } from '../../data/DataProvider.jsx';
 import { createBackup, readBackup } from '../../data/backup.js';
 import { newCode, cleanCode, saveCopy, listCopies, openCopy, forget } from '../../data/vault.js';
 import { useAutoBackupStatus, backUpNow } from '../../hooks/useAutoBackup.js';
-import { formatDate, formatTime } from '../../model/format.js';
+import { formatDate, formatTime } from '../../model/format.ts';
 import { back } from '../../hooks/useRoute.js';
 
 // Backups on the relay, opened only by a recovery code (data/vault.js). Loaded

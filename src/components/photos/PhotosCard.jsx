@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import FoldCard from '../ui/FoldCard.jsx';
 import { usePhotoCount } from '../../data/photos.js';
-import { PHOTOS_HINT } from '../../model/photos.js';
+import { PHOTOS_HINT } from '../../model/photos.ts';
 
 const Photos = lazy(() => import('./PhotosCardBody.jsx')); // loaded when opened
 

@@ -6,11 +6,11 @@ import NotFound from '../../components/ui/NotFound.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { useStartWorkout } from '../../hooks/useStartWorkout.js';
 import { go, back } from '../../hooks/useRoute.js';
-import { workoutMuscleSets } from '../../model/muscles.js';
-import { typeOf, exerciseName } from '../../model/exercises.js';
-import { isDoneSet, formatSet } from '../../model/sets.js';
-import { formatDate, formatDuration, formatTime, keepLastWord } from '../../model/format.js';
-import { recordSetIds, setsBefore } from '../../model/records.js';
+import { workoutMuscleSets } from '../../model/muscles.ts';
+import { typeOf, exerciseName } from '../../model/exercises.ts';
+import { isDoneSet, formatSet } from '../../model/sets.ts';
+import { formatDate, formatDuration, formatTime, keepLastWord } from '../../model/format.ts';
+import { recordSetIds, setsBefore } from '../../model/records.ts';
 import Icon from '../../components/ui/Icon.jsx';
 import { ask } from '../../components/ui/Dialog.jsx';
 

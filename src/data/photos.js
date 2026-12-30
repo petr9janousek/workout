@@ -10,8 +10,8 @@
 import { useEffect } from 'react';
 import { createStore } from '../hooks/store.js';
 import { getAll, put, remove, count, PHOTOS } from './db.js';
-import { byDate, cleanAdjust } from '../model/photos.js';
-import { newId } from '../model/ids.js';
+import { byDate, cleanAdjust } from '../model/photos.ts';
+import { newId } from '../model/ids.ts';
 
 const photos = createStore(null); // the list, loaded on first use
 const photoCount = createStore(null);

@@ -5,12 +5,12 @@ import ChipGroup from '../../components/ui/ChipGroup.jsx';
 import MusclePicker from '../../components/charts/MusclePicker.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { back, openTab } from '../../hooks/useRoute.js';
-import { EXERCISE_TYPES, typeOf } from '../../model/exercises.js';
-import { musclesOf } from '../../model/muscles.js';
-import { countWorkoutsWith, recentSessions } from '../../model/workouts.js';
-import { plansUsing } from '../../model/plans.js';
-import { formatNumber } from '../../model/format.js';
-import { weightStepFor } from '../../model/settings.js';
+import { EXERCISE_TYPES, typeOf } from '../../model/exercises.ts';
+import { musclesOf } from '../../model/muscles.ts';
+import { countWorkoutsWith, recentSessions } from '../../model/workouts.ts';
+import { plansUsing } from '../../model/plans.ts';
+import { formatNumber } from '../../model/format.ts';
+import { weightStepFor } from '../../model/settings.ts';
 import { ask, tell } from '../../components/ui/Dialog.jsx';
 
 // Weight jumps an exercise can have of its own (null = like in Settings).

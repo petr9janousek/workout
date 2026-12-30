@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useData } from '../data/DataProvider.jsx';
-import { coachReport } from '../model/coach.js';
+import { coachReport } from '../model/coach.ts';
 
 // The coach's report (coach.js) for your data, or null with the coach hidden
 // (Settings → Suggestions → Coach). Used by Progress → Coach and Home.

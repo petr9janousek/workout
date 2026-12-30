@@ -7,12 +7,12 @@ import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { useStartWorkout } from '../../hooks/useStartWorkout.js';
 import { go, back } from '../../hooks/useRoute.js';
-import { updateDay, addItem, setItemSets, removeItem, moveItem, dayMuscleSets, dayLine } from '../../model/plans.js';
-import { exerciseName, typeOf, typeTag, findExercises } from '../../model/exercises.js';
-import { musclesOf, muscleLabel, muscleLine } from '../../model/muscles.js';
-import { restTarget } from '../../model/settings.js';
+import { updateDay, addItem, setItemSets, removeItem, moveItem, dayMuscleSets, dayLine } from '../../model/plans.ts';
+import { exerciseName, typeOf, typeTag, findExercises } from '../../model/exercises.ts';
+import { musclesOf, muscleLabel, muscleLine } from '../../model/muscles.ts';
+import { restTarget } from '../../model/settings.ts';
 import { ask } from '../../components/ui/Dialog.jsx';
-import { partnerOf, linkWithNext, unlink } from '../../model/supersets.js';
+import { partnerOf, linkWithNext, unlink } from '../../model/supersets.ts';
 
 // Planning one day of a plan: which exercises, in which order, how many sets.
 // No weights or reps here: those come from your history when you start the day.

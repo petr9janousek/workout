@@ -6,12 +6,12 @@ import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go, switchTab, openTab } from '../../hooks/useRoute.js';
-import { dayMuscleSets, planMuscleSets, createDay, nextDayIndex, dayLine } from '../../model/plans.js';
-import { restTarget } from '../../model/settings.js';
-import { planToFile } from '../../model/planFile.js';
+import { dayMuscleSets, planMuscleSets, createDay, nextDayIndex, dayLine } from '../../model/plans.ts';
+import { restTarget } from '../../model/settings.ts';
+import { planToFile } from '../../model/planFile.ts';
 import { shareFile } from '../../data/backup.js';
-import { MUSCLES } from '../../model/muscles.js';
-import { formatSets, keepLastWord } from '../../model/format.js';
+import { MUSCLES } from '../../model/muscles.ts';
+import { formatSets, keepLastWord } from '../../model/format.ts';
 import { ask } from '../../components/ui/Dialog.jsx';
 
 // Major muscles that should get some work every week (WHO: all major muscle groups).

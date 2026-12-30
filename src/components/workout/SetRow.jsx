@@ -1,7 +1,7 @@
 import Icon from '../ui/Icon.jsx';
 import Firework from '../ui/Firework.jsx';
 import { NumberInput, SignedInput } from '../ui/NumberInput.jsx';
-import { formatNumber } from '../../model/format.js';
+import { formatNumber } from '../../model/format.ts';
 
 // A record set ticked in the last few seconds gets the firework.
 const FRESH_MS = 4000;

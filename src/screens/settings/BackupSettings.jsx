@@ -4,7 +4,7 @@ import { readBackup, saveFile, savesByDownload, datedName } from '../../data/bac
 import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.js';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { isStoragePersisted } from '../../data/db.js';
-import { formatDate } from '../../model/format.js';
+import { formatDate } from '../../model/format.ts';
 import { ask } from '../../components/ui/Dialog.jsx';
 import { relayReady } from '../../data/relay.js';
 import { go } from '../../hooks/useRoute.js';

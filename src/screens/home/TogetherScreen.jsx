@@ -6,7 +6,7 @@ import { useData } from '../../data/DataProvider.jsx';
 import { shareFile } from '../../data/backup.js';
 import NameStep from './NameStep.jsx';
 import { openTab, TAB_LABELS } from '../../hooks/useRoute.js';
-import { makePass } from '../../model/partner.js';
+import { makePass } from '../../model/partner.ts';
 import LinkFriend from './LinkFriend.jsx';
 import JoinFriend from './JoinFriend.jsx';
 import { ask } from '../../components/ui/Dialog.jsx';

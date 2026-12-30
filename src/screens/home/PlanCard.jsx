@@ -5,11 +5,11 @@ import TogetherStart from './TogetherActions.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { useRemembered } from '../../hooks/useRemembered.js';
 import { openTab } from '../../hooks/useRoute.js';
-import { lastPlanWorkout, dayMuscleSets, totalSets, sessionMinutes, dayToDo } from '../../model/plans.js';
-import { restTarget } from '../../model/settings.js';
-import { stretchesFor, minutesFor } from '../../model/warmup.js';
-import { exerciseName } from '../../model/exercises.js';
-import { keepLastWord, shortWhen, plural, count } from '../../model/format.js';
+import { lastPlanWorkout, dayMuscleSets, totalSets, sessionMinutes, dayToDo } from '../../model/plans.ts';
+import { restTarget } from '../../model/settings.ts';
+import { stretchesFor, minutesFor } from '../../model/warmup.ts';
+import { exerciseName } from '../../model/exercises.ts';
+import { keepLastWord, shortWhen, plural, count } from '../../model/format.ts';
 
 // The plan's day on Home, top to bottom: the plan's name with "Next up" when
 // the day shown is the next one, and Change plan; the day's name between

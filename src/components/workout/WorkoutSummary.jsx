@@ -1,11 +1,11 @@
 import Totals from './Totals.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { workoutTotals, previousLike } from '../../model/workouts.js';
-import { workoutRecords } from '../../model/records.js';
-import { typeOf, exerciseName } from '../../model/exercises.js';
-import { formatSet } from '../../model/sets.js';
-import { formatDate, plural } from '../../model/format.js';
+import { workoutTotals, previousLike } from '../../model/workouts.ts';
+import { workoutRecords } from '../../model/records.ts';
+import { typeOf, exerciseName } from '../../model/exercises.ts';
+import { formatSet } from '../../model/sets.ts';
+import { formatDate, plural } from '../../model/format.ts';
 
 // The top of a finished workout: totals, how it
 // compares with the last time you did the same day, and the new records.

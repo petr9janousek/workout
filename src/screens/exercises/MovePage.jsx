@@ -3,8 +3,8 @@ import BodyMap from '../../components/charts/BodyMap.jsx';
 import NotFound from '../../components/ui/NotFound.jsx';
 import { HowTo } from './ExercisePage.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { moveById, doseOf } from '../../model/warmup.js';
-import { muscleLabel } from '../../model/muscles.js';
+import { moveById, doseOf } from '../../model/warmup.ts';
+import { muscleLabel } from '../../model/muscles.ts';
 
 // A warm-up move or a stretch (warmup.js): what it's for, how much, and how
 // to do it. Nothing to log, so no progress or notes like an exercise has.

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { parseNumber, formatNumber } from '../../model/format.js';
+import { parseNumber, formatNumber } from '../../model/format.ts';
 
 // A number field that works with numbers (or null when empty), while letting
 // the user type freely: "62," stays on screen until it becomes "62,5".

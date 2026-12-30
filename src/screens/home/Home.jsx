@@ -12,10 +12,10 @@ import { useCoachReport } from '../../hooks/useCoachReport.js';
 import { setSessionState } from '../../hooks/useSessionState.js';
 import { useData } from '../../data/DataProvider.jsx';
 import { go, openTab } from '../../hooks/useRoute.js';
-import { finishedWorkouts } from '../../model/workouts.js';
-import { nextDayIndex } from '../../model/plans.js';
-import { dayKey } from '../../model/calendar.js';
-import { shortWhen } from '../../model/format.js';
+import { finishedWorkouts } from '../../model/workouts.ts';
+import { nextDayIndex } from '../../model/plans.ts';
+import { dayKey } from '../../model/calendar.ts';
+import { shortWhen } from '../../model/format.ts';
 
 // Home: starting a workout. Top to bottom: a backup reminder when one is
 // due, partners' workouts waiting to be handed over, then the ways to start:

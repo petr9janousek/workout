@@ -8,12 +8,12 @@ import ExerciseProgress, { bestLine } from './ExerciseProgress.jsx';
 import ExerciseEditor from './ExerciseEditor.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
-import { EXERCISE_TYPES, typeOf } from '../../model/exercises.js';
-import { musclesOf, musclesByRole } from '../../model/muscles.js';
-import { exerciseHistory, notesOf } from '../../model/workouts.js';
-import { plansUsing } from '../../model/plans.js';
-import { tipsFor, videoSearchUrl } from '../../model/tips.js';
-import { formatDate, count } from '../../model/format.js';
+import { EXERCISE_TYPES, typeOf } from '../../model/exercises.ts';
+import { musclesOf, musclesByRole } from '../../model/muscles.ts';
+import { exerciseHistory, notesOf } from '../../model/workouts.ts';
+import { plansUsing } from '../../model/plans.ts';
+import { tipsFor, videoSearchUrl } from '../../model/tips.ts';
+import { formatDate, count } from '../../model/format.ts';
 
 // One exercise, two pages that link to each other:
 //   How to:   the muscles, three cues and the common mistake, your notes,

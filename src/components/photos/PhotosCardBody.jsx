@@ -1,8 +1,8 @@
 import PhotoView from './PhotoView.jsx';
 import Icon from '../ui/Icon.jsx';
 import { usePhotos } from '../../data/photos.js';
-import { weekLabel } from '../../model/photos.js';
-import { formatDate } from '../../model/format.js';
+import { weekLabel } from '../../model/photos.ts';
+import { formatDate } from '../../model/format.ts';
 import { go } from '../../hooks/useRoute.js';
 
 // Inside the opened Progress photos card (PhotosCard): the first and the

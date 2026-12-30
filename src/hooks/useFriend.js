@@ -15,7 +15,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useData } from '../data/DataProvider.jsx';
 import { loadLocal, saveLocal } from '../data/local.js';
 import { connectFriend, readFriend, relayReady, writeSlot, writeStats } from '../data/relay.js';
-import { progressStats, slotData } from '../model/together.js';
+import { progressStats, slotData } from '../model/together.ts';
 
 // read: what readFriend() returns; here: their app is open right now;
 // offline: no connection to the relay. The connection follows the pair

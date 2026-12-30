@@ -4,13 +4,13 @@ import ExerciseCard from './ExerciseCard.jsx';
 import Icon from '../ui/Icon.jsx';
 import { HintButton } from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { planEntry } from '../../model/progression.js';
-import { lastSession, lastNoteOf } from '../../model/workouts.js';
-import { setsBefore } from '../../model/records.js';
-import { similarExercises } from '../../model/muscles.js';
-import { exerciseName } from '../../model/exercises.js';
+import { planEntry } from '../../model/progression.ts';
+import { lastSession, lastNoteOf } from '../../model/workouts.ts';
+import { setsBefore } from '../../model/records.ts';
+import { similarExercises } from '../../model/muscles.ts';
+import { exerciseName } from '../../model/exercises.ts';
 import { ask } from '../../components/ui/Dialog.jsx';
-import { groups, tidy, linkWith, unlink, partnerOf } from '../../model/supersets.js';
+import { groups, tidy, linkWith, unlink, partnerOf } from '../../model/supersets.ts';
 
 // A new entry for `exercise` in this workout, planned from its history (see
 // planEntry). In a finished workout (fixing it), the sets count as done.

@@ -16,7 +16,7 @@ import HomeScreen from './screens/home/HomeScreen.jsx';
 import ProgressScreen from './screens/progress/ProgressScreen.jsx';
 import PlansScreen from './screens/plans/PlansScreen.jsx';
 import SettingsScreen from './screens/settings/SettingsScreen.jsx';
-import { formatClock } from './model/format.js';
+import { formatClock } from './model/format.ts';
 
 const SCREENS = { home: HomeScreen, progress: ProgressScreen, plans: PlansScreen, settings: SettingsScreen };
 

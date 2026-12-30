@@ -2,8 +2,8 @@ import MonthCalendar from './MonthCalendar.jsx';
 import CardTitle from '../ui/CardTitle.jsx';
 import WeeksChart from './WeeksChart.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { weeklyGoal, habitOf } from '../../model/calendar.js';
-import { WHO_WEEKLY_MINUTES } from '../../model/activities.js';
+import { weeklyGoal, habitOf } from '../../model/calendar.ts';
+import { WHO_WEEKLY_MINUTES } from '../../model/activities.ts';
 
 // The habit section of Progress: this week vs the goal, streaks in weeks,
 // days since the last workout, the month calendar (tap a day to see what

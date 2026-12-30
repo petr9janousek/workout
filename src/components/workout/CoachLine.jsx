@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import { SUGGESTION_ICONS } from '../ui/Suggestion.jsx';
-import { formatSetList } from '../../model/sets.js';
-import { formatDate } from '../../model/format.js';
+import { formatSetList } from '../../model/sets.ts';
+import { formatDate } from '../../model/format.ts';
 
 // The line above an exercise's sets: what to do today, in one line
 // ("▲ One more rep: 42.5 kg × 11, 11, 10"). Tap it for why and last time,

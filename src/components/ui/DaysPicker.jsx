@@ -1,4 +1,4 @@
-import { plural } from '../../model/format.js';
+import { plural } from '../../model/format.ts';
 
 // A row of "2 days", "3 days"… buttons. value null = "Any" (when `any`).
 //   <DaysPicker from={2} to={6} value={days} onChange={setDays} any />

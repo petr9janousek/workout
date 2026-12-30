@@ -3,11 +3,11 @@ import { HintButton } from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight.js';
-import { restTarget } from '../../model/settings.js';
-import { formatClock } from '../../model/format.js';
-import { partnerColor } from '../../model/partner.js';
-import { supersetNext } from '../../model/supersets.js';
-import { exerciseName } from '../../model/exercises.js';
+import { restTarget } from '../../model/settings.ts';
+import { formatClock } from '../../model/format.ts';
+import { partnerColor } from '../../model/partner.ts';
+import { supersetNext } from '../../model/supersets.ts';
+import { exerciseName } from '../../model/exercises.ts';
 import Icon from '../ui/Icon.jsx';
 
 // After a ticked set: a small card above the tab bar with the rest left,

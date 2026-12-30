@@ -1,4 +1,4 @@
-import { friendColor } from '../../model/together.js';
+import { friendColor } from '../../model/together.ts';
 
 // A linked friend's round initial in their colour (together.js), with a
 // pulsing green dot while they're training (live).

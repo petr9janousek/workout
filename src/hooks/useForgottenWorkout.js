@@ -10,8 +10,8 @@
 
 import { useEffect, useEffectEvent } from 'react';
 import { useData } from '../data/DataProvider.jsx';
-import { closeWorkout } from '../model/partner.js';
-import { isForgotten, lastActivity } from '../model/workouts.js';
+import { closeWorkout } from '../model/partner.ts';
+import { isForgotten, lastActivity } from '../model/workouts.ts';
 import { stopSharing } from './useFriend.js';
 
 export function useForgottenWorkout() {

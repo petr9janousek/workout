@@ -6,9 +6,9 @@ import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { relayReady, removeSlot } from '../../data/relay.js';
 import { go } from '../../hooks/useRoute.js';
-import { FRIEND_COLORS, friendColor } from '../../model/together.js';
-import { nextDayIndex } from '../../model/plans.js';
-import { shortWhen } from '../../model/format.js';
+import { FRIEND_COLORS, friendColor } from '../../model/together.ts';
+import { nextDayIndex } from '../../model/plans.ts';
+import { shortWhen } from '../../model/format.ts';
 
 // Settings → FRIENDS: who you train with. First your name (how
 // friends and training partners see you). With the relay: your linked friends, each with their colour (how they look

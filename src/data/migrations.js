@@ -9,8 +9,8 @@
 //   3 (v0.4)     numbers are numbers, empty is null; hints store only kind + text
 //   4 (v0.5)     plans; workouts started from a plan remember name, planId, dayId
 
-import { guessType } from '../model/exercises.js';
-import { parseNumber } from '../model/format.js';
+import { guessType } from '../model/exercises.ts';
+import { parseNumber } from '../model/format.ts';
 
 export const SCHEMA_VERSION = 4;
 

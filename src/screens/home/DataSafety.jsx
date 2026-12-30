@@ -3,9 +3,9 @@ import { createStore } from '../../hooks/store.js';
 import { useData } from '../../data/DataProvider.jsx';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { backupDue } from '../../data/backup.js';
-import { finishedWorkouts } from '../../model/workouts.js';
-import { formatDate } from '../../model/format.js';
-import { DAY } from '../../model/calendar.js';
+import { finishedWorkouts } from '../../model/workouts.ts';
+import { formatDate } from '../../model/format.ts';
+import { DAY } from '../../model/calendar.ts';
 
 // One card on Home about keeping the data safe, at most one at a time:
 //   1. Install the app: on a phone where it's open in the browser. Safari

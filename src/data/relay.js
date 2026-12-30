@@ -13,7 +13,7 @@
 //
 // friend: { pair, key, slot } as saved in settings.linkedFriends (together.js).
 
-import { theirSlot } from '../model/together.js';
+import { theirSlot } from '../model/together.ts';
 
 const RELAY = (import.meta.env.VITE_RELAY_URL || '').replace(/\/$/, '');
 export const relayReady = Boolean(RELAY);

@@ -3,9 +3,9 @@ import Icon from '../ui/Icon.jsx';
 import CreateExercise from './CreateExercise.jsx';
 import ExerciseLabel from './ExerciseLabel.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { typeOf, guessType, nameMatches } from '../../model/exercises.js';
-import { musclesOf, guessMuscles } from '../../model/muscles.js';
-import { knownToAdd, isKnownName } from '../../model/catalog.js';
+import { typeOf, guessType, nameMatches } from '../../model/exercises.ts';
+import { musclesOf, guessMuscles } from '../../model/muscles.ts';
+import { knownToAdd, isKnownName } from '../../model/catalog.ts';
 
 // One of your exercises as a row: tap to pick it.
 const PickItem = ({ exercise: e, onPick }) => (

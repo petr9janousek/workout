@@ -13,10 +13,10 @@ import FriendsSection from './FriendsSection.jsx';
 import TogetherScreen from '../home/TogetherScreen.jsx';
 import { openTab } from '../../hooks/useRoute.js';
 import { useData } from '../../data/DataProvider.jsx';
-import { PROGRESSION_MODES, REP_RANGES } from '../../model/progression.js';
-import { WEIGHT_STEPS, REST_OPTIONS } from '../../model/settings.js';
-import { formatClock } from '../../model/format.js';
-import { STRETCHING } from '../../model/warmup.js';
+import { PROGRESSION_MODES, REP_RANGES } from '../../model/progression.ts';
+import { WEIGHT_STEPS, REST_OPTIONS } from '../../model/settings.ts';
+import { formatClock } from '../../model/format.ts';
+import { STRETCHING } from '../../model/warmup.ts';
 import { WARMUP_HINT, STRETCH_HINT } from '../../components/workout/MovesCard.jsx';
 import { ask } from '../../components/ui/Dialog.jsx';
 

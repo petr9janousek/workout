@@ -6,9 +6,9 @@ import NotFound from '../../components/ui/NotFound.jsx';
 import LinkCard from '../../components/ui/LinkCard.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { back, go, openTab } from '../../hooks/useRoute.js';
-import { workoutMuscleSets } from '../../model/muscles.js';
-import { workoutRecords } from '../../model/records.js';
-import { formatDuration } from '../../model/format.js';
+import { workoutMuscleSets } from '../../model/muscles.ts';
+import { workoutRecords } from '../../model/records.ts';
+import { formatDuration } from '../../model/format.ts';
 
 // Right after Finish: what you did, in one look. Done goes back to Home.
 export default function FinishSummary({ workoutId }) {

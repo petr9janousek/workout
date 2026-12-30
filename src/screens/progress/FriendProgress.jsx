@@ -1,8 +1,8 @@
 import HabitCard from '../../components/charts/HabitCard.jsx';
 import MuscleCard from '../../components/charts/MuscleCard.jsx';
 import FriendStatsCard from '../../components/charts/FriendStatsCard.jsx';
-import { habitFromShared } from '../../model/calendar.js';
-import { marksFromShared } from '../../model/together.js';
+import { habitFromShared } from '../../model/calendar.ts';
+import { marksFromShared } from '../../model/together.ts';
 
 // A linked friend's page in Progress, in the same order as yours: their
 // training habit with the calendar (in their colour), their muscles this week, then their

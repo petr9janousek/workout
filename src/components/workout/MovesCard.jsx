@@ -2,8 +2,8 @@ import CardTitle from '../ui/CardTitle.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
-import { plannedMuscleSets } from '../../model/muscles.js';
-import { warmUpFor, stretchesFor, doseOf, minutesFor } from '../../model/warmup.js';
+import { plannedMuscleSets } from '../../model/muscles.ts';
+import { warmUpFor, stretchesFor, doseOf, minutesFor } from '../../model/warmup.ts';
 
 // The "?" texts, also used in Settings (in a workout they also say where Settings is).
 export const WARMUP_HINT =

@@ -3,15 +3,15 @@
 // personal records and body weight now and then. Settings → For testing. (In data/ because it builds what the database holds.)
 // It replaces everything, so it's only for testing.
 
-import { starterExercises, exercisesByName, indexById, typeOf } from '../model/exercises.js';
-import { planFromTemplate } from '../model/plans.js';
-import { PLAN_TEMPLATES } from '../model/planTemplates.js';
-import { withExtras } from '../model/extras.js';
-import { createWorkout, createEntry } from '../model/workouts.js';
-import { createActivity } from '../model/activities.js';
-import { newId } from '../model/ids.js';
-import { weightStepFor, settingsToList, DEFAULT_SETTINGS } from '../model/settings.js';
-import { DAY, dayKey } from '../model/calendar.js';
+import { starterExercises, exercisesByName, indexById, typeOf } from '../model/exercises.ts';
+import { planFromTemplate } from '../model/plans.ts';
+import { PLAN_TEMPLATES } from '../model/planTemplates.ts';
+import { withExtras } from '../model/extras.ts';
+import { createWorkout, createEntry } from '../model/workouts.ts';
+import { createActivity } from '../model/activities.ts';
+import { newId } from '../model/ids.ts';
+import { weightStepFor, settingsToList, DEFAULT_SETTINGS } from '../model/settings.ts';
+import { DAY, dayKey } from '../model/calendar.ts';
 import { SCHEMA_VERSION } from './migrations.js';
 
 // Starting weights (kg) for a man; a woman's start at about 60%.

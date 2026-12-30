@@ -1,8 +1,8 @@
 import CardTitle from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { progressStats } from '../../model/together.js';
-import { DAY } from '../../model/calendar.js';
-import { formatChange } from '../../model/format.js';
+import { progressStats } from '../../model/together.ts';
+import { DAY } from '../../model/calendar.ts';
+import { formatChange } from '../../model/format.ts';
 
 // On a friend's tab in Progress: their numbers next to yours, a column each
 // (theirs in their colour). stats: what their phone shares (together.js

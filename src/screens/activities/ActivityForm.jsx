@@ -5,8 +5,8 @@ import { NumberInput } from '../../components/ui/NumberInput.jsx';
 import { SportIcon } from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { back, openTab } from '../../hooks/useRoute.js';
-import { ACTIVITY_TYPES, EFFORTS, MIN_ACTIVE_MINUTES, createActivity, updateActivity } from '../../model/activities.js';
-import { dayKey } from '../../model/calendar.js';
+import { ACTIVITY_TYPES, EFFORTS, MIN_ACTIVE_MINUTES, createActivity, updateActivity } from '../../model/activities.ts';
+import { dayKey } from '../../model/calendar.ts';
 import { countEvent } from '../../analytics.js';
 
 const QUICK_MINUTES = [20, 30, 45, 60, 90];

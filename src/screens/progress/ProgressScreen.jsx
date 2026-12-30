@@ -23,11 +23,11 @@ import { useFriendsOnce } from '../../hooks/useFriend.js';
 import { useSessionState } from '../../hooks/useSessionState.js';
 import { useCoachReport } from '../../hooks/useCoachReport.js';
 import { go } from '../../hooks/useRoute.js';
-import { finishedWorkouts } from '../../model/workouts.js';
-import { isActivity } from '../../model/activities.js';
-import { recentMuscleSets } from '../../model/muscles.js';
-import { weeklyGoal, weeklyCounts } from '../../model/calendar.js';
-import { friendColor } from '../../model/together.js';
+import { finishedWorkouts } from '../../model/workouts.ts';
+import { isActivity } from '../../model/activities.ts';
+import { recentMuscleSets } from '../../model/muscles.ts';
+import { weeklyGoal, weeklyCounts } from '../../model/calendar.ts';
+import { friendColor } from '../../model/together.ts';
 
 // The Progress tab: how you're doing. PROGRESS | COACH on top (the title is
 // the switch; Coach: CoachView, its tips, tests and what's going well; not

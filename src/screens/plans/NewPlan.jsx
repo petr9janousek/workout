@@ -3,7 +3,7 @@ import BackButton from '../../components/ui/BackButton.jsx';
 import DaysPicker from '../../components/ui/DaysPicker.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { switchTab } from '../../hooks/useRoute.js';
-import { defaultDayNames, DAY_NAME_IDEAS } from '../../model/planTemplates.js';
+import { defaultDayNames, DAY_NAME_IDEAS } from '../../model/planTemplates.ts';
 
 // A plan of your own: a name, how many days, and a name for each day.
 // The exercises come next, day by day, in the plan.

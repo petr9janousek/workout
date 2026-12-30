@@ -1,9 +1,9 @@
 import Icon, { SportIcon } from '../ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { isActivity, activityLabel, activitySummary } from '../../model/activities.js';
-import { workoutTotals } from '../../model/workouts.js';
-import { countRecords } from '../../model/records.js';
-import { formatDate, formatTime, formatDuration, formatTotal } from '../../model/format.js';
+import { isActivity, activityLabel, activitySummary } from '../../model/activities.ts';
+import { workoutTotals } from '../../model/workouts.ts';
+import { countRecords } from '../../model/records.ts';
+import { formatDate, formatTime, formatDuration, formatTotal } from '../../model/format.ts';
 
 // One finished workout or activity as a row in a list. The round icon uses
 // the calendar's colours: a filled circle for the gym, a ring for activities.

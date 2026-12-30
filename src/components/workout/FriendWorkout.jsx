@@ -1,9 +1,9 @@
 import WorkoutEditor from './WorkoutEditor.jsx';
 import MovesCard from './MovesCard.jsx';
 import MuscleCard from '../charts/MuscleCard.jsx';
-import { workoutMuscleSets } from '../../model/muscles.js';
-import { typeOf } from '../../model/exercises.js';
-import { formatSet } from '../../model/sets.js';
+import { workoutMuscleSets } from '../../model/muscles.ts';
+import { typeOf } from '../../model/exercises.ts';
+import { formatSet } from '../../model/sets.ts';
 
 // A linked friend's workout on your phone, from what their phone sent: the
 // same parts as yours (inside DataOverride with their data), inside a

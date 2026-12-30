@@ -1,7 +1,7 @@
 import Icon from '../ui/Icon.jsx';
 import { useNow } from '../../hooks/useNow.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
-import { formatClock } from '../../model/format.js';
+import { formatClock } from '../../model/format.ts';
 
 // A big stopwatch, readable from across the room (a plank, a hold, a run
 // between sets): opens from the workout clock and keeps the screen on.

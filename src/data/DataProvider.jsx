@@ -10,15 +10,15 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as db from './db.js';
 import { migrate, needsMigration } from './migrations.js';
-import { createExercise, exercisesByName, indexById, starterExercises } from '../model/exercises.js';
-import { activeWorkout } from '../model/workouts.js';
-import { planWorkout } from '../model/progression.js';
-import { createPlan, createDay, planFromTemplate, startPlanDay } from '../model/plans.js';
-import { settingsFromList } from '../model/settings.js';
-import { withExtras } from '../model/extras.js';
-import { planFromFile } from '../model/planFile.js';
-import { importHandOver } from '../model/partner.js';
-import { friendExercises } from '../model/together.js';
+import { createExercise, exercisesByName, indexById, starterExercises } from '../model/exercises.ts';
+import { activeWorkout } from '../model/workouts.ts';
+import { planWorkout } from '../model/progression.ts';
+import { createPlan, createDay, planFromTemplate, startPlanDay } from '../model/plans.ts';
+import { settingsFromList } from '../model/settings.ts';
+import { withExtras } from '../model/extras.ts';
+import { planFromFile } from '../model/planFile.ts';
+import { importHandOver } from '../model/partner.ts';
+import { friendExercises } from '../model/together.ts';
 import { sampleData } from './sampleData.js';
 import { countEvent } from '../analytics.js';
 

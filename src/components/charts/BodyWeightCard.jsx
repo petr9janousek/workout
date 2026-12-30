@@ -3,9 +3,9 @@ import LineChart from './LineChart.jsx';
 import { NumberInput } from '../ui/NumberInput.jsx';
 import CardTitle from '../ui/CardTitle.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { logBodyWeight, bodyWeightChange } from '../../model/bodyWeight.js';
-import { dayKey } from '../../model/calendar.js';
-import { formatDate, formatNumber, formatSigned } from '../../model/format.js';
+import { logBodyWeight, bodyWeightChange } from '../../model/bodyWeight.ts';
+import { dayKey } from '../../model/calendar.ts';
+import { formatDate, formatNumber, formatSigned } from '../../model/format.ts';
 
 // Body weight in Progress (can be turned off in Settings): note today's
 // weight, see the trend. One entry per day; saving again replaces today's.

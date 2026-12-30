@@ -1,5 +1,5 @@
-import { typeTag } from '../../model/exercises.js';
-import { muscleLine } from '../../model/muscles.js';
+import { typeTag } from '../../model/exercises.ts';
+import { muscleLine } from '../../model/muscles.ts';
 
 // An exercise as a list row's content (the picker, Plans → Exercises): its
 // name with its muscles under it, then on the right a tag for any type but

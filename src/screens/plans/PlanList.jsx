@@ -5,11 +5,11 @@ import Tour from '../../components/ui/Tour.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { useStartWorkout } from '../../hooks/useStartWorkout.js';
 import { go } from '../../hooks/useRoute.js';
-import { finishedWorkouts } from '../../model/workouts.js';
-import { isActivity } from '../../model/activities.js';
-import { exerciseName } from '../../model/exercises.js';
-import { formatDate, count } from '../../model/format.js';
-import { readPlanFile } from '../../model/planFile.js';
+import { finishedWorkouts } from '../../model/workouts.ts';
+import { isActivity } from '../../model/activities.ts';
+import { exerciseName } from '../../model/exercises.ts';
+import { formatDate, count } from '../../model/format.ts';
+import { readPlanFile } from '../../model/planFile.ts';
 
 // The Plans tab: your plans (the active one marked), three ways to get a new
 // one (ready-made, your own, a plan file someone sent you), and recent

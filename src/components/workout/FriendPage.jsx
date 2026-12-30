@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from '../ui/Icon.jsx';
-import { EMOJI } from '../../model/together.js';
+import { EMOJI } from '../../model/together.ts';
 
 // How long what was just sent shows as sent.
 const SENT_SHOWN = 2000;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import BodyFigure from './BodyFigure.jsx';
-import { MUSCLES, muscleLabel, level, SCALES } from '../../model/muscles.js';
-import { formatSets } from '../../model/format.js';
+import { MUSCLES, muscleLabel, level, SCALES } from '../../model/muscles.ts';
+import { formatSets } from '../../model/format.ts';
 
 // The muscle map: each muscle coloured by how many sets it got.
 // sets: { chest: 3, triceps: 1.5, … }

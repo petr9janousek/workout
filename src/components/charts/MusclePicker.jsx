@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import BodyFigure from './BodyFigure.jsx';
-import { MUSCLES, muscleLabel, cycleMuscle, musclesByRole } from '../../model/muscles.js';
+import { MUSCLES, muscleLabel, cycleMuscle, musclesByRole } from '../../model/muscles.ts';
 
 // Pick which muscles an exercise works by tapping the body:
 // each tap goes off → helping (½) → main → off.

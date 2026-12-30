@@ -4,12 +4,12 @@ import FoldCard from '../../components/ui/FoldCard.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { go } from '../../hooks/useRoute.js';
-import { exerciseHistory, recentSessions } from '../../model/workouts.js';
-import { suggestNext } from '../../model/progression.js';
-import { settingsFor } from '../../model/settings.js';
-import { typeOf } from '../../model/exercises.js';
-import { formatSetList } from '../../model/sets.js';
-import { formatDate, count } from '../../model/format.js';
+import { exerciseHistory, recentSessions } from '../../model/workouts.ts';
+import { suggestNext } from '../../model/progression.ts';
+import { settingsFor } from '../../model/settings.ts';
+import { typeOf } from '../../model/exercises.ts';
+import { formatSetList } from '../../model/sets.ts';
+import { formatDate, count } from '../../model/format.ts';
 
 // Exercises done at least once, most recent first. Tap one to open it: its
 // chart (with the switch), next and last time, and More (its page: records,

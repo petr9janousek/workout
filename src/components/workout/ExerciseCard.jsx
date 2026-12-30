@@ -4,12 +4,12 @@ import Suggestion from '../ui/Suggestion.jsx';
 import SetRow from './SetRow.jsx';
 import CoachLine, { TestLine } from './CoachLine.jsx';
 import { useData } from '../../data/DataProvider.jsx';
-import { typeOf, exerciseName, startsNegative } from '../../model/exercises.js';
-import { nextSet, formatSetList, compareSets, asTarget, tickSet, planBelow, shown, val } from '../../model/sets.js';
-import { heavierFor, repRangeFor, HIGH_REPS, WAY_ABOVE } from '../../model/progression.js';
-import { settingsFor } from '../../model/settings.js';
-import { formatDate, formatNumber } from '../../model/format.js';
-import { recordSetIds } from '../../model/records.js';
+import { typeOf, exerciseName, startsNegative } from '../../model/exercises.ts';
+import { nextSet, formatSetList, compareSets, asTarget, tickSet, planBelow, shown, val } from '../../model/sets.ts';
+import { heavierFor, repRangeFor, HIGH_REPS, WAY_ABOVE } from '../../model/progression.ts';
+import { settingsFor } from '../../model/settings.ts';
+import { formatDate, formatNumber } from '../../model/format.ts';
+import { recordSetIds } from '../../model/records.ts';
 
 // The input columns for each exercise type (besides set number, RPE and ✓).
 const COLUMNS = {

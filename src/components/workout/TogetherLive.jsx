@@ -5,8 +5,8 @@ import Icon from '../ui/Icon.jsx';
 import { useData } from '../../data/DataProvider.jsx';
 import { loadLocal, saveLocal } from '../../data/local.js';
 import { useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.js';
-import { newId } from '../../model/ids.js';
-import { MESSAGES_KEPT, friendColor, slotData } from '../../model/together.js';
+import { newId } from '../../model/ids.ts';
+import { MESSAGES_KEPT, friendColor, slotData } from '../../model/together.ts';
 
 // Training together on two phones (together.js), for the whole app while a
 // shared workout runs, whichever tab is open: your workout goes to the

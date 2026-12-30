@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { formatShortDate, formatDate, formatNumber } from '../../model/format.js';
+import { formatShortDate, formatDate, formatNumber } from '../../model/format.ts';
 
 // A small line chart drawn with SVG. Tap or drag on it to see each value.
 // points: [{ date, value }] oldest first. Points are spaced by date, so a
