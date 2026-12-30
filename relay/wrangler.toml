@@ -13,6 +13,15 @@ ALLOWED_ORIGINS = "https://petr9janousek.github.io,https://workout-test.pages.de
 name = "ROOMS"
 class_name = "Room"
 
+# One Durable Object ("vault") per backup, also SQLite (src/vault.js).
+[[durable_objects.bindings]]
+name = "VAULTS"
+class_name = "Vault"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Vault"]

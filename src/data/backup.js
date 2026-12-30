@@ -17,6 +17,14 @@ export function createBackup({ exercises, workouts, plans, settings }) {
   };
 }
 
+// What changed since the last automatic backup is judged by this: the
+// backup without what changes by itself (when it was made, reminders put off).
+const NOT_CHANGES = ['lastBackup', 'autoBackupAt', 'installHintHidden', 'backupReminderHidden'];
+export function backupContent(backup) {
+  const { exportedAt, ...rest } = backup; // eslint-disable-line no-unused-vars
+  return JSON.stringify({ ...rest, settings: rest.settings.filter((s) => !NOT_CHANGES.includes(s.key)) });
+}
+
 // Backup file text → up-to-date data, or an Error if it isn't a backup.
 // Older backups are converted by migrate().
 export function readBackup(text) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useData } from '../../data/DataProvider.jsx';
 import { readBackup, saveFile, savesByDownload } from '../../data/backup.js';
 import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.js';
@@ -6,9 +6,15 @@ import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { isStoragePersisted } from '../../data/db.js';
 import { formatDate } from '../../model/format.js';
 import { ask } from '../../components/ui/Dialog.jsx';
+import { relayReady } from '../../data/relay.js';
+import { go } from '../../hooks/useRoute.js';
 
-// Save all data to a file, or restore from one. Progress photos have a file
-// of their own (big; restoring it adds them, it doesn't replace anything).
+const AutoBackup = lazy(() => import('./BackupOnline.jsx').then((m) => ({ default: m.AutoBackup })));
+
+// Save all data to a file, or restore from one. With the relay: automatic
+// backup, restoring with a recovery code, moving to a new phone (BackupOnline).
+// Progress photos have a file of their own (big; restoring it adds them, it
+// doesn't replace anything).
 export default function BackupSettings() {
   const { settings, actions } = useData();
   const saveBackup = useSaveBackup();
@@ -79,9 +85,21 @@ export default function BackupSettings() {
         <button className="btn btn-secondary btn-wide" onClick={() => fileInput.current.click()}>Restore from backup</button>
       </div>
       {savesByDownload() && (
-        <button className="btn-text small-link" onClick={() => save('send')}>
+        <button className="btn-text small-link backup-send" onClick={() => save('send')}>
           Or send it somewhere (Drive, mail…)
         </button>
+      )}
+
+      {relayReady && (
+        <>
+          <Suspense fallback={null}>
+            <AutoBackup />
+          </Suspense>
+          <div className="actions">
+            <button className="btn btn-secondary btn-wide" onClick={() => go('settings', 'restore')}>Restore with a code</button>
+            <button className="btn btn-secondary btn-wide" onClick={() => go('settings', 'move')}>Move to a new phone</button>
+          </div>
+        </>
       )}
       <input ref={fileInput} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={restore} />
 

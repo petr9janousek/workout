@@ -1,5 +1,6 @@
 // The relay for linked phones (see ../README.md). A Cloudflare Worker with
-// one Durable Object ("room") per pair of phones.
+// one Durable Object ("room") per pair of phones, and one ("vault") per
+// backup (vault.js).
 //
 //   GET  /v1/health                 "ok"
 //   GET  /v1/pair/<id>              both slots
@@ -8,12 +9,15 @@
 //   GET  /v1/pair/<id>/live/<slot>  a live connection (WebSocket) for the phone
 //                                   with that slot: the other slots as they
 //                                   change, and who's connected (room.js)
+//   GET|PUT|DELETE /v1/backup/<id>[/<at>]  automatic backups (vault.js)
+//   GET|PUT|DELETE /v1/move/<id>[/<at>]    moving to a new phone (vault.js)
 //
 // <id> is a long random id made by the phones when they link; knowing it is
 // what lets you in, and everything stored is encrypted with a key the
 // server never sees.
 
 import { changed, handleRoom, presence, RoomError, welcome } from './room.js';
+import { handleVault, VAULT } from './vault.js';
 
 const PAIR = /^[A-Za-z0-9_-]{22,64}$/;
 const SLOT = /^[a-z0-9]{1,12}$/;
@@ -96,6 +100,32 @@ export class Room {
   }
 }
 
+// One backup (or a move to a new phone): <id> comes from the recovery code
+// (the phone derives it; the key to open the copies never leaves the phone).
+export class Vault {
+  constructor(state) {
+    this.state = state;
+  }
+
+  async fetch(request) {
+    const [, , kind, , at] = new URL(request.url).pathname.split('/');
+    try {
+      const body = request.method === 'PUT' ? await request.text() : null;
+      const result = await handleVault(this.state.storage, kind, request.method, at, body, Date.now());
+      if (request.method === 'PUT') await this.state.storage.setAlarm(Date.now() + VAULT[kind].forgetAfter);
+      if (request.method === 'DELETE') await this.state.storage.deleteAlarm();
+      return Response.json(result);
+    } catch (err) {
+      if (err instanceof RoomError) return Response.json({ error: err.message }, { status: err.status });
+      throw err;
+    }
+  }
+
+  async alarm() {
+    await this.state.storage.deleteAll();
+  }
+}
+
 function cors(request, env) {
   const origin = request.headers.get('Origin');
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
@@ -119,9 +149,11 @@ export default {
 
     const [, version, what, id] = new URL(request.url).pathname.split('/');
     if (version === 'v1' && what === 'health') return new Response('ok', { headers });
-    if (version !== 'v1' || what !== 'pair' || !PAIR.test(id || '')) return new Response('not found', { status: 404, headers });
+    const vault = what === 'backup' || what === 'move';
+    if (version !== 'v1' || !(what === 'pair' || vault) || !PAIR.test(id || '')) return new Response('not found', { status: 404, headers });
 
-    const response = await env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(request);
+    const place = vault ? env.VAULTS.get(env.VAULTS.idFromName(`${what}:${id}`)) : env.ROOMS.get(env.ROOMS.idFromName(id));
+    const response = await place.fetch(request);
     if (response.webSocket) return response; // a live connection goes back as it is
     const out = new Response(response.body, response);
     for (const [k, v] of Object.entries(headers)) out.headers.set(k, v);

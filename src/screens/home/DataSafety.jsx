@@ -12,7 +12,7 @@ import { DAY } from '../../model/calendar.js';
 //      clear it when space runs low. Installed, it's kept (iOS: home screen
 //      apps have their own counter; Chrome: installed sites get protected
 //      storage). Chrome offers its own Install button (beforeinstallprompt).
-//   2. Save a backup: when one is due (backupDue).
+//   2. Save a backup: when one is due (backupDue), unless automatic backup is on.
 // "Not now" puts the install card off until the next finished workout (Safari's
 // 7 days restart with every visit, so it should come back while you train),
 // the backup card for 7 days.
@@ -46,7 +46,7 @@ export default function DataSafety() {
   if (isPhone() && !installed() && !putOffUntilWorkout(settings.installHintHidden, finished)) {
     return <InstallCard onLater={() => later('installHintHidden')} />;
   }
-  const due = backupDue(settings.lastBackup, finished.length) && !putOffFor(settings.backupReminderHidden, 7);
+  const due = !settings.autoBackup && backupDue(settings.lastBackup, finished.length) && !putOffFor(settings.backupReminderHidden, 7);
   if (due) return <BackupCard lastBackup={settings.lastBackup} onLater={() => later('backupReminderHidden')} />;
   return null;
 }

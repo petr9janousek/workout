@@ -15,6 +15,8 @@ export const DEFAULT_SETTINGS = {
   lastBackup: null, // when a backup was last saved (ISO date text)
   installHintHidden: null, // when "Install the app" on Home was put off (DataSafety)
   backupReminderHidden: null, // when "Save a backup" on Home was put off (DataSafety)
+  autoBackup: null, // automatic backup on: its recovery code (data/vault.js, useAutoBackup)
+  autoBackupAt: null, // when the last automatic backup was saved (ISO date text)
   activePlanId: null, // the plan shown on the start screen, see plans.js
   weeklyGoal: null, // training days a week to aim for; null = from the plan (see calendar.js)
   body: null, // 'female' | 'male' | null: the body drawing and recommended plans

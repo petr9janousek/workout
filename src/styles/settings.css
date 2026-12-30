@@ -13,3 +13,27 @@
 .setting-row:first-child { padding-top: 8px; border-top: 0; }
 .setting-row:last-child { padding-bottom: 2px; }
 .setting-row .card-title h3 { font-size: var(--fs-md); }
+
+/* Settings → Backup online (BackupOnline.jsx): automatic backup, the recovery
+   code, restoring with a code, moving to a new phone */
+.backup-send { display: block; margin: 14px auto 0; } /* "Or send it somewhere", away from the buttons */
+.auto-backup { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.auto-backup h4 { margin: 0 0 4px; font-size: var(--fs-md); }
+.auto-backup-actions { display: flex; justify-content: space-between; gap: 8px; }
+.auto-backup + .actions { margin-top: 12px; }
+.warn-text { color: var(--warning); }
+.code-panel { display: grid; gap: 12px; margin-top: 8px; }
+.code-panel p { margin: 0; }
+.recovery-code {
+  margin: 0; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.35rem; font-weight: 700;
+  letter-spacing: 0.06em; text-align: center; user-select: all;
+}
+.recovery-code.small-code { font-size: 1.05rem; padding: 8px; margin: 8px 0; }
+.code-save { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.code-form { display: flex; gap: 8px; margin: 10px 0; }
+.code-input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.05em; text-transform: uppercase; }
+.copy-list { display: grid; gap: 6px; margin: 10px 0 14px; }
+.copy-row input { accent-color: var(--accent); }
+.copy-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.copy-row .badge { margin-left: auto; }

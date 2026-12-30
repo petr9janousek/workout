@@ -4,7 +4,10 @@ import FoldCard from '../../components/ui/FoldCard.jsx';
 import SwipePages from '../../components/ui/SwipePages.jsx';
 import TitleTabs from '../../components/ui/TitleTabs.jsx';
 import { useRemembered } from '../../hooks/useRemembered.js';
+import { lazy, Suspense } from 'react';
 import BackupSettings from './BackupSettings.jsx';
+
+const BackupPage = lazy(() => import('./BackupOnline.jsx').then((m) => ({ default: ({ page }) => (page === 'move' ? <m.MoveScreen /> : <m.RestoreScreen />) })));
 import { APP_VERSION } from '../../version.js';
 import FriendsSection from './FriendsSection.jsx';
 import TogetherScreen from '../home/TogetherScreen.jsx';
@@ -22,8 +25,16 @@ import { ask } from '../../components/ui/Dialog.jsx';
 //                    you, Workouts, Suggestions), backups and the walkthrough;
 //                    or your name, linked friends and one-phone training
 //   together/…       linking a friend, the one-phone codes (TogetherScreen)
+//   restore          restoring with a recovery code (BackupOnline)
+//   move             moving to a new phone (BackupOnline)
 export default function SettingsScreen({ path = [] }) {
   if (path[0] === 'together') return <TogetherScreen path={path.slice(1)} from="settings" />;
+  if (path[0] === 'restore' || path[0] === 'move')
+    return (
+      <Suspense fallback={null}>
+        <BackupPage page={path[0]} />
+      </Suspense>
+    );
   return <Settings />;
 }
 
