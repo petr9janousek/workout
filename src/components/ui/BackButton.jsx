@@ -1,5 +1,5 @@
 import Icon from './Icon.jsx';
-import { back, switchTab } from '../../hooks/useRoute.js';
+import { back, switchTab } from '../../hooks/useRoute.ts';
 
 // "‹ History": goes back, or to `fallback` (e.g. ['history']) if the app was
 // opened directly on this page.

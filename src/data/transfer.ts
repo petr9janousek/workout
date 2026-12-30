@@ -11,12 +11,12 @@
 const MAGIC = 0x57; // "W"
 const FORMAT = 1;
 
-async function squeeze(bytes, Stream) {
+async function squeeze(bytes: Uint8Array<ArrayBuffer>, Stream: typeof CompressionStream | typeof DecompressionStream) {
   const stream = new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-export async function pack(data) {
+export async function pack(data: unknown) {
   const body = await squeeze(new TextEncoder().encode(JSON.stringify(data)), CompressionStream);
   const bytes = new Uint8Array(body.length + 2);
   bytes.set([MAGIC, FORMAT]);
@@ -25,7 +25,8 @@ export async function pack(data) {
 }
 
 // Throws an Error with a message for people when it's not ours or damaged.
-export async function unpack(bytes) {
+// (unknown: a scanned code can hold anything; check its kind before using it.)
+export async function unpack(bytes: Uint8Array<ArrayBuffer> | null | undefined): Promise<unknown> {
   if (bytes?.[0] !== MAGIC) throw new Error("This code isn't from the Workout app.");
   if (bytes[1] !== FORMAT) throw new Error('This code is from a newer version of the app. Update the app on this phone (reopen it) and try again.');
   try {

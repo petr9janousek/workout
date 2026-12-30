@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useEffectEvent, useMemo, useState
 import FriendAvatar from '../ui/FriendAvatar.jsx';
 import Firework from '../ui/Firework.jsx';
 import Icon from '../ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { loadLocal, saveLocal } from '../../data/local.js';
-import { useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { loadLocal, saveLocal } from '../../data/local.ts';
+import { useFriend, useNamesInStep, useShareSlot } from '../../hooks/useFriend.ts';
 import { newId } from '../../model/ids.ts';
 import { MESSAGES_KEPT, friendColor, slotData } from '../../model/together.ts';
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 
 // "Your name first": before linking or training with someone, so their phone
 // shows who you are. Saves it (settings.name); the screen then moves on.

@@ -9,10 +9,10 @@
 // comes back to the screen, and every minute while it's open.
 
 import { useEffect, useEffectEvent } from 'react';
-import { useData } from '../data/DataProvider.jsx';
+import { useData } from '../data/DataProvider.tsx';
 import { closeWorkout } from '../model/partner.ts';
 import { isForgotten, lastActivity } from '../model/workouts.ts';
-import { stopSharing } from './useFriend.js';
+import { stopSharing } from './useFriend.ts';
 
 export function useForgottenWorkout() {
   const { activeWorkout: workout, exercisesById, settings, actions } = useData();
@@ -22,7 +22,8 @@ export function useForgottenWorkout() {
     const at = lastActivity(workout);
     const { mine, waiting } = closeWorkout(workout, exercisesById, at);
     if (waiting.length) actions.setSetting('outbox', [...settings.outbox, ...waiting]);
-    const friend = workout.together && settings.linkedFriends.find((f) => f.id === workout.together.friendId);
+    const together = workout.together;
+    const friend = together && settings.linkedFriends.find((f) => f.id === together.friendId);
     if (friend) stopSharing(friend, settings.name || 'Friend');
     if (mine) actions.saveWorkout(mine);
     else actions.deleteWorkout(workout.id);

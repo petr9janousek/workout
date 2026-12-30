@@ -1,7 +1,7 @@
 import SwipePages from '../../components/ui/SwipePages.jsx';
 import TitleTabs from '../../components/ui/TitleTabs.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { useRemembered } from '../../hooks/useRemembered.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { useRemembered } from '../../hooks/useRemembered.ts';
 import PlanList from './PlanList.jsx';
 import ExerciseLibrary from '../exercises/ExerciseLibrary.jsx';
 

@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx';
 import CardTitle from './CardTitle.jsx';
-import { useRemembered } from '../../hooks/useRemembered.js';
-import { useSessionState } from '../../hooks/useSessionState.js';
+import { useRemembered } from '../../hooks/useRemembered.ts';
+import { useSessionState } from '../../hooks/useSessionState.ts';
 
 // A card that folds open and shut by tapping its title (like the muscle
 // map). Open or shut is remembered on this phone, separately for each `id`;

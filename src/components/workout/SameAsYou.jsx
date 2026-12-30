@@ -1,5 +1,5 @@
 import { useNewEntry } from './WorkoutEditor.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { exercisesByName } from '../../model/exercises.ts';
 
 // On a training partner's page while it's empty: start with your exercises

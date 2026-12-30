@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { pack } from '../../data/transfer.js';
+import { pack } from '../../data/transfer.ts';
 
 // Shows `data` as a QR code for another phone to scan (see ScanCode).
 // Black on white whatever the theme, with the white margin scanners need.

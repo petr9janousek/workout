@@ -1,7 +1,7 @@
 import CardTitle from '../ui/CardTitle.jsx';
 import Icon from '../ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { go } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { go } from '../../hooks/useRoute.ts';
 import { plannedMuscleSets } from '../../model/muscles.ts';
 import { warmUpFor, stretchesFor, doseOf, minutesFor } from '../../model/warmup.ts';
 

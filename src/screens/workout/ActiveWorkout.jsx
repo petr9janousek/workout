@@ -11,14 +11,14 @@ import TogetherRow from '../../components/workout/TogetherRow.jsx';
 import Stopwatch, { NEW_WATCH } from '../../components/workout/Stopwatch.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { PeopleBar, PeoplePages } from '../../components/ui/People.jsx';
-import { useData, DataOverride } from '../../data/DataProvider.jsx';
-import { useNow } from '../../hooks/useNow.js';
-import { useWakeLock } from '../../hooks/useWakeLock.js';
-import { firstTimeThisSession, useSessionState } from '../../hooks/useSessionState.js';
+import { useData, DataOverride } from '../../data/DataProvider.tsx';
+import { useNow } from '../../hooks/useNow.ts';
+import { useWakeLock } from '../../hooks/useWakeLock.ts';
+import { firstTimeThisSession, useSessionState } from '../../hooks/useSessionState.ts';
 import { useShownPerson } from './shownPerson.js';
-import { stopSharing } from '../../hooks/useFriend.js';
+import { stopSharing } from '../../hooks/useFriend.ts';
 import { useTogetherLive } from '../../components/workout/TogetherLive.jsx';
-import { go, back } from '../../hooks/useRoute.js';
+import { go, back } from '../../hooks/useRoute.ts';
 import { workoutTotals } from '../../model/workouts.ts';
 import { workoutMuscleSets } from '../../model/muscles.ts';
 import { indexById, exercisesByName } from '../../model/exercises.ts';
@@ -26,7 +26,7 @@ import { closeWorkout, partnerLibrary, changeFor, partnerColor } from '../../mod
 import { swapInPlan } from '../../model/plans.ts';
 import { friendColor, friendScope, trainingNow } from '../../model/together.ts';
 import { formatDate, formatClock, keepLastWord } from '../../model/format.ts';
-import { countEvent } from '../../analytics.js';
+import { countEvent } from '../../analytics.ts';
 import { ask } from '../../components/ui/Dialog.jsx';
 
 const NO_PARTNERS = []; // the same empty list every time, for useMemo

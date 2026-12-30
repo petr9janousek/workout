@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { createStore } from '../../hooks/store.js';
-import { useData } from '../../data/DataProvider.jsx';
-import { useSaveBackup } from '../../hooks/useSaveBackup.js';
-import { backupDue } from '../../data/backup.js';
+import { createStore } from '../../hooks/store.ts';
+import { useData } from '../../data/DataProvider.tsx';
+import { useSaveBackup } from '../../hooks/useSaveBackup.ts';
+import { backupDue } from '../../data/backup.ts';
 import { finishedWorkouts } from '../../model/workouts.ts';
 import { formatDate } from '../../model/format.ts';
 import { DAY } from '../../model/calendar.ts';

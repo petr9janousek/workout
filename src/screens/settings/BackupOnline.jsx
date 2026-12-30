@@ -3,12 +3,12 @@ import BackButton from '../../components/ui/BackButton.jsx';
 import QrCode from '../../components/ui/QrCode.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import { ask } from '../../components/ui/Dialog.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { createBackup, readBackup } from '../../data/backup.js';
-import { newCode, cleanCode, saveCopy, listCopies, openCopy, forget } from '../../data/vault.js';
-import { useAutoBackupStatus, backUpNow } from '../../hooks/useAutoBackup.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { createBackup, readBackup } from '../../data/backup.ts';
+import { newCode, cleanCode, saveCopy, listCopies, openCopy, forget } from '../../data/vault.ts';
+import { useAutoBackupStatus, backUpNow } from '../../hooks/useAutoBackup.ts';
 import { formatDate, formatTime } from '../../model/format.ts';
-import { back } from '../../hooks/useRoute.js';
+import { back } from '../../hooks/useRoute.ts';
 
 // Backups on the relay, opened only by a recovery code (data/vault.js). Loaded
 // only when Settings → Backup shows them.

@@ -1,7 +1,7 @@
 import BodyMap from './BodyMap.jsx';
 import Icon from '../ui/Icon.jsx';
 import CardTitle from '../ui/CardTitle.jsx';
-import { useRemembered } from '../../hooks/useRemembered.js';
+import { useRemembered } from '../../hooks/useRemembered.ts';
 
 // A card with the body map that can be folded away (tap the title).
 // Folded or not is remembered on this phone, separately for each `id`.

@@ -4,14 +4,14 @@ import QrCode from '../../components/ui/QrCode.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import Segmented from '../../components/ui/Segmented.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { loadLocal, saveLocal } from '../../data/local.js';
-import { newKey, newPairId, readFriend, writeSlot } from '../../data/relay.js';
-import { useFriend } from '../../hooks/useFriend.js';
-import { back, TAB_LABELS } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { loadLocal, saveLocal } from '../../data/local.ts';
+import { newKey, newPairId, readFriend, writeSlot } from '../../data/relay.ts';
+import { useFriend } from '../../hooks/useFriend.ts';
+import { back, TAB_LABELS } from '../../hooks/useRoute.ts';
 import { freeColor, makeLinkCode, newFriend, readLinkCode, slotData } from '../../model/together.ts';
 import { DAY } from '../../model/calendar.ts';
-import { shareFile } from '../../data/backup.js';
+import { shareFile } from '../../data/backup.ts';
 import NameStep from './NameStep.jsx';
 
 // Linking a friend for training together on two phones (together.js), once:

@@ -2,8 +2,8 @@
 // app (on the phones, or in old backup files) must keep working.
 
 import { describe, it, expect } from 'vitest';
-import { migrate, needsMigration, SCHEMA_VERSION } from './migrations.js';
-import { readBackup, createBackup, backupDue } from './backup.js';
+import { migrate, needsMigration, SCHEMA_VERSION } from './migrations.ts';
+import { readBackup, createBackup, backupDue } from './backup.ts';
 
 // Data as v0.1 saved it: exercises without a type, numbers as typed text.
 const v01 = {

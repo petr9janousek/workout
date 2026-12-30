@@ -1,5 +1,5 @@
 import Icon, { SportIcon } from '../ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { isActivity, activityLabel, activitySummary } from '../../model/activities.ts';
 import { workoutTotals } from '../../model/workouts.ts';
 import { countRecords } from '../../model/records.ts';

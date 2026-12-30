@@ -1,6 +1,6 @@
 import BackButton from '../../components/ui/BackButton.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { go, back } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { go, back } from '../../hooks/useRoute.ts';
 import { activityLabel, activitySummary, countsAsActiveDay, whoMinutes, MIN_ACTIVE_MINUTES } from '../../model/activities.ts';
 import { SportIcon } from '../../components/ui/Icon.jsx';
 import { formatDate, formatTime } from '../../model/format.ts';

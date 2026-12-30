@@ -12,10 +12,12 @@ import { createActivity } from '../model/activities.ts';
 import { newId } from '../model/ids.ts';
 import { weightStepFor, settingsToList, DEFAULT_SETTINGS } from '../model/settings.ts';
 import { DAY, dayKey } from '../model/calendar.ts';
-import { SCHEMA_VERSION } from './migrations.js';
+import { SCHEMA_VERSION } from './migrations.ts';
+import type { MigratedData } from './migrations.ts';
+import type { BodyWeight, Exercise, Settings, Workout, WorkoutSet } from '../model/types.ts';
 
 // Starting weights (kg) for a man; a woman's start at about 60%.
-const START = {
+const START: Record<string, number> = {
   'Squat': 60, 'Bench press': 50, 'Deadlift': 80, 'Romanian deadlift': 50, 'Overhead press': 30,
   'Barbell row': 45, 'Lat pulldown': 45, 'Seated cable row': 40, 'Leg press': 100, 'Hip thrust': 60,
   'Incline dumbbell press': 16, 'Lateral raise': 7, 'Leg curl': 30, 'Leg extension': 35, 'Dumbbell curl': 10,
@@ -25,12 +27,12 @@ const START = {
 };
 
 // A small repeatable "random" number from 0 to 1, so the data is the same every time.
-const wobble = (n) => (Math.sin(n * 12.9898) * 43758.5453) % 1 + (Math.sin(n * 12.9898) * 43758.5453 < 0 ? 1 : 0);
+const wobble = (n: number) => (Math.sin(n * 12.9898) * 43758.5453) % 1 + (Math.sin(n * 12.9898) * 43758.5453 < 0 ? 1 : 0);
 
 // One exercise's sets in week `week` (0 = first).
-function setsFor(exercise, count, week, body, n) {
+function setsFor(exercise: Exercise, count: number, week: number, body: Settings['body'], n: number) {
   const type = typeOf(exercise);
-  const set = (fields, k) => ({ id: newId(), weight: null, reps: null, time: null, rpe: k === count - 1 ? 8 + (wobble(n + k) > 0.5 ? 1 : 0) : null, done: true, doneAt: null, ...fields });
+  const set = (fields: Partial<WorkoutSet>, k: number): WorkoutSet => ({ id: newId(), weight: null, reps: null, time: null, rpe: k === count - 1 ? 8 + (wobble(n + k) > 0.5 ? 1 : 0) : null, done: true, doneAt: null, ...fields });
   return Array.from({ length: count }, (_, k) => {
     if (type === 'time') return set({ time: 30 + week * 5 }, k);
     if (type === 'reps') return set({ reps: 8 + week - (k === count - 1 ? 1 : 0) }, k);
@@ -44,8 +46,8 @@ function setsFor(exercise, count, week, body, n) {
 
 // Everything the database holds: { exercises, workouts, plans, settings: [{ key, value }] }.
 // keep: settings to carry over (body, name).
-export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
-  const template = PLAN_TEMPLATES.find((t) => t.id === (body === 'female' ? 'hourglass-3' : body === 'male' ? 'v-taper-3' : 'full-body-3'));
+export function sampleData({ body = null, name = '' }: Partial<Pick<Settings, 'body' | 'name'>> = {}, now = new Date()): MigratedData {
+  const template = PLAN_TEMPLATES.find((t) => t.id === (body === 'female' ? 'hourglass-3' : body === 'male' ? 'v-taper-3' : 'full-body-3'))!;
   const exercises = starterExercises();
   const names = exercisesByName(exercises);
   const plan = planFromTemplate(withExtras(template), (name) => names.findOrCreate({ name }).id);
@@ -56,7 +58,7 @@ export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
   const monday = new Date(now);
   monday.setHours(18, 0, 0, 0);
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - 8 * 7);
-  const workouts = [];
+  const workouts: Workout[] = [];
   let dayIndex = 0, n = 0;
   for (let week = 0; week < 8; week++) {
     if (week === 4) continue;
@@ -68,7 +70,7 @@ export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
       const entries = day.items
         .filter((item) => !item.extra || wobble(++n) > 0.3) // extras sometimes skipped
         .map((item) => {
-          const entry = createEntry(item.exerciseId, setsFor(byId.get(item.exerciseId), item.sets, week, body, ++n));
+          const entry = createEntry(item.exerciseId, setsFor(byId.get(item.exerciseId)!, item.sets, week, body, ++n));
           return item.extra ? { ...entry, extra: true } : entry;
         });
       const workout = createWorkout(entries, start.toISOString(), { name: day.name, planId: plan.id, dayId: day.id });
@@ -79,7 +81,7 @@ export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
   // Other activities: a Saturday run most weeks, a dance class now and then,
   // and a short walk (too short to count as an active day).
   for (let week = 0; week < 8; week++) {
-    const day = (offset, hour) => {
+    const day = (offset: number, hour: number) => {
       const d = new Date(monday);
       d.setDate(d.getDate() + week * 7 + offset);
       d.setHours(hour, 0, 0, 0);
@@ -97,13 +99,13 @@ export function sampleData({ body = null, name = '' } = {}, now = new Date()) {
 
   // Body weight about twice a week, drifting down slowly.
   const startWeight = body === 'female' ? 64 : 82;
-  const bodyWeights = [];
+  const bodyWeights: BodyWeight[] = [];
   for (let d = 56; d >= 0; d -= 3 + (d % 2)) {
     const date = new Date(now.getTime() - d * DAY);
     bodyWeights.push({ date: dayKey(date), weight: Math.round((startWeight - (56 - d) * 0.03 + (wobble(d * 7 + 3) - 0.5) * 1.2) * 10) / 10 });
   }
 
-  const settings = {
+  const settings: Settings = {
     ...DEFAULT_SETTINGS,
     body,
     name,

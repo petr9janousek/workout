@@ -3,11 +3,11 @@ import BackButton from '../../components/ui/BackButton.jsx';
 import ChipGroup from '../../components/ui/ChipGroup.jsx';
 import { NumberInput } from '../../components/ui/NumberInput.jsx';
 import { SportIcon } from '../../components/ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { back, openTab } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { back, openTab } from '../../hooks/useRoute.ts';
 import { ACTIVITY_TYPES, EFFORTS, MIN_ACTIVE_MINUTES, createActivity, updateActivity } from '../../model/activities.ts';
 import { dayKey } from '../../model/calendar.ts';
-import { countEvent } from '../../analytics.js';
+import { countEvent } from '../../analytics.ts';
 
 const QUICK_MINUTES = [20, 30, 45, 60, 90];
 

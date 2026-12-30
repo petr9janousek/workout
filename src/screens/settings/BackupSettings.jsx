@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { useData } from '../../data/DataProvider.jsx';
-import { readBackup, saveFile, savesByDownload, datedName } from '../../data/backup.js';
-import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.js';
-import { useSaveBackup } from '../../hooks/useSaveBackup.js';
-import { isStoragePersisted } from '../../data/db.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { readBackup, saveFile, savesByDownload, datedName } from '../../data/backup.ts';
+import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.ts';
+import { useSaveBackup } from '../../hooks/useSaveBackup.ts';
+import { isStoragePersisted } from '../../data/db.ts';
 import { formatDate } from '../../model/format.ts';
 import { ask } from '../../components/ui/Dialog.jsx';
-import { relayReady } from '../../data/relay.js';
-import { go } from '../../hooks/useRoute.js';
+import { relayReady } from '../../data/relay.ts';
+import { go } from '../../hooks/useRoute.ts';
 
 const AutoBackup = lazy(() => import('./BackupOnline.jsx').then((m) => ({ default: m.AutoBackup })));
 

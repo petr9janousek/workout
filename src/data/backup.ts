@@ -1,11 +1,22 @@
 // Backups: all data in one JSON file the user keeps (Files, Google Drive…).
 
-import { migrate, SCHEMA_VERSION } from './migrations.js';
+import { migrate, SCHEMA_VERSION } from './migrations.ts';
 import { settingsToList } from '../model/settings.ts';
 import { DAY } from '../model/calendar.ts';
+import type { Exercise, Plan, SettingRow, Settings, Workout } from '../model/types.ts';
+
+export interface Backup {
+  app: 'workout';
+  version: number;
+  exportedAt: string;
+  exercises: Exercise[];
+  workouts: Workout[];
+  plans?: Plan[];
+  settings: SettingRow[];
+}
 
 // The backup object for { exercises, workouts, plans, settings } (settings as an object).
-export function createBackup({ exercises, workouts, plans, settings }) {
+export function createBackup({ exercises, workouts, plans, settings }: { exercises: Exercise[]; workouts: Workout[]; plans?: Plan[]; settings: Partial<Settings> }): Backup {
   return {
     app: 'workout',
     version: SCHEMA_VERSION,
@@ -20,14 +31,14 @@ export function createBackup({ exercises, workouts, plans, settings }) {
 // What changed since the last automatic backup is judged by this: the
 // backup without what changes by itself (when it was made, reminders put off).
 const NOT_CHANGES = ['lastBackup', 'autoBackupAt', 'installHintHidden', 'backupReminderHidden'];
-export function backupContent(backup) {
-  const { exportedAt, ...rest } = backup; // eslint-disable-line no-unused-vars
+export function backupContent(backup: Backup) {
+  const { exportedAt, ...rest } = backup; // eslint-disable-line @typescript-eslint/no-unused-vars
   return JSON.stringify({ ...rest, settings: rest.settings.filter((s) => !NOT_CHANGES.includes(s.key)) });
 }
 
 // Backup file text → up-to-date data, or an Error if it isn't a backup.
 // Older backups are converted by migrate().
-export function readBackup(text) {
+export function readBackup(text: string) {
   let data;
   try {
     data = JSON.parse(text);
@@ -45,7 +56,7 @@ export function readBackup(text) {
 
 // Time for a backup reminder? After 3+ workouts, if there's never been a
 // backup or the last one is over two weeks old.
-export function backupDue(lastBackup, finishedCount, now = Date.now()) {
+export function backupDue(lastBackup: string | null | undefined, finishedCount: number, now = Date.now()) {
   if (finishedCount < 3) return false;
   return !lastBackup || now - Date.parse(lastBackup) > 14 * DAY;
 }
@@ -57,14 +68,14 @@ export function backupDue(lastBackup, finishedCount, now = Date.now()) {
 // closed. `name` without the extension. Call it straight from a tap.
 export const savesByDownload = () => !/iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-export function saveFile(data, name, title) {
+export function saveFile(data: unknown, name: string, title?: string): Promise<boolean> {
   if (!savesByDownload()) return shareFile(data, name, title);
   download(new File([JSON.stringify(data, null, 1)], `${name}.json`, { type: 'application/json' }));
   return Promise.resolve(true);
 }
 
 // File names with today's date: workout-backup-2026-12-30.
-export const datedName = (name) => `${name}-${new Date().toISOString().slice(0, 10)}`;
+export const datedName = (name: string) => `${name}-${new Date().toISOString().slice(0, 10)}`;
 export const backupName = () => datedName('workout-backup');
 
 // Sending a file somewhere (to a friend, Messenger, mail…): the share sheet
@@ -75,7 +86,7 @@ export const backupName = () => datedName('workout-backup');
 // Shared as .txt: Chrome on Android refuses to share .json files
 // ("Permission denied"), but text files are allowed everywhere. The content
 // is the same JSON, and restoring accepts both.
-export async function shareFile(data, name, title) {
+export async function shareFile(data: unknown, name: string, title?: string) {
   const text = JSON.stringify(data, null, 1);
   const file = new File([text], `${name}.txt`, { type: 'text/plain' });
   if (navigator.canShare?.({ files: [file] })) {
@@ -83,7 +94,7 @@ export async function shareFile(data, name, title) {
       await navigator.share({ files: [file], title });
       return true;
     } catch (err) {
-      if (err.name === 'AbortError') return false; // closed the share sheet
+      if ((err as Error).name === 'AbortError') return false; // closed the share sheet
       // Sharing refused: fall back to a download below.
     }
   }
@@ -91,7 +102,7 @@ export async function shareFile(data, name, title) {
   return true;
 }
 
-function download(file) {
+function download(file: File) {
   const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;

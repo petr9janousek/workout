@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 
 // A short walkthrough over the real screen: the page dims, one thing on it
 // stays lit, and a bubble next to it says what it is. Next / Skip.

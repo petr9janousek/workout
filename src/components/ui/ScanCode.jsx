@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { unpack } from '../../data/transfer.js';
+import { unpack } from '../../data/transfer.ts';
 
 // Reads a code from another phone (see QrCode) with the camera, or a file
 // sent instead. onData(data) gets what was in it; if it throws an Error, its

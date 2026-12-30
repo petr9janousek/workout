@@ -1,4 +1,4 @@
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import Home from './Home.jsx';
 import Welcome from './Welcome.jsx';
 import FinishSummary from './FinishSummary.jsx';

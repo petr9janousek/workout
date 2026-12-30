@@ -1,7 +1,7 @@
 import ExerciseChart from '../../components/charts/ExerciseChart.jsx';
 import Suggestion from '../../components/ui/Suggestion.jsx';
 import FoldCard from '../../components/ui/FoldCard.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { exerciseHistory, recentSessions } from '../../model/workouts.ts';
 import { suggestNext } from '../../model/progression.ts';
 import { settingsFor } from '../../model/settings.ts';

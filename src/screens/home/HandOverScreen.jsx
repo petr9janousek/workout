@@ -1,9 +1,9 @@
 import BackButton from '../../components/ui/BackButton.jsx';
 import NotFound from '../../components/ui/NotFound.jsx';
 import QrCode from '../../components/ui/QrCode.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { shareFile } from '../../data/backup.js';
-import { back } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { shareFile } from '../../data/backup.ts';
+import { back } from '../../hooks/useRoute.ts';
 import { formatDate, count } from '../../model/format.ts';
 
 // A training partner's finished workout, as a code for her phone

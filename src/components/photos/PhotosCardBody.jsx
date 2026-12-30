@@ -1,9 +1,9 @@
 import PhotoView from './PhotoView.jsx';
 import Icon from '../ui/Icon.jsx';
-import { usePhotos } from '../../data/photos.js';
+import { usePhotos } from '../../data/photos.ts';
 import { weekLabel } from '../../model/photos.ts';
 import { formatDate } from '../../model/format.ts';
-import { go } from '../../hooks/useRoute.js';
+import { go } from '../../hooks/useRoute.ts';
 
 // Inside the opened Progress photos card (PhotosCard): the first and the
 // newest side by side (tap for all, PhotosPage), and Take a photo.

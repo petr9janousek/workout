@@ -3,7 +3,7 @@ import Icon from '../ui/Icon.jsx';
 import Suggestion from '../ui/Suggestion.jsx';
 import SetRow from './SetRow.jsx';
 import CoachLine, { TestLine } from './CoachLine.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { typeOf, exerciseName, startsNegative } from '../../model/exercises.ts';
 import { nextSet, formatSetList, compareSets, asTarget, tickSet, planBelow, shown, val } from '../../model/sets.ts';
 import { heavierFor, repRangeFor, HIGH_REPS, WAY_ABOVE } from '../../model/progression.ts';

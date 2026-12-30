@@ -1,5 +1,5 @@
-import { useData } from '../data/DataProvider.jsx';
-import { openTab } from './useRoute.js';
+import { useData } from '../data/DataProvider.tsx';
+import { openTab } from './useRoute.ts';
 import { tell } from '../components/ui/Dialog.jsx';
 
 // Start a workout from another screen (a plan day, a recent one to repeat)
@@ -8,7 +8,7 @@ import { tell } from '../components/ui/Dialog.jsx';
 //   start(() => actions.startPlanDay(plan, day));
 export function useStartWorkout() {
   const { activeWorkout } = useData();
-  return async (begin) => {
+  return async (begin: () => void) => {
     if (activeWorkout) {
       await tell('Finish or discard the workout in progress first.');
       return;

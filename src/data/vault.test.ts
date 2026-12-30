@@ -2,7 +2,7 @@
 // tested in relay/src/vault.test.js).
 
 import { describe, it, expect } from 'vitest';
-import { newCode, cleanCode, lock, unlock } from './vault.js';
+import { newCode, cleanCode, lock, unlock } from './vault.ts';
 
 describe('Backup recovery codes', () => {
   it('makes codes of 16 letters and digits in groups of four', () => {

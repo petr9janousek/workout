@@ -12,16 +12,19 @@
 // connection that fails is tried again a few seconds later.
 
 import { useEffect, useEffectEvent, useState } from 'react';
-import { useData } from '../data/DataProvider.jsx';
-import { loadLocal, saveLocal } from '../data/local.js';
-import { connectFriend, readFriend, relayReady, writeSlot, writeStats } from '../data/relay.js';
+import { useData } from '../data/DataProvider.tsx';
+import { loadLocal, saveLocal } from '../data/local.ts';
+import { connectFriend, readFriend, relayReady, writeSlot, writeStats } from '../data/relay.ts';
 import { progressStats, slotData } from '../model/together.ts';
+import type { FriendRead } from '../data/relay.ts';
+import type { SlotData } from '../model/together.ts';
+import type { Friend } from '../model/types.ts';
 
 // read: what readFriend() returns; here: their app is open right now;
 // offline: no connection to the relay. The connection follows the pair
 // (pair, key, slot), not the rest of the friend (a new name or colour).
-export function useFriend(friend) {
-  const [read, setRead] = useState(null);
+export function useFriend(friend: Friend | null | undefined) {
+  const [read, setRead] = useState<FriendRead | null>(null);
   const [here, setHere] = useState(false);
   const [offline, setOffline] = useState(false);
   const { pair, key, slot } = friend || {};
@@ -29,13 +32,13 @@ export function useFriend(friend) {
   useEffect(() => {
     setRead(null);
     setHere(false);
-    if (!pair || !relayReady) return;
+    if (!pair || !key || !slot || !relayReady) return;
     const room = { pair, key, slot };
     let stopped = false;
-    let link = null;
-    let timer = null;
+    let link: { close: () => void } | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let tries = 0;
-    const got = (r) => {
+    const got = (r: FriendRead | null) => {
       if (stopped) return;
       tries = 0;
       setRead(r);
@@ -81,22 +84,22 @@ export function useFriend(friend) {
 // Which friend this phone is sharing a workout with, remembered so a workout
 // that ended without saying so (the app closed) is cleared later (Home).
 const LIVE_KEY = 'together.live';
-const remember = (id) => saveLocal(LIVE_KEY, id);
-export const sharingWith = () => loadLocal(LIVE_KEY);
+const remember = (id: string | null) => saveLocal(LIVE_KEY, id);
+export const sharingWith = () => loadLocal<string>(LIVE_KEY);
 
-export function useShareSlot(friend, data) {
+export function useShareSlot(friend: Friend | null | undefined, data: SlotData | null) {
   const id = friend?.id;
   const json = data && JSON.stringify(data);
-  const write = useEffectEvent((value) => {
-    if (value.training) remember(friend.id);
-    return writeSlot(friend, value);
+  const write = useEffectEvent((value: SlotData) => {
+    if (value.training) remember(friend!.id);
+    return writeSlot(friend!, value);
   });
 
   useEffect(() => {
     if (!id || !relayReady || !json) return;
     let stopped = false;
-    let timer = null;
-    const send = () =>
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const send = (): Promise<unknown> =>
       write(JSON.parse(json)).catch(() => {
         if (!stopped) timer = setTimeout(send, 5000);
       });
@@ -112,7 +115,7 @@ export function useShareSlot(friend, data) {
 // everything, so a new one replaces the one saved here; and when you rename
 // yourself, Home sends your new name to each friend (it waits on their phone
 // until they next look).
-export function useNamesInStep(friend, read) {
+export function useNamesInStep(friend: Friend | null | undefined, read: FriendRead | null) {
   const { settings, actions } = useData();
   const theirName = read?.data?.name;
   const rename = useEffectEvent(() => {
@@ -143,7 +146,7 @@ export function useSendMyName() {
 }
 
 // Tell the friend the workout is over (finished, discarded, or trained alone).
-export async function stopSharing(friend, name) {
+export async function stopSharing(friend: Friend | null | undefined, name: string) {
   remember(null);
   if (!friend || !relayReady) return;
   for (let tries = 0; tries < 3; tries++) {
@@ -158,14 +161,14 @@ export async function stopSharing(friend, name) {
 // Home: your progress numbers (progressStats) to each friend you share them
 // with, when they've changed since last sent; and taken back from a friend
 // you stopped sharing with. What was sent is remembered on this phone.
-const statsKey = (friend) => `together.stats.${friend.pair}`;
+const statsKey = (friend: Friend) => `together.stats.${friend.pair}`;
 export function useShareStats() {
   const { workouts, settings, activePlan, exercisesById } = useData();
   useEffect(() => {
     if (!relayReady || !settings.linkedFriends.length) return;
     const json = JSON.stringify(progressStats({ workouts, settings, activePlan, exercisesById }));
     for (const friend of settings.linkedFriends) {
-      const sent = loadLocal(statsKey(friend));
+      const sent = loadLocal<string>(statsKey(friend));
       const share = friend.shareProgress !== false;
       if (share ? sent === json : sent == null) continue;
       writeStats(friend, share ? JSON.parse(json) : null)
@@ -177,8 +180,8 @@ export function useShareStats() {
 
 // Progress: each friend's slots, read once when the screen opens.
 // Returns { [friend id]: what readFriend() returned }.
-export function useFriendsOnce(friends) {
-  const [reads, setReads] = useState({});
+export function useFriendsOnce(friends: Friend[]) {
+  const [reads, setReads] = useState<Record<string, FriendRead | null>>({});
   const ids = friends.map((f) => f.id).join();
   const readAll = useEffectEvent(async () => {
     const all = await Promise.all(friends.map((f) => readFriend(f).catch(() => null)));

@@ -1,6 +1,6 @@
 import Icon from '../ui/Icon.jsx';
-import { useNow } from '../../hooks/useNow.js';
-import { useWakeLock } from '../../hooks/useWakeLock.js';
+import { useNow } from '../../hooks/useNow.ts';
+import { useWakeLock } from '../../hooks/useWakeLock.ts';
 import { formatClock } from '../../model/format.ts';
 
 // A big stopwatch, readable from across the room (a plank, a hold, a run

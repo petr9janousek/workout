@@ -3,8 +3,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import { requestPersistentStorage } from './data/db.js';
-import { startUpdates } from './updates.js';
+import { requestPersistentStorage } from './data/db.ts';
+import { startUpdates } from './updates.ts';
 // The display typeface (headings), bundled so it works offline.
 import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
@@ -17,7 +17,7 @@ requestPersistentStorage();
 startUpdates();
 
 // If a screen crashes, show the error (see index.html) instead of a blank page.
-const root = createRoot(document.getElementById('root'), {
+const root = createRoot(document.getElementById('root')!, {
   onUncaughtError: (error) => window.showStartupError?.(error),
 });
 

@@ -11,12 +11,14 @@
 
 import { useEffect, useState } from 'react';
 
-export const TABS = ['home', 'progress', 'plans', 'settings'];
-export const TAB_LABELS = { home: 'Home', progress: 'Progress', plans: 'Plans', settings: 'Settings' };
+export const TABS = ['home', 'progress', 'plans', 'settings'] as const;
+export type Tab = (typeof TABS)[number];
+export const TAB_LABELS: Record<Tab, string> = { home: 'Home', progress: 'Progress', plans: 'Plans', settings: 'Settings' };
+const isTab = (name: string | undefined): name is Tab => TABS.includes(name as Tab);
 
 // Older addresses (bookmarks, an app reopened on an old page): before v0.12,
 // and the Exercises tab, Settings and Friends from before they moved.
-function upgrade(parts) {
+function upgrade(parts: string[]): string[] {
   const [first, ...rest] = parts;
   if (first === 'workout') return rest[0] === 'plans' || rest[0] === 'exercises' ? upgrade(rest) : ['home', ...rest];
   if (first === 'history') return rest.length ? ['progress', 'workout', ...rest] : ['progress'];
@@ -25,24 +27,23 @@ function upgrade(parts) {
   return parts;
 }
 
-function current() {
+function current(): { tab: Tab; path: string[] } {
   const parts = upgrade(location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent));
-  const known = TABS.includes(parts[0]);
-  return { tab: known ? parts[0] : 'home', path: known ? parts.slice(1) : [] };
+  return isTab(parts[0]) ? { tab: parts[0], path: parts.slice(1) } : { tab: 'home', path: [] };
 }
 
-const toHash = (segments) => '#/' + segments.map(encodeURIComponent).join('/');
+const toHash = (segments: string[]) => '#/' + segments.map(encodeURIComponent).join('/');
 const notify = () => window.dispatchEvent(new Event('routechange'));
 
 // Each history entry remembers how deep it is: 0 = the first screen the app
 // opened on, 1 = a tab opened with openTab(), and one more for every screen
 // opened with go(). That's how openTab() knows how far back to go.
-const levelNow = () => history.state?.level || 0;
+const levelNow = (): number => history.state?.level || 0;
 
 // Go back to the history entry at `level`, then run `then`.
 // If the phone doesn't go back for some reason, `then` still runs, so a tab
 // tap always does something.
-function backTo(level, then) {
+function backTo(level: number, then: () => void) {
   const steps = levelNow() - level;
   if (steps <= 0) return then();
   let done = false;
@@ -58,14 +59,14 @@ function backTo(level, then) {
 }
 
 // Open a screen; the back button returns to the current one.
-export function go(...segments) {
+export function go(...segments: string[]) {
   history.pushState({ inApp: true, level: levelNow() + 1 }, '', toHash(segments));
   notify();
 }
 
 // Show a different screen in place of the current one (no new back step),
 // e.g. a plan replacing the "new plan" steps that made it.
-export function switchTab(...segments) {
+export function switchTab(...segments: string[]) {
   history.replaceState(history.state, '', toHash(segments));
   notify();
 }
@@ -73,7 +74,7 @@ export function switchTab(...segments) {
 // The tab bar, like in Android apps: back from Progress, Plans or Exercises
 // goes to Home; back from Home leaves the app.
 // The back history is always just [Home] or [Home, other tab, …].
-export function openTab(tab, ...rest) {
+export function openTab(tab: Tab, ...rest: string[]) {
   if (tab === 'home') {
     backTo(0, () => switchTab('home', ...rest));
     return;
@@ -89,7 +90,7 @@ export function openTab(tab, ...rest) {
 
 // Back to the previous screen. If there is none inside the app (e.g. after
 // reopening the app on a detail page), go to `fallback` instead.
-export function back(...fallback) {
+export function back(...fallback: string[]) {
   if (history.state?.inApp) history.back();
   else switchTab(...fallback);
 }

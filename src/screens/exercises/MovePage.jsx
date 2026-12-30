@@ -2,7 +2,7 @@ import BackButton from '../../components/ui/BackButton.jsx';
 import BodyMap from '../../components/charts/BodyMap.jsx';
 import NotFound from '../../components/ui/NotFound.jsx';
 import { HowTo } from './ExercisePage.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { moveById, doseOf } from '../../model/warmup.ts';
 import { muscleLabel } from '../../model/muscles.ts';
 

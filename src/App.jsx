@@ -3,11 +3,11 @@
 // decided by the address (see hooks/useRoute.js).
 
 import { useEffect } from 'react';
-import { DataProvider, useData } from './data/DataProvider.jsx';
-import { useForgottenWorkout } from './hooks/useForgottenWorkout.js';
-import { useAutoBackup } from './hooks/useAutoBackup.js';
-import { useRoute, TABS, TAB_LABELS } from './hooks/useRoute.js';
-import { useNow } from './hooks/useNow.js';
+import { DataProvider, useData } from './data/DataProvider.tsx';
+import { useForgottenWorkout } from './hooks/useForgottenWorkout.ts';
+import { useAutoBackup } from './hooks/useAutoBackup.ts';
+import { useRoute, TABS, TAB_LABELS } from './hooks/useRoute.ts';
+import { useNow } from './hooks/useNow.ts';
 import Icon from './components/ui/Icon.jsx';
 import RestTimer from './components/workout/RestTimer.jsx';
 import { DialogHost } from './components/ui/Dialog.jsx';

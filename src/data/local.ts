@@ -5,7 +5,9 @@
 //   loadLocal(key, fallback = null)
 //   saveLocal(key, value)   null or undefined: forget it
 
-export function loadLocal(key, fallback = null) {
+export function loadLocal<T>(key: string, fallback: T): T;
+export function loadLocal<T>(key: string): T | null;
+export function loadLocal<T>(key: string, fallback: T | null = null): T | null {
   try {
     const saved = localStorage.getItem(key);
     return saved === null ? fallback : JSON.parse(saved);
@@ -14,7 +16,7 @@ export function loadLocal(key, fallback = null) {
   }
 }
 
-export function saveLocal(key, value) {
+export function saveLocal(key: string, value: unknown) {
   try {
     if (value == null) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(value));

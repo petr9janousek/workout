@@ -1,4 +1,4 @@
-import { urlOf } from '../../data/photos.js';
+import { urlOf } from '../../data/photos.ts';
 
 // One progress photo with its adjustments (photo.adjust, or `adjust` while
 // they're being changed): straightened, brighter or darker, warmer or cooler.

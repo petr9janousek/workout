@@ -1,6 +1,6 @@
 import Totals from './Totals.jsx';
 import Icon from '../ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { workoutTotals, previousLike } from '../../model/workouts.ts';
 import { workoutRecords } from '../../model/records.ts';
 import { typeOf, exerciseName } from '../../model/exercises.ts';

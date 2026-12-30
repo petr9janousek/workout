@@ -3,7 +3,7 @@ import ExercisePicker from './ExercisePicker.jsx';
 import ExerciseCard from './ExerciseCard.jsx';
 import Icon from '../ui/Icon.jsx';
 import { HintButton } from '../ui/CardTitle.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { planEntry } from '../../model/progression.ts';
 import { lastSession, lastNoteOf } from '../../model/workouts.ts';
 import { setsBefore } from '../../model/records.ts';

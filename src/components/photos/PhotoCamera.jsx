@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { useWakeLock } from '../../hooks/useWakeLock.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { useWakeLock } from '../../hooks/useWakeLock.ts';
 import PhotoView from './PhotoView.jsx';
-import { addPhoto } from '../../data/photos.js';
+import { addPhoto } from '../../data/photos.ts';
 
 // Taking a progress photo, full screen. The front camera at first (prop the
 // phone up and see yourself), with a timer so there's time to step back.

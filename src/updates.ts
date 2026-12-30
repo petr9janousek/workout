@@ -29,7 +29,7 @@ export function startUpdates() {
       ready = true;
       if (Date.now() - openedAt < JUST_OPENED_MS) apply();
     },
-    onRegisteredSW(_url, registration) {
+    onRegisteredSW(_url: string, registration: ServiceWorkerRegistration | undefined) {
       // Look for a new version each time the app comes back to the front.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') registration?.update().catch(() => {});

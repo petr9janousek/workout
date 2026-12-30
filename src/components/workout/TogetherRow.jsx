@@ -1,10 +1,10 @@
 import Icon from '../ui/Icon.jsx';
 import FriendAvatar from '../ui/FriendAvatar.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { relayReady } from '../../data/relay.js';
-import { useFriend } from '../../hooks/useFriend.js';
-import { useRemembered } from '../../hooks/useRemembered.js';
-import { go } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { relayReady } from '../../data/relay.ts';
+import { useFriend } from '../../hooks/useFriend.ts';
+import { useRemembered } from '../../hooks/useRemembered.ts';
+import { go } from '../../hooks/useRoute.ts';
 import { pickFriend, trainingNow } from '../../model/together.ts';
 
 // Train together, on top of your page in a workout (ActiveWorkout), for

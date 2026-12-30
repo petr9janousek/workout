@@ -15,36 +15,43 @@
 
 const RELAY = (import.meta.env.VITE_RELAY_URL || '').replace(/\/$/, '');
 
+export type CopyKind = 'backup' | 'move';
+export interface Copy {
+  at: string; // when it was saved (its name on the relay)
+  size: number;
+}
+type Keys = { id: string; key: CryptoKey };
+const groups = (chars: string) => (chars.match(/.{4}/g) || []).join('-');
+
 // Letters and digits that can't be mixed up (no I, L, O, U), five bits each.
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 export function newCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
-  const chars = [...bytes].map((b) => ALPHABET[b % 32]).join('');
-  return chars.match(/.{4}/g).join('-');
+  return groups([...bytes].map((b) => ALPHABET[b % 32]).join(''));
 }
 
 // Typed or pasted: any case, any dashes or spaces, O for 0 and I or L for 1.
-export function cleanCode(text) {
+export function cleanCode(text: string | null | undefined) {
   const chars = String(text || '')
     .toUpperCase()
     .replace(/[^0-9A-Z]/g, '')
     .replace(/O/g, '0')
     .replace(/[IL]/g, '1');
   if (chars.length !== 16 || [...chars].some((c) => !ALPHABET.includes(c))) return null;
-  return chars.match(/.{4}/g).join('-');
+  return groups(chars);
 }
 
-const toB64 = (bytes) => {
+const toB64 = (bytes: Uint8Array) => {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
-const fromB64 = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const fromB64 = (text: string) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 // The vault id and the key, from the code (slow on purpose: 100,000 rounds).
-const derived = new Map();
-function keysOf(code) {
+const derived = new Map<string, Promise<Keys>>();
+function keysOf(code: string): Promise<Keys> {
   if (!derived.has(code)) {
     derived.set(
       code,
@@ -57,15 +64,15 @@ function keysOf(code) {
       })(),
     );
   }
-  return derived.get(code);
+  return derived.get(code)!;
 }
 
-async function squeeze(bytes, Stream, format) {
+async function squeeze(bytes: Uint8Array<ArrayBuffer>, Stream: typeof CompressionStream | typeof DecompressionStream, format: CompressionFormat) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream(format))).arrayBuffer());
 }
 
 // Locked text: "1." + base64(iv + AES-GCM(gzip(JSON))).
-export async function lock(data, code) {
+export async function lock(data: unknown, code: string) {
   const { key } = await keysOf(code);
   const plain = await squeeze(new TextEncoder().encode(JSON.stringify(data)), CompressionStream, 'gzip');
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -76,7 +83,7 @@ export async function lock(data, code) {
   return `1.${toB64(out)}`;
 }
 
-export async function unlock(text, code) {
+export async function unlock(text: string, code: string): Promise<unknown> {
   const { key } = await keysOf(code);
   if (!text.startsWith('1.')) throw new Error('This backup is from a newer version of the app. Update the app and try again.');
   const bytes = fromB64(text.slice(2));
@@ -89,7 +96,7 @@ export async function unlock(text, code) {
   return JSON.parse(new TextDecoder().decode(await squeeze(new Uint8Array(plain), DecompressionStream, 'gzip')));
 }
 
-async function request(kind, code, rest = '', options = {}) {
+async function request(kind: CopyKind, code: string, rest = '', options: RequestInit = {}) {
   const { id } = await keysOf(code);
   let res;
   try {
@@ -102,9 +109,9 @@ async function request(kind, code, rest = '', options = {}) {
   return res.json();
 }
 
-export async function saveCopy(kind, code, data) {
+export async function saveCopy(kind: CopyKind, code: string, data: unknown) {
   return request(kind, code, '', { method: 'PUT', body: await lock(data, code), headers: { 'Content-Type': 'text/plain' } });
 }
-export const listCopies = async (kind, code) => (await request(kind, code)).copies;
-export const openCopy = async (kind, code, at) => unlock((await request(kind, code, `/${at}`)).data, code);
-export const forget = (kind, code) => request(kind, code, '', { method: 'DELETE' });
+export const listCopies = async (kind: CopyKind, code: string): Promise<Copy[]> => (await request(kind, code)).copies;
+export const openCopy = async (kind: CopyKind, code: string, at: string) => unlock((await request(kind, code, `/${at}`)).data, code);
+export const forget = (kind: CopyKind, code: string) => request(kind, code, '', { method: 'DELETE' });

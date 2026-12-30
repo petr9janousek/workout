@@ -1,10 +1,11 @@
 // Tests for sampleData.js: the sample data must look like real data.
 
 import { describe, it, expect } from 'vitest';
-import { sampleData } from './sampleData.js';
-import { migrate, needsMigration } from './migrations.js';
+import { sampleData } from './sampleData.ts';
+import { migrate, needsMigration } from './migrations.ts';
 import { weekStreak } from '../model/calendar.ts';
 import { settingsFromList } from '../model/settings.ts';
+import { isActivity } from '../model/activities.ts';
 
 describe('Sample data', () => {
   const now = new Date('2026-10-26T20:00:00');
@@ -27,7 +28,7 @@ describe('Sample data', () => {
   });
 
   it('includes other activities, some long enough to count and a short one that does not', () => {
-    const activities = data.workouts.filter((w) => w.kind === 'activity');
+    const activities = data.workouts.filter(isActivity);
     expect(activities.some((a) => a.minutes >= 20)).toBe(true);
     expect(activities.some((a) => a.minutes < 20)).toBe(true);
   });

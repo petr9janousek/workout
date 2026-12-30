@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { createActivity, countsAsActiveDay, whoMinutes, updateActivity, activitySummary, activityLabel, pace } from './activities.ts';
 import { weeklyCounts, activeMinutesThisWeek, dayKind, dayMarks, workoutsByDay, daysSinceLast } from './calendar.ts';
-import { migrate } from '../data/migrations.js';
+import { migrate } from '../data/migrations.ts';
 
 import type { Workout } from './types.ts';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import LineChart from './LineChart.jsx';
 import { NumberInput } from '../ui/NumberInput.jsx';
 import CardTitle from '../ui/CardTitle.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { logBodyWeight, bodyWeightChange } from '../../model/bodyWeight.ts';
 import { dayKey } from '../../model/calendar.ts';
 import { formatDate, formatNumber, formatSigned } from '../../model/format.ts';

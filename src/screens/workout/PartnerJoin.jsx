@@ -2,8 +2,8 @@ import { useState } from 'react';
 import BackButton from '../../components/ui/BackButton.jsx';
 import ScanCode from '../../components/ui/ScanCode.jsx';
 import Icon from '../../components/ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { back } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { back } from '../../hooks/useRoute.ts';
 import { partnerFromPass, joinYourWorkout } from '../../model/partner.ts';
 import { showPerson } from './shownPerson.js';
 

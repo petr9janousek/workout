@@ -6,7 +6,7 @@
 //   first-open        a new phone opened the app for the first time (new users)
 //   workout-finished  someone finished a workout (is it actually used?)
 
-export function countEvent(name, title = name, tries = 10) {
+export function countEvent(name: string, title = name, tries = 10) {
   try {
     if (window.goatcounter?.count) {
       window.goatcounter.count({ path: name, title, event: true });

@@ -2,8 +2,9 @@
 // your phone and handing the workout over to hers.
 
 import { describe, it, expect } from 'vitest';
+import type { HandOver } from './partner.ts';
 import { makePass, partnerFromPass, newPartner, joinYourWorkout, partnerLibrary, handOver, closeWorkout, importHandOver, setToWire, newlyTickedAt, nextTurn, changeFor } from './partner.ts';
-import { pack, unpack } from '../data/transfer.js';
+import { pack, unpack } from '../data/transfer.ts';
 import { createExercise, indexById } from './exercises.ts';
 import { createDay, createPlan, startPlanDay } from './plans.ts';
 import { DEFAULT_SETTINGS } from './settings.ts';
@@ -131,7 +132,7 @@ describe('After: handing the workout over', () => {
   });
 
   it('on her phone it becomes her workout: her exercises, her plan day, new ones created', async () => {
-    const data = await unpack(await pack(doneWorkout()));
+    const data = (await unpack(await pack(doneWorkout()))) as HandOver;
     const { workout, created } = importHandOver(data, [{ ...thrust, name: 'hip thrust' }, pushUp], herWorkouts, [plan]);
     expect(created.map((e) => e.name)).toEqual(['Bench press']);
     expect(workout.entries[0].exerciseId).toBe(thrust.id);

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import FitHeading from '../../components/ui/FitHeading.jsx';
 import BodyFigure from '../../components/charts/BodyFigure.jsx';
 import Icon from '../../components/ui/Icon.jsx';
-import { openTab } from '../../hooks/useRoute.js';
-import { useData } from '../../data/DataProvider.jsx';
+import { openTab } from '../../hooks/useRoute.ts';
+import { useData } from '../../data/DataProvider.tsx';
 
 // How warm each muscle gets on the chosen figure: a whole-body workout
 // lighting up, the app's muscle map in miniature.

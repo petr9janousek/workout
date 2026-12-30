@@ -1,11 +1,11 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { useRemembered } from '../../hooks/useRemembered.js';
+import { useRemembered } from '../../hooks/useRemembered.ts';
 import Icon from '../../components/ui/Icon.jsx';
 import FriendAvatar from '../../components/ui/FriendAvatar.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { relayReady } from '../../data/relay.js';
-import { sharingWith, stopSharing, useFriend, useNamesInStep, useSendMyName, useShareStats } from '../../hooks/useFriend.js';
-import { go } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { relayReady } from '../../data/relay.ts';
+import { sharingWith, stopSharing, useFriend, useNamesInStep, useSendMyName, useShareStats } from '../../hooks/useFriend.ts';
+import { go } from '../../hooks/useRoute.ts';
 import { pickFriend, trainingNow } from '../../model/together.ts';
 import { showPerson } from '../workout/shownPerson.js';
 import { useWaitingLink } from './LinkFriend.jsx';

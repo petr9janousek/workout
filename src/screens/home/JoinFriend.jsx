@@ -1,8 +1,8 @@
 import BackButton from '../../components/ui/BackButton.jsx';
 import FriendAvatar from '../../components/ui/FriendAvatar.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { useFriend } from '../../hooks/useFriend.js';
-import { openTab } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { useFriend } from '../../hooks/useFriend.ts';
+import { openTab } from '../../hooks/useRoute.ts';
 import { nextDayIndex } from '../../model/plans.ts';
 import { trainingNow } from '../../model/together.ts';
 import { showPerson } from '../workout/shownPerson.js';

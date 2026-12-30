@@ -1,6 +1,6 @@
 import LineChart from './LineChart.jsx';
 import ChipGroup from '../ui/ChipGroup.jsx';
-import { useSessionState } from '../../hooks/useSessionState.js';
+import { useSessionState } from '../../hooks/useSessionState.ts';
 import { typeOf } from '../../model/exercises.ts';
 import { round1 } from '../../model/format.ts';
 

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import BackButton from '../../components/ui/BackButton.jsx';
 import DaysPicker from '../../components/ui/DaysPicker.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { switchTab } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { switchTab } from '../../hooks/useRoute.ts';
 import { defaultDayNames, DAY_NAME_IDEAS } from '../../model/planTemplates.ts';
 
 // A plan of your own: a name, how many days, and a name for each day.

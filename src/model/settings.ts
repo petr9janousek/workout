@@ -88,4 +88,4 @@ export function settingsFromList(list: { key: string; value: unknown }[] = []): 
   return settings as unknown as Settings;
 }
 
-export const settingsToList = (settings: Settings) => Object.entries(settings).map(([key, value]) => ({ key, value }));
+export const settingsToList = (settings: Partial<Settings>) => Object.entries(settings).map(([key, value]) => ({ key, value }));

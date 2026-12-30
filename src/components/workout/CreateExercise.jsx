@@ -1,5 +1,5 @@
 import Icon from '../ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { EXERCISE_TYPES, guessType } from '../../model/exercises.ts';
 
 // "Create “Wall sit” as: [Weight × reps] [Bodyweight reps] …"

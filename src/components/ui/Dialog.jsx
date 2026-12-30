@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { createStore } from '../../hooks/store.js';
+import { createStore } from '../../hooks/store.ts';
 
 // The app's own yes/no question and notice, in place of the browser's
 // confirm() and alert(). iPhones' Safari sometimes stops showing those (after

@@ -2,6 +2,8 @@
 // works with a piece explains it in more detail (named next to each type).
 // Dates are ISO text ('2026-12-30T18:02:00.000Z'), days 'YYYY-MM-DD'.
 
+import type { HandOver } from './partner.ts';
+
 export type ExerciseType = 'weight' | 'reps' | 'assisted' | 'time';
 export type MuscleId = string; // 'chest', 'lats', … (muscles.js)
 export type Muscles = Record<MuscleId, number>; // 1 = main, 0.5 = helping (missing = 0)
@@ -37,9 +39,10 @@ export interface WorkoutSet extends SetValues {
 export type SuggestionKind = 'up' | 'reps' | 'confirm' | 'hold' | 'down' | 'test';
 export interface Suggestion {
   kind: SuggestionKind;
-  title: string;
+  title?: string; // (older versions had none)
   text: string;
   sets?: Partial<WorkoutSet>[]; // today's planned sets (an entry keeps plain copies of the values)
+  chosen?: 'same' | null; // "Same as last time" chosen instead (CoachLine)
 }
 
 // workouts.js recentSessions(): one exercise in one past workout
@@ -192,10 +195,10 @@ export interface Settings {
   planExtras: boolean;
   healthyExtras: boolean;
   name: string;
-  outbox: { id: string; workoutId: string; data: unknown }[];
+  outbox: { id: string; workoutId: string | null; data: HandOver }[]; // partners' workouts waiting to be handed over
   linkedFriends: Friend[];
   togetherWith: string | null;
-  autoFinished: { workoutId: string; name: string; at: string } | null;
+  autoFinished: { workoutId: string | null; name: string; at: string } | null;
   warmUp: boolean;
   stretching: 'off' | 'quick' | 'thorough';
   toursSeen: string[];
@@ -220,6 +223,12 @@ export interface ProgressStats {
 }
 
 // Everything in the database (db.js), and in a backup (backup.js).
+// A setting as the database and backups store it.
+export interface SettingRow {
+  key: string;
+  value: unknown;
+}
+
 export interface AppData {
   exercises: Exercise[];
   workouts: Workout[];

@@ -1,7 +1,7 @@
 import MonthCalendar from './MonthCalendar.jsx';
 import CardTitle from '../ui/CardTitle.jsx';
 import WeeksChart from './WeeksChart.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { weeklyGoal, habitOf } from '../../model/calendar.ts';
 import { WHO_WEEKLY_MINUTES } from '../../model/activities.ts';
 

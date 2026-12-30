@@ -1,5 +1,5 @@
 import { HEAD, figureFor } from './bodyShapes.js';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 
 // The front + back body drawing. Used by the muscle map (colours by sets)
 // and the muscle picker (colours by main / helping).

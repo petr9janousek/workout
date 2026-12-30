@@ -354,7 +354,7 @@ function resizeSets(sets: WorkoutSet[], count: number | null) {
 // A repeat keeps the earlier one's name and plan day, so it's compared with
 // it and counts as that day of the plan.
 export function planWorkout(
-  template: Pick<Workout, 'entries'> & Partial<Pick<Workout, 'name' | 'planId' | 'dayId'>> | null,
+  template: { entries: Pick<Entry, 'exerciseId' | 'extra'>[] } & Partial<Pick<Workout, 'name' | 'planId' | 'dayId'>> | null,
   exercisesById: ExercisesById,
   { workouts, settings }: PlanContext,
   startedAt = new Date().toISOString(),

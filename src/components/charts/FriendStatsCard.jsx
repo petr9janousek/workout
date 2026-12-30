@@ -1,5 +1,5 @@
 import CardTitle from '../ui/CardTitle.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { progressStats } from '../../model/together.ts';
 import { DAY } from '../../model/calendar.ts';
 import { formatChange } from '../../model/format.ts';

@@ -3,10 +3,10 @@ import { useEffect } from 'react';
 // Keeps the screen on while `active` (Screen Wake Lock: Android Chrome,
 // iPhone Safari 16.4+). The phone drops the lock when the app goes to the
 // background, so it's asked for again when the app comes back.
-export function useWakeLock(active) {
+export function useWakeLock(active: boolean) {
   useEffect(() => {
     if (!active || !('wakeLock' in navigator)) return undefined;
-    let lock = null;
+    let lock: WakeLockSentinel | null = null;
     let stopped = false;
 
     async function request() {

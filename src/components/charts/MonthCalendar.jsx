@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import SessionRow from '../workout/SessionRow.jsx';
 import { monthGrid, dayKey, workoutsByDay, dayMarks } from '../../model/calendar.ts';
-import { go } from '../../hooks/useRoute.js';
+import { go } from '../../hooks/useRoute.ts';
 import { count } from '../../model/format.ts';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

@@ -1,6 +1,6 @@
 import Icon from '../../components/ui/Icon.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { go } from '../../hooks/useRoute.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { go } from '../../hooks/useRoute.ts';
 import { exerciseName, typeOf } from '../../model/exercises.ts';
 import { recentRecords } from '../../model/records.ts';
 import { dayKey } from '../../model/calendar.ts';

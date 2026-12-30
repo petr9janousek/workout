@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from '../../components/ui/Icon.jsx';
 import CardTitle, { HintButton } from '../../components/ui/CardTitle.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { putOff } from '../../model/coach.ts';
 import { formatSet } from '../../model/sets.ts';
 import { formatNumber, shortWhen, formatChange } from '../../model/format.ts';

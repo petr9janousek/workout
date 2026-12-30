@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import CreateExercise from './CreateExercise.jsx';
 import ExerciseLabel from './ExerciseLabel.jsx';
-import { useData } from '../../data/DataProvider.jsx';
+import { useData } from '../../data/DataProvider.tsx';
 import { typeOf, guessType, nameMatches } from '../../model/exercises.ts';
 import { musclesOf, guessMuscles } from '../../model/muscles.ts';
 import { knownToAdd, isKnownName } from '../../model/catalog.ts';

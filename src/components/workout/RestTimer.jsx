@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { HintButton } from '../ui/CardTitle.jsx';
-import { useData } from '../../data/DataProvider.jsx';
-import { useNow } from '../../hooks/useNow.js';
-import { useKeyboardHeight } from '../../hooks/useKeyboardHeight.js';
+import { useData } from '../../data/DataProvider.tsx';
+import { useNow } from '../../hooks/useNow.ts';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight.ts';
 import { restTarget } from '../../model/settings.ts';
 import { formatClock } from '../../model/format.ts';
 import { partnerColor } from '../../model/partner.ts';
