@@ -77,7 +77,7 @@ function InstallCard({ onLater }) {
 function BackupCard({ lastBackup, onLater }) {
   const saveBackup = useSaveBackup();
   const [message, setMessage] = useState('');
-  const text = `${lastBackup ? `The last one was on ${formatDate(lastBackup)}.` : "You haven't saved one yet."} Your workouts are only on this phone.`;
+  const text = `${lastBackup ? `The last one was on ${formatDate(lastBackup)}.` : "You haven't saved one yet."} Your workouts are only on this phone: removing the app's icon deletes them.`;
   return (
     <Nudge title="Save a backup." text={text} action="Save backup" onAction={async () => setMessage((await saveBackup()) || '')} onLater={onLater} message={message} />
   );

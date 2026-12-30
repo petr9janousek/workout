@@ -42,20 +42,29 @@ export function backupDue(lastBackup, finishedCount, now = Date.now()) {
   return !lastBackup || now - Date.parse(lastBackup) > 14 * DAY;
 }
 
-// Hand the file to the phone: the share sheet where available (save to Files,
-// Drive, send to yourself…), otherwise a normal download. Resolves to false if
-// the user closed the share sheet. Call it straight from a tap: phones only
+// Keeping a file on the phone (backups, photos): a plain download where that
+// lands in Downloads (Android, computers). On iPhones the share sheet instead:
+// its "Save to Files" is how files are kept there, and downloads from a home
+// screen app don't always work. Resolves to false if the share sheet was
+// closed. `name` without the extension. Call it straight from a tap.
+export const savesByDownload = () => !/iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+export function saveFile(data, name, title) {
+  if (!savesByDownload()) return shareFile(data, name, title);
+  download(new File([JSON.stringify(data, null, 1)], `${name}.json`, { type: 'application/json' }));
+  return Promise.resolve(true);
+}
+
+export const backupName = () => `workout-backup-${new Date().toISOString().slice(0, 10)}`;
+
+// Sending a file somewhere (to a friend, Messenger, mail…): the share sheet
+// where available, otherwise a normal download. Resolves to false if the
+// user closed the share sheet. Call it straight from a tap: phones only
 // allow sharing then.
 //
 // Shared as .txt: Chrome on Android refuses to share .json files
 // ("Permission denied"), but text files are allowed everywhere. The content
 // is the same JSON, and restoring accepts both.
-export function shareOrDownload(backup) {
-  const date = new Date().toISOString().slice(0, 10);
-  return shareFile(backup, `workout-backup-${date}`, 'Workout backup');
-}
-
-// Any of our files (backups, plans): `name` without the extension.
 export async function shareFile(data, name, title) {
   const text = JSON.stringify(data, null, 1);
   const file = new File([text], `${name}.txt`, { type: 'text/plain' });

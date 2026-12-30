@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../../data/DataProvider.jsx';
-import { readBackup, shareFile } from '../../data/backup.js';
+import { readBackup, saveFile, savesByDownload } from '../../data/backup.js';
 import { usePhotoCount, loadPhotos, photosFile, restorePhotos } from '../../data/photos.js';
 import { useSaveBackup } from '../../hooks/useSaveBackup.js';
 import { isStoragePersisted } from '../../data/db.js';
@@ -22,8 +22,8 @@ export default function BackupSettings() {
     isStoragePersisted().then(setPersisted);
   }, []);
 
-  async function save() {
-    const result = await saveBackup();
+  async function save(how) {
+    const result = await saveBackup(how);
     if (result) setMessage(result);
   }
 
@@ -43,7 +43,7 @@ export default function BackupSettings() {
 
   async function savePhotos() {
     const date = new Date().toISOString().slice(0, 10);
-    await shareFile(await photosFile(await loadPhotos()), `workout-photos-${date}`, 'Progress photos');
+    await saveFile(await photosFile(await loadPhotos()), `workout-photos-${date}`, 'Progress photos');
   }
 
   async function restoreMorePhotos(event) {
@@ -62,7 +62,8 @@ export default function BackupSettings() {
     <section className="card">
       <h3>Backup</h3>
       <p className="muted small">
-        Your workouts live only on this phone. Now and then, save a backup to <strong>iCloud Drive or Google Drive</strong>.
+        Your workouts live only on this phone, and removing the app's icon deletes them. Now and then, save a backup{' '}
+        {savesByDownload() ? 'file (it goes to Downloads)' : <>to <strong>Files or iCloud Drive</strong></>}.
       </p>
       <p className="small backup-status">
         Last backup: {settings.lastBackup ? formatDate(settings.lastBackup) : 'never'}
@@ -74,9 +75,14 @@ export default function BackupSettings() {
         )}
       </p>
       <div className="actions">
-        <button className="btn btn-primary btn-wide" onClick={save}>Save backup</button>
+        <button className="btn btn-primary btn-wide" onClick={() => save('save')}>Save backup</button>
         <button className="btn btn-secondary btn-wide" onClick={() => fileInput.current.click()}>Restore from backup</button>
       </div>
+      {savesByDownload() && (
+        <button className="btn-text small-link" onClick={() => save('send')}>
+          Or send it somewhere (Drive, mail…)
+        </button>
+      )}
       <input ref={fileInput} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={restore} />
 
       <h4 className="backup-photos-title">Progress photos</h4>
