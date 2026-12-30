@@ -117,7 +117,7 @@ export interface Turn {
 export interface Together {
   friendId: string;
   messages?: Message[];
-  joined?: string;
+  joined?: boolean; // they were here: no training now means they finished
   cheered?: string[];
 }
 export interface Message {

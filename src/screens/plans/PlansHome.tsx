@@ -1,0 +1,30 @@
+import SwipePages from '../../components/ui/SwipePages.tsx';
+import TitleTabs from '../../components/ui/TitleTabs.tsx';
+import { useData } from '../../data/DataProvider.tsx';
+import { useRemembered } from '../../hooks/useRemembered.ts';
+import PlanList from './PlanList.tsx';
+import ExerciseLibrary from '../exercises/ExerciseLibrary.tsx';
+
+const PAGES = [
+  { id: 'plans', label: 'Plans' },
+  { id: 'exercises', label: 'Exercises' },
+];
+
+// The Plans tab's first page: what you'll do. PLANS | EXERCISES on top (the
+// title is the switch; swipe sideways too): your plans, or every exercise (to
+// look one up or learn how to do it). It remembers which; the walkthrough
+// shows the plans first (its last step there taps Exercises).
+// #/plans
+export default function PlansHome() {
+  const { settings } = useData();
+  const [remembered, setView] = useRemembered('plans.view', 'plans');
+  const view = settings.toursSeen.includes('plans') && remembered === 'exercises' ? 'exercises' : 'plans';
+  return (
+    <div>
+      <TitleTabs className="plans-switch" label="Plans or exercises" value={view} onChange={setView} tabs={PAGES.map((p) => ({ value: p.id, label: p.label }))} />
+      <SwipePages pages={PAGES} shown={view} onSwipe={setView}>
+        {(p) => (p.id === 'exercises' ? <ExerciseLibrary /> : <PlanList />)}
+      </SwipePages>
+    </div>
+  );
+}

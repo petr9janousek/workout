@@ -1,0 +1,39 @@
+import { useData } from '../../data/DataProvider.tsx';
+import Home from './Home.tsx';
+import Welcome from './Welcome.tsx';
+import FinishSummary from './FinishSummary.tsx';
+import ActiveWorkout from '../workout/ActiveWorkout.tsx';
+import ActivityForm from '../activities/ActivityForm.tsx';
+import ExercisePage from '../exercises/ExercisePage.tsx';
+import MovePage from '../exercises/MovePage.tsx';
+import TogetherScreen from './TogetherScreen.tsx';
+import HandOverScreen from './HandOverScreen.tsx';
+import PartnerJoin from '../workout/PartnerJoin.tsx';
+
+// The Home tab. While a workout runs, Home *is* the workout.
+// Addresses (after #/home):
+//   (nothing)               home, or the workout in progress
+//   add[/<person>], swap/<entry id>   the exercise picker (for you or a training partner) / swap list
+//   exercise/<id>[/…]       an exercise (from the workout or a record); see ExercisePage
+//   move/<id>              a warm-up move or stretch from the workout's checklist
+//   done/<workout id>       the summary right after finishing
+//   activity                log a run, a swim…
+//   together[/…]            train together: start, show your code, get your workout (see TogetherScreen)
+//   partner                 add a training partner to the workout in progress
+//   send/<id>               a partner's finished workout, as a code for her phone
+export default function HomeScreen({ path }: { path: string[] }) {
+  const { activeWorkout, workouts, plans, settings } = useData();
+  const [first, second] = path;
+
+  if (first === 'activity') return <ActivityForm />;
+  if (first === 'together') return <TogetherScreen path={path.slice(1)} />;
+  if (first === 'send') return <HandOverScreen id={second} />;
+  if (first === 'partner' && activeWorkout) return <PartnerJoin workout={activeWorkout} />;
+  if (first === 'done') return <FinishSummary workoutId={second} />;
+  if (first === 'exercise') return <ExercisePage key={second} prefix={['home', 'exercise']} path={path.slice(1)} start="how" backLabel={activeWorkout ? 'Workout' : 'Home'} />;
+  if (first === 'move') return <MovePage id={second} backLabel={activeWorkout ? 'Workout' : 'Home'} fallback={['home']} />;
+  if (activeWorkout) return <ActiveWorkout workout={activeWorkout} picking={first === 'add' ? second || 'me' : null} swapping={first === 'swap' ? second : null} />;
+  // A brand-new install: a short welcome first.
+  if (!settings.setupDone && workouts.length === 0 && plans.length === 0) return <Welcome />;
+  return <Home />;
+}

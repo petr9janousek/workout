@@ -2,7 +2,7 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
+import App from './App.tsx';
 import { requestPersistentStorage } from './data/db.ts';
 import { startUpdates } from './updates.ts';
 // The display typeface (headings), bundled so it works offline.

@@ -159,7 +159,7 @@ export function level(sets: number | undefined, scale: keyof typeof SCALES) {
 // they must work at least one of its main muscles as a main muscle, and come
 // most similar first (how much of the muscle work they share), with the same
 // way of logging as a tie-breaker. `exclude`: ids to leave out.
-export function similarExercises(exercise: Exercise, exercises: Exercise[], exclude = new Set<string>()) {
+export function similarExercises(exercise: Partial<Exercise> & { name: string }, exercises: Exercise[], exclude = new Set<string>()) {
   const target = musclesOf(exercise);
   const mains = Object.keys(target).filter((m) => target[m] === 1);
   const sum = (load: Muscles) => Object.values(load).reduce((a, b) => a + b, 0);

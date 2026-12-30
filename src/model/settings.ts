@@ -40,8 +40,8 @@ export const DEFAULT_SETTINGS: Settings = {
   photoTimer: 10, // progress photos: seconds before the photo is taken, 0 = none
 };
 
-export const WEIGHT_STEPS = ['auto', 1, 1.25, 2.5, 5];
-export const REST_OPTIONS = [null, 60, 90, 120, 180];
+export const WEIGHT_STEPS: Settings['weightStep'][] = ['auto', 1, 1.25, 2.5, 5];
+export const REST_OPTIONS: Settings['restSeconds'][] = [null, 60, 90, 120, 180];
 
 // Rest between sets, in seconds: your own choice, or automatic.
 // Automatic: 2:00 after big lifts, 1:30 after everything else. Resting at

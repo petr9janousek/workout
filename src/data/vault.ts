@@ -17,7 +17,7 @@ const RELAY = (import.meta.env.VITE_RELAY_URL || '').replace(/\/$/, '');
 
 export type CopyKind = 'backup' | 'move';
 export interface Copy {
-  at: string; // when it was saved (its name on the relay)
+  at: number; // when it was saved (ms, the relay's clock; also its name there)
   size: number;
 }
 type Keys = { id: string; key: CryptoKey };
@@ -113,5 +113,5 @@ export async function saveCopy(kind: CopyKind, code: string, data: unknown) {
   return request(kind, code, '', { method: 'PUT', body: await lock(data, code), headers: { 'Content-Type': 'text/plain' } });
 }
 export const listCopies = async (kind: CopyKind, code: string): Promise<Copy[]> => (await request(kind, code)).copies;
-export const openCopy = async (kind: CopyKind, code: string, at: string) => unlock((await request(kind, code, `/${at}`)).data, code);
+export const openCopy = async (kind: CopyKind, code: string, at: number) => unlock((await request(kind, code, `/${at}`)).data, code);
 export const forget = (kind: CopyKind, code: string) => request(kind, code, '', { method: 'DELETE' });

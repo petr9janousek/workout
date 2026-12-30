@@ -23,7 +23,7 @@ import type { Friend } from '../model/types.ts';
 // read: what readFriend() returns; here: their app is open right now;
 // offline: no connection to the relay. The connection follows the pair
 // (pair, key, slot), not the rest of the friend (a new name or colour).
-export function useFriend(friend: Friend | null | undefined) {
+export function useFriend(friend: Pick<Friend, 'pair' | 'key' | 'slot'> | null | undefined) {
   const [read, setRead] = useState<FriendRead | null>(null);
   const [here, setHere] = useState(false);
   const [offline, setOffline] = useState(false);

@@ -16,7 +16,7 @@ import type { ExerciseType, SetValues, WorkoutSet } from './types.ts';
 
 // A set or anything shaped like one (planned values, a set from a file…).
 export type SetLike = Partial<WorkoutSet>;
-type Field = keyof SetValues;
+export type Field = keyof SetValues;
 
 // null-safe number: empty fields count as 0 in calculations.
 export const val = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
