@@ -59,11 +59,9 @@ export const activeWorkout = (workouts: Workout[]) => workouts.find((w) => !w.fi
 // The warm-up and stretch ticks (movesDone, movesSkipped; see warmup.ts),
 // whose turn it is (turn; see partner.ts), the friend it's shared with
 // (together; see together.ts) and touchedAt are only for while it runs.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function finishWorkout({ movesDone, movesSkipped, turn, together, touchedAt, ...workout }: Workout, finishedAt = new Date().toISOString()): { workout: Workout | null; skipped: number } {
   const skipped = workout.entries.filter((e) => !e.extra).flatMap((e) => e.sets).filter((s) => !isDoneSet(s)).length;
   const entries = tidy(workout.entries
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     .map(({ suggestion, swappedFrom, swapKept, note, ...entry }): Entry => ({
       ...entry,
       ...(note?.trim() ? { note: note.trim() } : {}),

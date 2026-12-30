@@ -32,7 +32,7 @@ export function createBackup({ exercises, workouts, plans, settings }: { exercis
 // backup without what changes by itself (when it was made, reminders put off).
 const NOT_CHANGES = ['lastBackup', 'autoBackupAt', 'installHintHidden', 'backupReminderHidden'];
 export function backupContent(backup: Backup) {
-  const { exportedAt, ...rest } = backup; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { exportedAt, ...rest } = backup;
   return JSON.stringify({ ...rest, settings: rest.settings.filter((s) => !NOT_CHANGES.includes(s.key)) });
 }
 

@@ -28,10 +28,16 @@ export function useFriend(friend: Pick<Friend, 'pair' | 'key' | 'slot'> | null |
   const [here, setHere] = useState(false);
   const [offline, setOffline] = useState(false);
   const { pair, key, slot } = friend || {};
-
-  useEffect(() => {
+  // Another pair: nothing read from it yet (adjusted while drawing).
+  const pairing = `${pair}/${key}/${slot}`;
+  const [readFor, setReadFor] = useState(pairing);
+  if (pairing !== readFor) {
+    setReadFor(pairing);
     setRead(null);
     setHere(false);
+  }
+
+  useEffect(() => {
     if (!pair || !key || !slot || !relayReady) return;
     const room = { pair, key, slot };
     let stopped = false;

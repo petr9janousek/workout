@@ -7,8 +7,8 @@
 // Changes show on screen immediately and are written to the database in the
 // background. If a write fails, `saveError` is set and App shows a banner.
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { Dispatch, ReactNode, RefObject, SetStateAction } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import * as db from './db.ts';
 import { migrate, needsMigration } from './migrations.ts';
 import { createExercise, exercisesByName, indexById, starterExercises } from '../model/exercises.ts';
@@ -89,10 +89,7 @@ const upsert = <T extends { id: string }>(list: T[], item: T) =>
 export function DataProvider({ children }: { children: ReactNode }) {
   const [state, show] = useState<AppData | null>(null); // null while loading
   const [saveError, setSaveError] = useState<string | null>(null);
-  // The newest data, for the actions: changed together with what's shown, so
-  // an action always starts from the one before it, even two in one tap.
-  const latest = useRef<AppData | null>(null);
-  const actions = useMemo(() => makeActions(latest, show, setSaveError), []);
+  const [actions] = useState(() => makeActions(show, setSaveError));
 
   useEffect(() => {
     actions.reload().catch((err: Error) => window.showStartupError?.(err));
@@ -112,14 +109,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
 }
 
 // Everything that changes the data, made once (the same object for the
-// whole visit). Each reads the newest data (latest.current), changes it in
+// whole visit). Each reads the newest data (latest), changes it in
 // memory and on screen at once, and writes to the database in the background.
-function makeActions(latest: RefObject<AppData | null>, show: (data: AppData) => void, setSaveError: Dispatch<SetStateAction<string | null>>) {
-  // (Actions run only once the data has loaded: nothing to act on before.)
-  const get = () => latest.current!;
+function makeActions(show: (data: AppData) => void, setSaveError: Dispatch<SetStateAction<string | null>>) {
+  // The newest data: changed together with what's shown, so an action always
+  // starts from the one before it, even two in one tap. (Actions run only once
+  // the data has loaded: nothing to act on before.)
+  let latest: AppData | null = null;
+  const get = () => latest!;
   const setState = (change: AppData | ((old: AppData) => AppData)) => {
-    latest.current = typeof change === 'function' ? change(get()) : change;
-    show(latest.current);
+    latest = typeof change === 'function' ? change(get()) : change;
+    show(latest);
   };
   const reload = () => loadFromDb().then(setState);
 

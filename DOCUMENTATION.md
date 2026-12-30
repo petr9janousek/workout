@@ -95,13 +95,14 @@ The app is a React app, written in TypeScript (no classes). The code is in three
 - **screens/** and **components/** are the UI. A component is a function that gets data and returns what to show; React calls it again whenever the data changes.
 - **Navigation:** four tabs, each with one job: **Home** (today, and the workout itself while one runs), **Progress** (you over time: calendar, all workouts, exercises), **Plans** (your plans, or with the switch on top every exercise and how to do it) and **Settings** (Friends first, folded). Every screen has its own address after `#` (e.g. `#/progress/workout/<id>/edit`), so the phone's back button works. See `src/hooks/useRoute.ts`; each tab's main file lists its addresses.
 - **Where state lives**, from lasting to short: the database (`actions.…`, real data); `useRemembered` (this phone, between visits: a folded card; `data/local.ts`); `useSessionState` (until the app is closed: whose page a workout shows, the stopwatch); `useState` (while the screen is open).
-- **Types:** the shapes of the data (a workout, a set, a plan, the settings…) are in `src/model/types.ts`, and every function and component says what it takes. `npm run typecheck` checks it all (the app, its tests and the relay) in a few seconds, and `npm run build` does it first, so a mistake stops the deploy instead of reaching the phones. Data from outside (a backup file, a scanned code, the relay) is checked where it comes in (`readBackup`, `migrate`, `readLinkCode`) before it's treated as typed.
+- **Types:** the shapes of the data (a workout, a set, a plan, the settings…) are in `src/model/types.ts`, and every function and component says what it takes. `npm run typecheck` checks it all (the app, its tests and the relay) in a few seconds. `npm run lint` (ESLint) checks what types don't: the rules of React hooks, unused code, common mistakes. `npm run build` runs both first, so a mistake stops the deploy instead of reaching the phones. Data from outside (a backup file, a scanned code, the relay) is checked where it comes in (`readBackup`, `migrate`, `readLinkCode`) before it's treated as typed.
 - **Effects** list everything they react to. What an effect only *reads* (the latest settings, a callback) goes in a `useEffectEvent` (React 19.2), so nothing is left out of the list by hand. A value that follows a prop is adjusted while drawing, not in an effect afterwards (`NumberInput`).
 
 ```
 index.html                 The page the browser loads first; shows errors instead of a blank page
 vite.config.ts             Build settings, and the PWA settings (app name, icon, colours, offline)
 tsconfig.json              Type checking (strict; relay/ has its own)
+eslint.config.ts           Code checks (npm run lint)
 public/                    Icons, copied as-is
 src/
   main.tsx                 Starting point: starts React and the update checks

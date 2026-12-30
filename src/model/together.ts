@@ -108,7 +108,6 @@ export const friendColor = (friend: Pick<Friend, 'id' | 'color'>, friends: Pick<
 // The workout in progress, as the friend's phone needs it (see above).
 // Only what's yours: partners on your phone and the sharing itself stay home.
 function sharedTraining({ workout, exercisesById, workouts, settings }: { workout: Workout; exercisesById: ExercisesById; workouts: Workout[]; settings: Settings }): Training {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { partners, together, turn, ...yours } = workout;
   const ids = [...new Set(workout.entries.map((e) => e.exerciseId))];
   return {

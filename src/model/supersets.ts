@@ -10,7 +10,6 @@ import type { Entry, WorkoutSet } from './types.ts';
 type Linkable = { superset?: string };
 
 const newLink = () => Math.random().toString(36).slice(2, 8);
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const unlinked = <T extends Linkable>({ superset, ...rest }: T) => rest as T;
 
 // The index of the other exercise in i's pair, or -1.

@@ -59,7 +59,7 @@ export const tickSet = (set: WorkoutSet, doneAt = new Date().toISOString()): Wor
 });
 
 // A set without its plan, for saving a finished workout.
-export const withoutTarget = ({ target, ...set }: WorkoutSet): WorkoutSet => set; // eslint-disable-line @typescript-eslint/no-unused-vars
+export const withoutTarget = ({ target, ...set }: WorkoutSet): WorkoutSet => set;
 
 // You typed `value` into `field` of set number `index`: the sets below that
 // aren't done and have no value of their own get it as their plan.

@@ -2,6 +2,7 @@ import BackButton from '../../components/ui/BackButton.tsx';
 import FriendAvatar from '../../components/ui/FriendAvatar.tsx';
 import { useData } from '../../data/DataProvider.tsx';
 import { useFriend } from '../../hooks/useFriend.ts';
+import { useNow } from '../../hooks/useNow.ts';
 import { openTab } from '../../hooks/useRoute.ts';
 import { nextDayIndex } from '../../model/plans.ts';
 import { trainingNow } from '../../model/together.ts';
@@ -18,6 +19,7 @@ export default function JoinFriend({ friendId }: { friendId: string }) {
   const friend = settings.linkedFriends.find((f) => f.id === friendId);
   const { read, offline } = useFriend(friend);
   const training = trainingNow(read);
+  const now = useNow(30000);
 
   if (!friend) {
     return (
@@ -38,7 +40,7 @@ export default function JoinFriend({ friendId }: { friendId: string }) {
     openTab('home'); // Home is now the workout
   }
 
-  const minutes = training ? Math.max(0, Math.round((Date.now() - Date.parse(training.workout.startedAt)) / 60000)) : 0;
+  const minutes = training ? Math.max(0, Math.round((now - Date.parse(training.workout.startedAt)) / 60000)) : 0;
 
   return (
     <div className="together join-friend">

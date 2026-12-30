@@ -123,7 +123,8 @@ function useNotes(friend: Friend | null, read: FriendRead | null, workout: Worko
     show(fresh.reverse().map((m) => ({ id: m.id, workoutId: workout.id, e: m.e, text: m.text?.slice(0, 80), cheer: Boolean(m.cheer) })));
     if (fresh.some((m) => !m.cheer)) navigator.vibrate?.([60, 40, 60]); // (the firework buzzes for a cheer)
   });
+  const friendId = friend?.id;
   useEffect(() => {
-    if (friend && last) showNew();
-  }, [friend?.id, last]);
+    if (friendId && last) showNew();
+  }, [friendId, last]);
 }

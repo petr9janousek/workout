@@ -34,6 +34,8 @@ export default function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
     if (!seen) setShown(steps.filter((s) => document.querySelector(s.target)));
   });
   useLayoutEffect(() => {
+    // What's on screen is known only once it's drawn, so this effect sets state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     pickSteps();
   }, []);
   const step = shown?.[index];

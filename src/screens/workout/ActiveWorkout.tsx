@@ -204,9 +204,10 @@ export default function ActiveWorkout({ workout, picking, swapping }: { workout:
       if (to && top != null) window.scrollBy({ top: to.getBoundingClientRect().top - top, behavior: 'smooth' });
     }, 80);
   });
+  const turnAt = turn?.at;
   useEffect(() => {
-    if (turn && firstTimeThisSession(`turn.${turn.at}`)) showTurn(); // not again when the workout reopens
-  }, [turn?.at]);
+    if (turnAt && firstTimeThisSession(`turn.${turnAt}`)) showTurn(); // not again when the workout reopens
+  }, [turnAt]);
 
   async function removePartner(partner: Partner) {
     if (!(await ask(`Remove ${partner.name} from this workout? Their sets from today will be lost.`, { ok: 'Remove', danger: true }))) return;

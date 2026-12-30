@@ -9,7 +9,9 @@ export default function ScanCode({ onData }: { onData: (data: unknown) => unknow
   const video = useRef<HTMLVideoElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const handler = useRef(onData);
-  handler.current = onData;
+  useEffect(() => {
+    handler.current = onData;
+  });
   const [message, setMessage] = useState('');
   const [camera, setCamera] = useState('starting'); // 'starting' | 'on' | 'off'
 

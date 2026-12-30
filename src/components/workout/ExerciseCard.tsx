@@ -76,6 +76,7 @@ export default function ExerciseCard({
   const { settings } = useData();
   const [dismissed, setDismissed] = useState<string | null>(null); // id of a too-light set whose hint was closed
   const [noteOpen, setNoteOpen] = useState(false);
+  const [justTicked, setJustTicked] = useState<string | null>(null); // for the record firework (plays once)
   const hasNote = Boolean(entry.note?.trim() || lastNote);
   const type = typeOf(exercise);
   const name = exerciseName(exercise);
@@ -100,8 +101,10 @@ export default function ExerciseCard({
       return next;
     });
   // Ticking takes the grey planned values; unticking keeps them as typed.
-  const toggleDone = (set: WorkoutSet) =>
+  const toggleDone = (set: WorkoutSet) => {
+    setJustTicked(set.done ? null : set.id);
     setSets((sets) => sets.map((s) => (s.id !== set.id ? s : s.done ? { ...s, done: false, doneAt: null } : tickSet(s))));
+  };
   const addSet = () => setSets((sets) => [...sets, nextSet(sets, finished)]);
   // "Not today" on the coach's test set: a normal set (planned like the set
   // before it); the test waits for the next workout.
@@ -210,6 +213,7 @@ export default function ExerciseCard({
             defaultNegative={startsNegative(exercise)}
             trend={compareSets(set, previousSet(i), type)}
             record={records.has(set.id)}
+            justTicked={justTicked === set.id}
             onChange={(changes) => updateSet(set.id, changes)}
             onToggle={() => toggleDone(set)}
             onRemove={() => removeSet(set.id)}

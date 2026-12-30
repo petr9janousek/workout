@@ -13,9 +13,6 @@ export interface Column {
   signed?: boolean; // − / + for assistance or added weight
 }
 
-// A record set ticked in the last few seconds gets the firework.
-const FRESH_MS = 4000;
-
 // One set: number (with ▲▼ vs last time, or a trophy for a personal record),
 // its values, RPE, ✓ and delete.
 // It renders grid cells, so it must sit inside ExerciseCard's .set-grid.
@@ -29,6 +26,7 @@ export default function SetRow({
   defaultNegative,
   trend,
   record,
+  justTicked,
   onChange,
   onToggle,
   onRemove,
@@ -41,6 +39,7 @@ export default function SetRow({
   defaultNegative: boolean;
   trend: number;
   record: boolean;
+  justTicked: boolean; // ticked just now, on this screen: a record gets the firework
   onChange: (changes: Partial<WorkoutSet>) => void;
   onToggle: () => void;
   onRemove: () => void;
@@ -48,7 +47,7 @@ export default function SetRow({
 }) {
   const done = set.done ? 'done' : '';
   const label = (field: string) => `Set ${index} ${field}`;
-  const fresh = record && set.doneAt && Date.now() - Date.parse(set.doneAt) < FRESH_MS;
+  const fresh = record && justTicked;
 
   return (
     <>
