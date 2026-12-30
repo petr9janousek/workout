@@ -1,6 +1,6 @@
 // The relay for linked phones (see ../README.md). A Cloudflare Worker with
 // one Durable Object ("room") per pair of phones, and one ("vault") per
-// backup (vault.js).
+// backup (vault.ts).
 //
 //   GET  /v1/health                 "ok"
 //   GET  /v1/pair/<id>              both slots
@@ -8,30 +8,39 @@
 //   DELETE /v1/pair/<id>/<slot>     remove your slot (unlinking)
 //   GET  /v1/pair/<id>/live/<slot>  a live connection (WebSocket) for the phone
 //                                   with that slot: the other slots as they
-//                                   change, and who's connected (room.js)
-//   GET|PUT|DELETE /v1/backup/<id>[/<at>]  automatic backups (vault.js)
-//   GET|PUT|DELETE /v1/move/<id>[/<at>]    moving to a new phone (vault.js)
+//                                   change, and who's connected (room.ts)
+//   GET|PUT|DELETE /v1/backup/<id>[/<at>]  automatic backups (vault.ts)
+//   GET|PUT|DELETE /v1/move/<id>[/<at>]    moving to a new phone (vault.ts)
 //
 // <id> is a long random id made by the phones when they link; knowing it is
 // what lets you in, and everything stored is encrypted with a key the
 // server never sees.
 
-import { changed, handleRoom, presence, RoomError, welcome } from './room.js';
-import { handleVault, VAULT } from './vault.js';
+import { changed, handleRoom, presence, RoomError, welcome } from './room.ts';
+import { handleVault, VAULT } from './vault.ts';
+import type { Box } from './room.ts';
+import type { Kind } from './vault.ts';
+
+interface Env {
+  ALLOWED_ORIGINS?: string;
+  ROOMS: DurableObjectNamespace;
+  VAULTS: DurableObjectNamespace;
+}
 
 const PAIR = /^[A-Za-z0-9_-]{22,64}$/;
 const SLOT = /^[a-z0-9]{1,12}$/;
 const FORGET_AFTER = 60 * 24 * 3600 * 1000; // a room unused this long is wiped
 
 export class Room {
-  constructor(state) {
+  state: DurableObjectState;
+  constructor(state: DurableObjectState) {
     this.state = state;
     // The phones send "ping" now and then to keep the connection open; the
     // answer comes without waking the room (and without counting).
     state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
-  async fetch(request) {
+  async fetch(request: Request) {
     const [, , , , part, liveSlot] = new URL(request.url).pathname.split('/');
     if (part === 'live') return this.connect(liveSlot);
     try {
@@ -39,7 +48,7 @@ export class Room {
       const result = await handleRoom(this.state.storage, request.method, part, body, Date.now());
       if (request.method !== 'GET') {
         await this.state.storage.setAlarm(Date.now() + FORGET_AFTER);
-        const box = request.method === 'PUT' ? { data: body, at: result.at } : null;
+        const box: Box | null = request.method === 'PUT' ? { data: body!, at: (result as { at: number }).at } : null;
         this.tell(changed(part, box, Date.now()), part);
       }
       return Response.json(result);
@@ -51,12 +60,12 @@ export class Room {
 
   // A live connection, kept by the room while it sleeps (hibernation): tagged
   // with the phone's slot, so a change goes to the other phones only.
-  async connect(slot) {
+  async connect(slot: string | undefined) {
     if (!SLOT.test(slot || '')) return new Response('bad slot', { status: 400 });
     const [phone, room] = Object.values(new WebSocketPair());
-    this.state.acceptWebSocket(room, [slot]);
+    this.state.acceptWebSocket(room, [slot!]);
     room.send(await welcome(this.state.storage, this.connected(), Date.now()));
-    this.tell(presence(slot, true, Date.now()), slot);
+    this.tell(presence(slot!, true, Date.now()), slot!);
     return new Response(null, { status: 101, webSocket: phone });
   }
 
@@ -65,7 +74,7 @@ export class Room {
   }
 
   // To every live connection but those of `from`.
-  tell(message, from) {
+  tell(message: string, from: string) {
     for (const ws of this.state.getWebSockets()) {
       if (this.state.getTags(ws).includes(from)) continue;
       try {
@@ -80,7 +89,7 @@ export class Room {
     // nothing to do: the phones write with PUT, and pings are answered above
   }
 
-  async webSocketClose(ws) {
+  async webSocketClose(ws: WebSocket) {
     const [slot] = this.state.getTags(ws);
     try {
       ws.close();
@@ -91,7 +100,7 @@ export class Room {
     if (!stillHere) this.tell(presence(slot, false, Date.now()), slot);
   }
 
-  async webSocketError(ws) {
+  async webSocketError(ws: WebSocket) {
     await this.webSocketClose(ws);
   }
 
@@ -103,16 +112,17 @@ export class Room {
 // One backup (or a move to a new phone): <id> comes from the recovery code
 // (the phone derives it; the key to open the copies never leaves the phone).
 export class Vault {
-  constructor(state) {
+  state: DurableObjectState;
+  constructor(state: DurableObjectState) {
     this.state = state;
   }
 
-  async fetch(request) {
+  async fetch(request: Request) {
     const [, , kind, , at] = new URL(request.url).pathname.split('/');
     try {
       const body = request.method === 'PUT' ? await request.text() : null;
       const result = await handleVault(this.state.storage, kind, request.method, at, body, Date.now());
-      if (request.method === 'PUT') await this.state.storage.setAlarm(Date.now() + VAULT[kind].forgetAfter);
+      if (request.method === 'PUT') await this.state.storage.setAlarm(Date.now() + VAULT[kind as Kind].forgetAfter);
       if (request.method === 'DELETE') await this.state.storage.deleteAlarm();
       return Response.json(result);
     } catch (err) {
@@ -126,7 +136,7 @@ export class Vault {
   }
 }
 
-function cors(request, env) {
+function cors(request: Request, env: Env) {
   const origin = request.headers.get('Origin');
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
   return {
@@ -142,7 +152,7 @@ function cors(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request: Request, env: Env) {
     const { ok, headers } = cors(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers });
     if (!ok) return new Response('origin not allowed', { status: 403, headers });

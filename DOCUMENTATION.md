@@ -65,7 +65,7 @@ From then on, every `git push` publishes the new version automatically. That's w
 
 Always open it from the home-screen icon. On iPhone, the home-screen app keeps its data separately from Safari, and that's the copy that is protected from automatic clean-up.
 
-**Updates:** after you push, the phones switch to the new version by themselves (when the app goes to the background, or right after opening it; see `src/updates.js`).
+**Updates:** after you push, the phones switch to the new version by themselves (when the app goes to the background, or right after opening it; see `src/updates.ts`).
 
 **Backups:** *Settings → Save backup* saves a file you can keep in Files or Google Drive. *Restore from backup* loads it back, for example on a new phone.
 
@@ -73,7 +73,7 @@ Always open it from the home-screen icon. On iPhone, the home-screen app keeps i
 
 ## How the code is organised
 
-The app is a React app, written in plain JavaScript (no classes). The code is in three layers. Each layer only uses the layers below it:
+The app is a React app, written in TypeScript (no classes). The code is in three layers. Each layer only uses the layers below it:
 
 ```
  screens/  components/  hooks/     what you see: React components (functions that return the screen)
@@ -86,89 +86,94 @@ The app is a React app, written in plain JavaScript (no classes). The code is in
 ```
 
 - **model/** is the core: what a workout or a set is, how totals, progress suggestions and muscle counts are worked out. It's all *pure functions*: data in, data out, nothing else. That's what makes it easy to test, and the place to look first when the app calculates something wrong.
-- **data/** owns the data. `DataProvider.jsx` loads everything from the phone's database once, keeps it in memory, and saves every change. Any component gets it with `useData()`:
-  ```js
+- **data/** owns the data. `DataProvider.tsx` loads everything from the phone's database once, keeps it in memory, and saves every change. Any component gets it with `useData()`:
+  ```ts
   const { workouts, settings, exercisesById, actions } = useData();
   actions.saveWorkout(workout);
   ```
   Data is never changed in place: changes always build a new object (`{ ...workout, notes }`). React notices changes by checking whether it's a *different object*, so this is how the screen knows to update.
 - **screens/** and **components/** are the UI. A component is a function that gets data and returns what to show; React calls it again whenever the data changes.
-- **Navigation:** four tabs, each with one job: **Home** (today, and the workout itself while one runs), **Progress** (you over time: calendar, all workouts, exercises), **Plans** (your plans, or with the switch on top every exercise and how to do it) and **Settings** (Friends first, folded). Every screen has its own address after `#` (e.g. `#/progress/workout/<id>/edit`), so the phone's back button works. See `src/hooks/useRoute.js`; each tab's main file lists its addresses.
-- **Where state lives**, from lasting to short: the database (`actions.…`, real data); `useRemembered` (this phone, between visits: a folded card; `data/local.js`); `useSessionState` (until the app is closed: whose page a workout shows, the stopwatch); `useState` (while the screen is open).
+- **Navigation:** four tabs, each with one job: **Home** (today, and the workout itself while one runs), **Progress** (you over time: calendar, all workouts, exercises), **Plans** (your plans, or with the switch on top every exercise and how to do it) and **Settings** (Friends first, folded). Every screen has its own address after `#` (e.g. `#/progress/workout/<id>/edit`), so the phone's back button works. See `src/hooks/useRoute.ts`; each tab's main file lists its addresses.
+- **Where state lives**, from lasting to short: the database (`actions.…`, real data); `useRemembered` (this phone, between visits: a folded card; `data/local.ts`); `useSessionState` (until the app is closed: whose page a workout shows, the stopwatch); `useState` (while the screen is open).
+- **Types:** the shapes of the data (a workout, a set, a plan, the settings…) are in `src/model/types.ts`, and every function and component says what it takes. `npm run typecheck` checks it all (the app, its tests and the relay) in a few seconds, and `npm run build` does it first, so a mistake stops the deploy instead of reaching the phones. Data from outside (a backup file, a scanned code, the relay) is checked where it comes in (`readBackup`, `migrate`, `readLinkCode`) before it's treated as typed.
 - **Effects** list everything they react to. What an effect only *reads* (the latest settings, a callback) goes in a `useEffectEvent` (React 19.2), so nothing is left out of the list by hand. A value that follows a prop is adjusted while drawing, not in an effect afterwards (`NumberInput`).
 
 ```
 index.html                 The page the browser loads first; shows errors instead of a blank page
-vite.config.js             Build settings, and the PWA settings (app name, icon, colours, offline)
+vite.config.ts             Build settings, and the PWA settings (app name, icon, colours, offline)
+tsconfig.json              Type checking (strict; relay/ has its own)
 public/                    Icons, copied as-is
 src/
-  main.jsx                 Starting point: starts React and the update checks
-  version.js               The version number (shown in Settings)
-  updates.js               Installs new versions quietly (service worker)
-  analytics.js             Anonymous counts (GoatCounter; the script is in index.html)
-  App.jsx                  The frame: current screen + tab bar (+ the rest timer during a workout, a banner if saving fails)
+  main.tsx                 Starting point: starts React and the update checks
+  version.ts               The version number (shown in Settings)
+  updates.ts               Installs new versions quietly (service worker)
+  analytics.ts             Anonymous counts (GoatCounter; the script is in index.html)
+  vite-env.d.ts            Types for what the build and index.html provide (VITE_RELAY_URL, window.showStartupError…)
+  css-vars.d.ts            Lets style={{ '--person': colour }} pass the type check
+  App.tsx                  The frame: current screen + tab bar (+ the rest timer during a workout, a banner if saving fails)
   styles/                  All the look, one file per part: index.css imports them in order (it matters: later wins);
                            base.css (colours and sizes at the top, layout, cards, buttons, shared parts), home, workout, progress,
                            plans, exercises, settings, narrow (small screens), coach, together
   assets/                  Pictures bundled with the app (the welcome photo)
 
   model/                   ── the rules (pure functions, tested) ──
-    format.js              Numbers and dates to text (counts with their word, changes as %), typed text to numbers
-    ids.js                 Unique ids
-    exercises.js           Exercises and their 4 types, starter list, guessing the type from the name, finding yours by name
-    sets.js                Sets: creating, showing ("60 kg × 8 @8"), comparing with last time, planned (grey) values
-    workouts.js            Workouts: finishing, totals, history of an exercise
-    progression.js         "What to try next time": reading a session (your weight, reps, level), the two styles, rep ranges
-    coach.js               The coach in Plans: tips from your plan and training (stuck exercises, sets per muscle, tests, RPE), test results, going well
-    plans.js               Plans: days in order, which day is next, starting a plan day, minutes per session
-    photos.js              Progress photos: light, "Week 6", the body weight near a photo (storage: data/photos.js)
-    supersets.js           Supersets: two exercises back to back (linking, moving a pair as one, what's next after a set)
-    planTemplates.js       The ready-made plans, and the research they're based on (~10 sets per muscle a week)
-    extras.js              Healthy extras: the core / grip / upper back / balance finisher
-    planFile.js            Plan files: sharing a plan with someone, importing one
-    partner.js             Train together: a partner's code (pass), her part of your workout, handing it over, importing it, taking turns, partners' colours
-    together.js            Train together on two phones: linking codes, what a phone shares with its linked friend (its workout, drawn there read-only), who's training
-    bodyWeight.js          Body weight log: one entry per day, the 30-day change
-    activities.js          Other activities (run, swim…): types, effort, what counts as an active day, WHO minutes
-    muscles.js             Which muscles an exercise works, sets per muscle, map colours
-    calendar.js            Days, weeks and months: training days, weekly counts, streaks, weekly goal
-    settings.js            Settings and their defaults, weight jumps (weightStepFor), rest time
-    records.js             Personal records: which sets beat everything before, records in a workout / this week
-    tips.js                How to do the built-in exercises: three cues and the common mistake each
-    catalog.js             The exercises the app knows (one per how-to), offered in search when you don't have them
-    warmup.js              Warm-up moves and stretches (with how-to), and which ones a workout gets from its muscles
-    *.test.js              Tests (see below)
+    types.ts               The data's types: exercise, set, workout, plan, settings, friend… (each with the file that explains it)
+    format.ts              Numbers and dates to text (counts with their word, changes as %), typed text to numbers
+    ids.ts                 Unique ids
+    exercises.ts           Exercises and their 4 types, starter list, guessing the type from the name, finding yours by name
+    sets.ts                Sets: creating, showing ("60 kg × 8 @8"), comparing with last time, planned (grey) values
+    workouts.ts            Workouts: finishing, totals, history of an exercise
+    progression.ts         "What to try next time": reading a session (your weight, reps, level), the two styles, rep ranges
+    coach.ts               The coach in Plans: tips from your plan and training (stuck exercises, sets per muscle, tests, RPE), test results, going well
+    plans.ts               Plans: days in order, which day is next, starting a plan day, minutes per session
+    photos.ts              Progress photos: light, "Week 6", the body weight near a photo (storage: data/photos.ts)
+    supersets.ts           Supersets: two exercises back to back (linking, moving a pair as one, what's next after a set)
+    planTemplates.ts       The ready-made plans, and the research they're based on (~10 sets per muscle a week)
+    extras.ts              Healthy extras: the core / grip / upper back / balance finisher
+    planFile.ts            Plan files: sharing a plan with someone, importing one
+    partner.ts             Train together: a partner's code (pass), her part of your workout, handing it over, importing it, taking turns, partners' colours
+    together.ts            Train together on two phones: linking codes, what a phone shares with its linked friend (its workout, drawn there read-only), who's training
+    bodyWeight.ts          Body weight log: one entry per day, the 30-day change
+    activities.ts          Other activities (run, swim…): types, effort, what counts as an active day, WHO minutes
+    muscles.ts             Which muscles an exercise works, sets per muscle, map colours
+    calendar.ts            Days, weeks and months: training days, weekly counts, streaks, weekly goal
+    settings.ts            Settings and their defaults, weight jumps (weightStepFor), rest time
+    records.ts             Personal records: which sets beat everything before, records in a workout / this week
+    tips.ts                How to do the built-in exercises: three cues and the common mistake each
+    catalog.ts             The exercises the app knows (one per how-to), offered in search when you don't have them
+    warmup.ts              Warm-up moves and stretches (with how-to), and which ones a workout gets from its muscles
+    *.test.ts              Tests (see below); testing.ts builds whole example objects for them
 
   data/                    ── the data ──
-    DataProvider.jsx       The store: loads, keeps and saves all data; useData()
-    db.js                  The phone's database (IndexedDB)
-    migrations.js          Updates data saved by older versions of the app
-    backup.js              Backup files: making, reading, sharing (the format: BACKUP-FORMAT.md)
-    sampleData.js          Sample data for testing (Settings → For testing; only on localhost / npm run dev)
-    transfer.js            Data ⇄ a few hundred bytes for a QR code (JSON, deflated); the channel can change later
-    vault.js               Backups on the relay: recovery codes, locking (PBKDF2 + AES-GCM), saving and opening copies
-    relay.js               The relay for two phones (relay/README.md): encryption, writing your slot, the friend's live
-    local.js               Small things remembered on this phone (localStorage, as JSON; never throws): folded cards, what was seen
+    DataProvider.tsx       The store: loads, keeps and saves all data; useData()
+    db.ts                  The phone's database (IndexedDB)
+    migrations.ts          Updates data saved by older versions of the app
+    backup.ts              Backup files: making, reading, sharing (the format: BACKUP-FORMAT.md)
+    sampleData.ts          Sample data for testing (Settings → For testing; only on localhost / npm run dev)
+    transfer.ts            Data ⇄ a few hundred bytes for a QR code (JSON, deflated); the channel can change later
+    vault.ts               Backups on the relay: recovery codes, locking (PBKDF2 + AES-GCM), saving and opening copies
+    relay.ts               The relay for two phones (relay/README.md): encryption, writing your slot, the friend's live
+    local.ts               Small things remembered on this phone (localStorage, as JSON; never throws): folded cards, what was seen
 
   hooks/                   ── small reusable React helpers ──
-    useRoute.js            Navigation and the back button
-    useNow.js              The current time, ticking (timers)
-    useRemembered.js       State remembered on this phone between visits (e.g. folded cards; local.js)
-    useSessionState.js     State that outlives its screen until the app closes (whose page a workout shows, the stopwatch)
-    store.js               createStore: a value outside React that screens follow (the open dialog, photos, the backup status)
-    useAutoBackup.js       Automatic backup: a locked copy to the relay after changes (vault.js)
-    useSaveBackup.js       Save a backup file (used by Settings and the reminder on Home)
-    useStartWorkout.js     Start a workout from another screen (plan day, repeat); one at a time
-    useWakeLock.js         Keep the screen on during a workout
-    useForgottenWorkout.js A workout left running finishes by itself, 2 hours after anything last happened in it
-    useFriend.js           Train together on two phones: the friend's slot, live; yours, written as you log
+    useRoute.ts            Navigation and the back button
+    useNow.ts              The current time, ticking (timers)
+    useRemembered.ts       State remembered on this phone between visits (e.g. folded cards; local.ts)
+    useSessionState.ts     State that outlives its screen until the app closes (whose page a workout shows, the stopwatch)
+    store.ts               createStore: a value outside React that screens follow (the open dialog, photos, the backup status)
+    useAutoBackup.ts       Automatic backup: a locked copy to the relay after changes (vault.ts)
+    useSaveBackup.ts       Save a backup file (used by Settings and the reminder on Home)
+    useStartWorkout.ts     Start a workout from another screen (plan day, repeat); one at a time
+    useWakeLock.ts         Keep the screen on during a workout
+    useForgottenWorkout.ts A workout left running finishes by itself, 2 hours after anything last happened in it
+    useFriend.ts           Train together on two phones: the friend's slot, live; yours, written as you log
 
   components/              ── pieces used by several screens ──
     ui/                    Tour (the walkthrough overlay), Icon, ChipGroup (pill buttons), NumberInput (+ ± input), BackButton, Suggestion, FitHeading, Firework, DaysPicker, CardTitle (title + "?" hint), FoldCard (a card that folds open), FriendAvatar (a linked friend's initial in their colour), People (names on top and pages side by side: workouts with partners, Progress with friends),
                            LinkCard (a card that opens another page), NotFound (a deleted plan, exercise or workout),
                            QrCode (show a code), ScanCode (camera, or a file instead; the QR libraries load only when used);
-                           sportIcons.js (activity icons from Tabler Icons, MIT license)
-    charts/                BodyFigure (the drawing, + bodyShapes.js with the female version) used by BodyMap (heat map) and MusclePicker (tap to pick muscles);
+                           sportIcons.ts (activity icons from Tabler Icons, MIT license)
+    charts/                BodyFigure (the drawing, + bodyShapes.ts with the female version) used by BodyMap (heat map) and MusclePicker (tap to pick muscles);
                            MuscleCard, LineChart, ExerciseChart (an exercise's chart with its switch); WeekStrip, MonthCalendar, WeeksChart, HabitCard (training habit); BodyWeightCard; FriendStatsCard (a friend's numbers next to yours, on their Progress page)
     workout/               WorkoutEditor → ExerciseCard → CoachLine + SetRow; RestTimer; ExercisePicker; CreateExercise; Totals;
                            WorkoutSummary (totals, change since last time, records); SessionRow (a workout or activity in a list);
@@ -181,7 +186,7 @@ src/
     home/                  HomeScreen → Home (today) with PlanCard (the plan's day) and ThisWeek (the news), Welcome (new phone: one screen), FinishSummary (after Finish), TogetherActions (Train together under Start), TogetherScreen (your code, get your workout),
                            LinkFriend (link a friend's phone), JoinFriend (join their workout),
                            HandOverScreen (a partner's finished workout as a code); or the workout
-    workout/               ActiveWorkout (the workout in progress, shown on Home; whose page is shown: shownPerson.js), PartnerJoin (add a training partner)
+    workout/               ActiveWorkout (the workout in progress, shown on Home; whose page is shown: shownPerson.ts), PartnerJoin (add a training partner)
     progress/              ProgressScreen (you and linked friends side by side; calendar, all workouts) → ExerciseList (exercises that open into a chart), WorkoutDetail, FriendProgress (a friend's page)
     plans/                 PlansScreen → PlansHome (the Plans | Exercises switch) → PlanList (my plans), CoachView (the coach's tips, in Progress → Coach), PlanLibrary (ready-made), NewPlan (my own), PlanOverview, DayEditor
     exercises/             ExerciseLibrary (Plans → Exercises) → ExercisePage (How to page ⇄ Progress page) → ExerciseEditor; MovePage (a warm-up move or stretch)
@@ -193,22 +198,22 @@ src/
 
 - Colours, sizes, spacing → `src/styles/`. The main colours are at the top of `base.css` (`--accent` is the orange, `--heat-*` the muscle map); each part of the app has its own file.
 - Wording on a screen → the matching file in `src/screens/`
-- How-to tips for an exercise → `TIPS` in `src/model/tips.js`
-- How suggestions work → `src/model/progression.js` (and its tests)
-- What the coach recommends, and when → `src/model/coach.js` (its constants on top, and `coach.test.js`)
-- Which muscles an exercise works → `RULES` in `src/model/muscles.js`
-- Automatic weight jumps → `AUTO_STEPS` in `src/model/settings.js`; automatic rest → `restTarget` in the same file (which exercises count as big lifts → `isBigLift` in `src/model/exercises.js`)
-- The shape of the female figure → `FEMALE_WIDTH` in `src/components/charts/bodyShapes.js` (how much narrower or wider the body is at each height)
-- The ready-made plans → `PLAN_TEMPLATES` in `src/model/planTemplates.js`. The tests check every plan gives each main muscle about 10 sets a week (8–13), or what its `focus` says. Run `npm test` after changing one
-- The healthy extras → `EXTRAS` in `src/model/extras.js`
-- How long a session is estimated to take → `sessionMinutes` in `src/model/plans.js`
-- The starting list of exercises → `STARTER_EXERCISES` in `src/model/exercises.js` (only for a fresh install)
-- A new setting → add it with its default to `src/model/settings.js`, then use `settings.yourSetting` and `actions.setSetting('yourSetting', value)`
-- App name or icon on the home screen → `vite.config.js` and the files in `public/`
+- How-to tips for an exercise → `TIPS` in `src/model/tips.ts`
+- How suggestions work → `src/model/progression.ts` (and its tests)
+- What the coach recommends, and when → `src/model/coach.ts` (its constants on top, and `coach.test.ts`)
+- Which muscles an exercise works → `RULES` in `src/model/muscles.ts`
+- Automatic weight jumps → `AUTO_STEPS` in `src/model/settings.ts`; automatic rest → `restTarget` in the same file (which exercises count as big lifts → `isBigLift` in `src/model/exercises.ts`)
+- The shape of the female figure → `FEMALE_WIDTH` in `src/components/charts/bodyShapes.ts` (how much narrower or wider the body is at each height)
+- The ready-made plans → `PLAN_TEMPLATES` in `src/model/planTemplates.ts`. The tests check every plan gives each main muscle about 10 sets a week (8–13), or what its `focus` says. Run `npm test` after changing one
+- The healthy extras → `EXTRAS` in `src/model/extras.ts`
+- How long a session is estimated to take → `sessionMinutes` in `src/model/plans.ts`
+- The starting list of exercises → `STARTER_EXERCISES` in `src/model/exercises.ts` (only for a fresh install)
+- A new setting → add it with its default to `src/model/settings.ts`, then use `settings.yourSetting` and `actions.setSetting('yourSetting', value)`
+- App name or icon on the home screen → `vite.config.ts` and the files in `public/`
 
-**How data is stored:** a workout is one record:
+**How data is stored:** a workout is one record (`Workout` in `src/model/types.ts`):
 
-```js
+```ts
 {
   id: "…", startedAt: "2026-10-22T18:30:00Z", finishedAt: "…",   // finishedAt: null while in progress
   notes: "",
@@ -221,9 +226,9 @@ src/
 
 Numbers are numbers; an empty field is `null`. Only ticked ✓ sets count, and unticked ones are dropped when the workout is finished.
 
-**Releasing a new version:** just push. The deploy runs the tests first (a failing test stops it, so a version that would break saved data never reaches the phones), and the phones switch to the new version by themselves. Raise `APP_VERSION` in `src/version.js` when you want to see which version a phone runs.
+**Releasing a new version:** just push. The deploy runs the tests first (a failing test stops it, so a version that would break saved data never reaches the phones), and the phones switch to the new version by themselves. Raise `APP_VERSION` in `src/version.ts` when you want to see which version a phone runs.
 
-**Changing how data is stored:** raise `SCHEMA_VERSION` in `src/data/migrations.js` and add the conversion to `migrate()`. It runs when the app starts and when a backup is restored, so the phones' existing data and old backup files keep working. Add a test for it in `migrations.test.js`.
+**Changing how data is stored:** raise `SCHEMA_VERSION` in `src/data/migrations.ts` and add the conversion to `migrate()`. It runs when the app starts and when a backup is restored, so the phones' existing data and old backup files keep working. Add a test for it in `migrations.test.ts`.
 
 ## Tests
 
@@ -235,23 +240,23 @@ runs all tests in a second or two and prints what passed. Each test is a short, 
 
 | File | What it checks |
 |---|---|
-| `model/progression.test.js` | Reading a session (the weight of most sets, the level from weight × reps + reps left), both styles, rep ranges, even sets, RPE showing reps to spare, heavier by level (up to 3 steps, at most 10%), big jumps for light dumbbells, the safety rules (most sets at RPE 9.5+, dropping reps, an off day, two weak sessions, plateaus), assisted / bodyweight / timed exercises, starting an exercise in today's workout (as grey plans) |
-| `model/workouts.test.js` | Finishing a workout, totals, an exercise's history, the last time of the same plan day, the remembered list of finished workouts; a forgotten workout (when it last saw you, 2 hours later it's forgotten) |
-| `model/plans.test.js` | Which plan day is next, starting a plan day, editing days; every ready-made plan gives each main muscle ~10 sets a week (or what its focus says); more days = shorter sessions; healthy extras rotate and are marked; plans for your body come first |
-| `data/sampleData.test.js` | The sample data looks like real data: current format, exercises exist, ~8 weeks of workouts, a streak, body weight |
-| `model/planFile.test.js` | Sharing a plan: names, sets, extras and muscles survive; the other phone reuses its exercises and creates missing ones; clear messages for wrong files |
-| `model/sets.test.js` | Reading typed numbers ("62,5"), showing sets and grouped set lists, ▲▼ comparisons; planned values: ticking takes them, typing wins, typing plans the empty sets below |
-| `model/muscles.test.js` | Guessing muscles, main and helping muscle names, counting sets per muscle, map colours, searching the exercise library, suggesting a swap for the same muscles |
-| `model/records.test.js` | Which sets are personal records: heavier, more reps, longer holds, assisted; one trophy per exercise in a workout (the best record set); none the first time; records of a workout and of the last days |
-| `model/partner.test.js` | Train together: her code carries her plan day exactly as her app plans it, enough history for "last time" and trophies, fits one QR code; only ticked sets are handed over; on her phone exercises match by name or are created, her plan day counts, the same workout can't be added twice |
-| `model/together.test.js` | Train together on two phones: link codes read back (and explain wrong ones), the friend picked last, the workout goes as it is (without partners on your phone), it draws on the friend's phone with your exercises and last time, training ends after 4 hours, doing their workout matches exercises by name; friends' colours, the other phone's slot; progress numbers: this week, streak, active days, records, strength against the 4 weeks before |
-| `relay/src/room.test.js` | The relay: each phone's slot keeps its latest text and time, the live messages (all slots and who's connected, a changed slot, a phone coming or going), removing a slot, refusing bad slots, empty or huge texts, more than 8 phones |
-| `model/tips.test.js` | Every exercise the app creates (starter list, plans, extras) has how-to tips |
-| `model/bodyWeight.test.js` | One body weight per day, removing a day, the change over 30 days |
-| `model/activities.test.js` | Activities of 20+ minutes count as active days (one per day), easy / moderate / hard WHO minutes, calendar day kinds, they survive backup and restore |
-| `model/settings.test.js` | Automatic weight jumps, an exercise's own jump, automatic rest (2:00 big lifts, 1:30 the rest) |
-| `model/calendar.test.js` | Weeks start on Monday, training days per week, streaks (rest days don't break them, a missed week does), the weekly goal |
-| `data/migrations.test.js` | Data and backups from older versions still load correctly; a workout in progress survives a backup (grey plans, coach line, name); when to remind about a backup |
+| `model/progression.test.ts` | Reading a session (the weight of most sets, the level from weight × reps + reps left), both styles, rep ranges, even sets, RPE showing reps to spare, heavier by level (up to 3 steps, at most 10%), big jumps for light dumbbells, the safety rules (most sets at RPE 9.5+, dropping reps, an off day, two weak sessions, plateaus), assisted / bodyweight / timed exercises, starting an exercise in today's workout (as grey plans) |
+| `model/workouts.test.ts` | Finishing a workout, totals, an exercise's history, the last time of the same plan day, the remembered list of finished workouts; a forgotten workout (when it last saw you, 2 hours later it's forgotten) |
+| `model/plans.test.ts` | Which plan day is next, starting a plan day, editing days; every ready-made plan gives each main muscle ~10 sets a week (or what its focus says); more days = shorter sessions; healthy extras rotate and are marked; plans for your body come first |
+| `data/sampleData.test.ts` | The sample data looks like real data: current format, exercises exist, ~8 weeks of workouts, a streak, body weight |
+| `model/planFile.test.ts` | Sharing a plan: names, sets, extras and muscles survive; the other phone reuses its exercises and creates missing ones; clear messages for wrong files |
+| `model/sets.test.ts` | Reading typed numbers ("62,5"), showing sets and grouped set lists, ▲▼ comparisons; planned values: ticking takes them, typing wins, typing plans the empty sets below |
+| `model/muscles.test.ts` | Guessing muscles, main and helping muscle names, counting sets per muscle, map colours, searching the exercise library, suggesting a swap for the same muscles |
+| `model/records.test.ts` | Which sets are personal records: heavier, more reps, longer holds, assisted; one trophy per exercise in a workout (the best record set); none the first time; records of a workout and of the last days |
+| `model/partner.test.ts` | Train together: her code carries her plan day exactly as her app plans it, enough history for "last time" and trophies, fits one QR code; only ticked sets are handed over; on her phone exercises match by name or are created, her plan day counts, the same workout can't be added twice |
+| `model/together.test.ts` | Train together on two phones: link codes read back (and explain wrong ones), the friend picked last, the workout goes as it is (without partners on your phone), it draws on the friend's phone with your exercises and last time, training ends after 4 hours, doing their workout matches exercises by name; friends' colours, the other phone's slot; progress numbers: this week, streak, active days, records, strength against the 4 weeks before |
+| `relay/src/room.test.ts` | The relay: each phone's slot keeps its latest text and time, the live messages (all slots and who's connected, a changed slot, a phone coming or going), removing a slot, refusing bad slots, empty or huge texts, more than 8 phones |
+| `model/tips.test.ts` | Every exercise the app creates (starter list, plans, extras) has how-to tips |
+| `model/bodyWeight.test.ts` | One body weight per day, removing a day, the change over 30 days |
+| `model/activities.test.ts` | Activities of 20+ minutes count as active days (one per day), easy / moderate / hard WHO minutes, calendar day kinds, they survive backup and restore |
+| `model/settings.test.ts` | Automatic weight jumps, an exercise's own jump, automatic rest (2:00 big lifts, 1:30 the rest) |
+| `model/calendar.test.ts` | Weeks start on Monday, training days per week, streaks (rest days don't break them, a missed week does), the weekly goal |
+| `data/migrations.test.ts` | Data and backups from older versions still load correctly; a workout in progress survives a backup (grey plans, coach line, name); when to remind about a backup |
 
 Run them before pushing a change to the rules in `model/`. When a test fails, it shows which scenario broke and the expected and actual values. `npm run test:watch` re-runs them on every save while you work.
 
@@ -261,25 +266,25 @@ Run them before pushing a change to the rules in `model/`. When a test fails, it
 
 Everything the app does, roughly newest first. Planned next: see [ROADMAP.md](ROADMAP.md).
 
-- **Not released yet, automatic backup and moving to a new phone** (with the relay): Settings → Backup → **Automatic backup → Turn on** makes a **recovery code** (like `V5WS-8GY3-EEY2-K05D`) and shows it with its QR code, **Save password** (the phone offers to keep it with its passwords) and **Copy**. From then on, a few seconds after something changes (a finished workout, a plan, a setting; not during a workout, at most once a minute), a copy goes to the relay, locked on the phone with a key made from the code: nobody without it can open it. The relay keeps the newest 3. Settings shows when it was last saved; **Show my recovery code**, **Turn off** (deletes the copies). The backup reminder on Home doesn't show while it's on. **Restore with a code** (on any phone, also a new one): type the code (or the phone fills it in from its passwords) or scan its QR code, pick a copy (newest first), restore; the new phone goes on backing up with the same code. **Move to a new phone**: the old phone shows a one-time QR code (and the code as text), good for a day; the new phone scans or types it in Restore with a code. No account anywhere (`data/vault.js`, `hooks/useAutoBackup.js`, `screens/settings/BackupOnline.jsx`, `relay/src/vault.js`).
+- **Not released yet, automatic backup and moving to a new phone** (with the relay): Settings → Backup → **Automatic backup → Turn on** makes a **recovery code** (like `V5WS-8GY3-EEY2-K05D`) and shows it with its QR code, **Save password** (the phone offers to keep it with its passwords) and **Copy**. From then on, a few seconds after something changes (a finished workout, a plan, a setting; not during a workout, at most once a minute), a copy goes to the relay, locked on the phone with a key made from the code: nobody without it can open it. The relay keeps the newest 3. Settings shows when it was last saved; **Show my recovery code**, **Turn off** (deletes the copies). The backup reminder on Home doesn't show while it's on. **Restore with a code** (on any phone, also a new one): type the code (or the phone fills it in from its passwords) or scan its QR code, pick a copy (newest first), restore; the new phone goes on backing up with the same code. **Move to a new phone**: the old phone shows a one-time QR code (and the code as text), good for a day; the new phone scans or types it in Restore with a code. No account anywhere (`data/vault.ts`, `hooks/useAutoBackup.ts`, `screens/settings/BackupOnline.tsx`, `relay/src/vault.ts`).
 - **Not released yet, saving backups:** **Save backup** now downloads the file (Android, computers: it lands in Downloads) instead of opening the share sheet; "Or send it somewhere (Drive, mail…)" still opens it. On iPhones it stays the share sheet (its Save to Files is how files are kept there). The photos file the same. The backup reminder on Home and Settings → Backup now say that removing the app's icon deletes the workouts.
 - **Not released yet:** one trophy per exercise in a workout (the best of its record sets; it moves to a better set). The trophy is gold again (it had turned green by mistake), and 🎉 on a friend's page sits in a grey button like the others.
-- **Not released yet, progress photos.** A **Progress photos** card on your Progress page, under body weight, folded shut each time the app opens (privacy, and the photos load only when it's opened; its number says how many): the first photo and the newest side by side ("First", "Week 6"), **Take a photo**, and All. The camera opens full screen with the front camera (prop the phone up and see yourself; the switch at the top right uses the back one) and a timer (No timer / 5 s / 10 s, with a beep each second; both remembered). Last time's photo shows faintly over the camera, so you stand where you were: same distance, same framing. The first time, dashed lines for head, feet and the middle instead. Then **Retake** or **Save**. The photos page shows the newest big, with the week, date and the body weight logged that day (±3 days), and all photos small underneath, the first on the left and the newest on the right (scrolled to it): tap one to show it (or swipe the big one). **Compare two** shows two side by side, older on the left, with a line to drag across: the one shown, and the first photo until you tap another. **Adjust** (the sliders icon) straightens the photo (±10°, for a phone that leaned), makes it brighter or darker, and warmer or cooler, so photos from different light look alike. The photo itself stays as taken: the adjustments are kept with it and can be reset any time (`components/photos/PhotoView.jsx`). Photos stay on the phone only, in their own place in the database (`data/photos.js`, `db.js` version 3), not loaded at start and never sent anywhere. Settings → Backup has their own file (it counts them without loading them): **Save photos** / **Restore photos** (restoring adds the ones missing; nothing is replaced). The photos page and camera load only when opened.
-- **Not released yet, supersets.** Two exercises done back to back, resting only after both (pairs only). In a plan day, a grey line runs along the pair with a **Superset** chip between the two; **Supersets** by the Exercises heading shows a link chip between every two exercises, with one line saying what a superset is (tap a chip to link them, tap Superset to undo), **Done** hides them. Moving one of a pair up or down moves the pair; inside it, it swaps the two. A new exercise goes after a pair, not between. In a workout, the pair sits in one frame ("Superset · rest after both", with Unlink), its cards a touch lighter. **Superset** under an exercise's sets asks which other exercise of the workout goes with it (the workout isn't always in the right order for it): that one moves right after it. Under each exercise's sets there's now one row: Add set, then Note (today's note opens below it), Swap and Superset; only the bin stays next to the name, so long names fit (on phones under 380 px Note and Swap are icons only). After a set of the first, there's no rest timer: the card above the tabs says "Now: Incline bench press" for 5 seconds and goes away; after the second, the normal rest. A partner doing the same workout on your phone gets each pair the other way round (you on the first while they're on the second), and taking turns passes to them on whichever of the two they have fewer sets of. Ready-made plans pair a few small exercises of different muscles near the end (curls with triceps, lateral raises with triceps, face pulls with curls, leg extension with leg curl), never the big lifts and not in the beginner plans; only plans picked from now on get them. The time estimate counts one rest per round of a superset, so those days show a few minutes shorter. Supersets go along in plan files and partners' workouts, and stay in finished workouts (`model/supersets.js`: both items or entries carry the same short `superset` value, and only count while next to each other).
-- **Not released yet, titles as switches.** Plans, Progress and Settings have their title as the switch between their pages: PLANS | EXERCISES, PROGRESS | COACH (the coach's tip count by it), SETTINGS | FRIENDS (`components/ui/TitleTabs.jsx`): the width in halves, the page on screen white with an orange line. Swipe sideways between them too (`components/ui/SwipePages.jsx`, which PeoplePages now uses). On Progress the swipe goes through you and each friend, then the Coach; the names show on the people's pages only.
-- **Not released yet, fix: Finish workout did nothing on some iPhones.** Safari on iPhone sometimes stops showing the browser's own confirm() and alert() (after going back and forth in the app's history); confirm() then answers "no" at once without showing anything, so the "…sets not ticked… Finish workout?" question never appeared and Finish did nothing. Every question is now the app's own dialog (`components/ui/Dialog.jsx`: `ask()`, `tell()`), with named buttons (Finish, Discard, Delete…).
+- **Not released yet, progress photos.** A **Progress photos** card on your Progress page, under body weight, folded shut each time the app opens (privacy, and the photos load only when it's opened; its number says how many): the first photo and the newest side by side ("First", "Week 6"), **Take a photo**, and All. The camera opens full screen with the front camera (prop the phone up and see yourself; the switch at the top right uses the back one) and a timer (No timer / 5 s / 10 s, with a beep each second; both remembered). Last time's photo shows faintly over the camera, so you stand where you were: same distance, same framing. The first time, dashed lines for head, feet and the middle instead. Then **Retake** or **Save**. The photos page shows the newest big, with the week, date and the body weight logged that day (±3 days), and all photos small underneath, the first on the left and the newest on the right (scrolled to it): tap one to show it (or swipe the big one). **Compare two** shows two side by side, older on the left, with a line to drag across: the one shown, and the first photo until you tap another. **Adjust** (the sliders icon) straightens the photo (±10°, for a phone that leaned), makes it brighter or darker, and warmer or cooler, so photos from different light look alike. The photo itself stays as taken: the adjustments are kept with it and can be reset any time (`components/photos/PhotoView.tsx`). Photos stay on the phone only, in their own place in the database (`data/photos.ts`, `db.ts` version 3), not loaded at start and never sent anywhere. Settings → Backup has their own file (it counts them without loading them): **Save photos** / **Restore photos** (restoring adds the ones missing; nothing is replaced). The photos page and camera load only when opened.
+- **Not released yet, supersets.** Two exercises done back to back, resting only after both (pairs only). In a plan day, a grey line runs along the pair with a **Superset** chip between the two; **Supersets** by the Exercises heading shows a link chip between every two exercises, with one line saying what a superset is (tap a chip to link them, tap Superset to undo), **Done** hides them. Moving one of a pair up or down moves the pair; inside it, it swaps the two. A new exercise goes after a pair, not between. In a workout, the pair sits in one frame ("Superset · rest after both", with Unlink), its cards a touch lighter. **Superset** under an exercise's sets asks which other exercise of the workout goes with it (the workout isn't always in the right order for it): that one moves right after it. Under each exercise's sets there's now one row: Add set, then Note (today's note opens below it), Swap and Superset; only the bin stays next to the name, so long names fit (on phones under 380 px Note and Swap are icons only). After a set of the first, there's no rest timer: the card above the tabs says "Now: Incline bench press" for 5 seconds and goes away; after the second, the normal rest. A partner doing the same workout on your phone gets each pair the other way round (you on the first while they're on the second), and taking turns passes to them on whichever of the two they have fewer sets of. Ready-made plans pair a few small exercises of different muscles near the end (curls with triceps, lateral raises with triceps, face pulls with curls, leg extension with leg curl), never the big lifts and not in the beginner plans; only plans picked from now on get them. The time estimate counts one rest per round of a superset, so those days show a few minutes shorter. Supersets go along in plan files and partners' workouts, and stay in finished workouts (`model/supersets.ts`: both items or entries carry the same short `superset` value, and only count while next to each other).
+- **Not released yet, titles as switches.** Plans, Progress and Settings have their title as the switch between their pages: PLANS | EXERCISES, PROGRESS | COACH (the coach's tip count by it), SETTINGS | FRIENDS (`components/ui/TitleTabs.tsx`): the width in halves, the page on screen white with an orange line. Swipe sideways between them too (`components/ui/SwipePages.tsx`, which PeoplePages now uses). On Progress the swipe goes through you and each friend, then the Coach; the names show on the people's pages only.
+- **Not released yet, fix: Finish workout did nothing on some iPhones.** Safari on iPhone sometimes stops showing the browser's own confirm() and alert() (after going back and forth in the app's history); confirm() then answers "no" at once without showing anything, so the "…sets not ticked… Finish workout?" question never appeared and Finish did nothing. Every question is now the app's own dialog (`components/ui/Dialog.tsx`: `ask()`, `tell()`), with named buttons (Finish, Discard, Delete…).
 - **Not released yet, one meaning per look** (the rules are at the top of `styles/base.css`). Things waiting for you (a partner's workout to hand over, a workout the app finished, a plan ready) are orange-outlined notice cards; the backup reminder is the same card in yellow. Grey badges are information ("Healthy extra" was green). Gold is only for records (`--record`). In a plan, only the next day's number is orange. Corners: cards `--radius`, everything inside them `--radius-sm`, chips and badges round. The orange top line on Home's plan card is gone (the badges say it). A plan day's exercises show their muscles and type tag like every other exercise list.
-- **Not released yet, Home is for starting.** The week strip and this week's records left Home: the records are a card on your Progress page, under the habit card (`screens/progress/RecentRecords.jsx`); the calendar there already shows the week. From the coach, Home shows only what's for your next workout: a test set to add (the same card as in Progress → Coach, its explanation behind a "?"), and a Coach card, always there for now, with how many other tips there are. The coach moved to Progress (`hooks/useCoachReport.js`).
-- **Not released yet, finding exercises, Suggestions card.** Searching for an exercise (adding one to a workout or a plan, or Plans → Exercises) also offers the 59 the app knows with a how-to that you don't have yet ("Add from the app, with how-to"; `model/catalog.js`): one tap adds it, with its type and muscles guessed from the name. Names match whatever the capitalisation, hyphens or plural (`nameKey` in `exercises.js`): "hammer curls" finds Hammer curl, "pushups" Push-up, and how-tos are found the same way for exercises you made yourself. Create a new one only shows when the name is neither yours nor a known one, under the results. Settings: RPE, progression style, rep range, weight increase, rest and the Coach are together in one **Suggestions** card (open at first, folds shut). Two training partners' names always fit next to the clock, also on a 320 px phone. The Train together card on top of a workout has a × that hides it for that workout (the next one shows it again).
-- **Not released yet, Progress with friends and opening exercises.** With linked friends, Progress works like a workout with partners (the same parts, `components/ui/People.jsx`): names on top in each person's colour with this week against the goal ("2/3 this week"), and everyone's page side by side: tap a name or swipe. A friend's page has the same parts as yours, in the same order: the **training habit** card with their calendar and last 12 weeks (in their colour), their **muscles this week** (their figure), then their **numbers next to yours**. All from what their phone shares, never their workouts or exercises: `progressStats` in `model/together.js` sends a summary (`best`, `days`, `muscles` and `body` added to the numbers; an older app sends only the numbers and the page says so). Your page: habit, body weight, muscles, **Exercises**, then All workouts last. An exercise opens in place: its chart with the same switch as its page (Heaviest set, Est. 1-rep max, Volume, Total reps…; the choice is remembered), Next and Last time, and "Show more" for its page (records, every session). Coach: Tests and Going well are always shown, with a "?" and what will show up; with no tips, a card says so. Tests for every kind of exercise: bodyweight and assisted get max reps, holds max time; the next plan starts from the normal sets, not the test.
-- **Not released yet, the coach.** Plans has a third view, **Plans | Coach | Exercises**; Coach shows a number when it has tips. It's a recommendation list, not a chat: each tip says what and why, with one button to apply it and **Not now** (hides it for 4 weeks). Nothing changes until you tap. It looks at your active plan and your last 8 weeks (`model/coach.js`):
+- **Not released yet, Home is for starting.** The week strip and this week's records left Home: the records are a card on your Progress page, under the habit card (`screens/progress/RecentRecords.tsx`); the calendar there already shows the week. From the coach, Home shows only what's for your next workout: a test set to add (the same card as in Progress → Coach, its explanation behind a "?"), and a Coach card, always there for now, with how many other tips there are. The coach moved to Progress (`hooks/useCoachReport.ts`).
+- **Not released yet, finding exercises, Suggestions card.** Searching for an exercise (adding one to a workout or a plan, or Plans → Exercises) also offers the 59 the app knows with a how-to that you don't have yet ("Add from the app, with how-to"; `model/catalog.ts`): one tap adds it, with its type and muscles guessed from the name. Names match whatever the capitalisation, hyphens or plural (`nameKey` in `exercises.ts`): "hammer curls" finds Hammer curl, "pushups" Push-up, and how-tos are found the same way for exercises you made yourself. Create a new one only shows when the name is neither yours nor a known one, under the results. Settings: RPE, progression style, rep range, weight increase, rest and the Coach are together in one **Suggestions** card (open at first, folds shut). Two training partners' names always fit next to the clock, also on a 320 px phone. The Train together card on top of a workout has a × that hides it for that workout (the next one shows it again).
+- **Not released yet, Progress with friends and opening exercises.** With linked friends, Progress works like a workout with partners (the same parts, `components/ui/People.tsx`): names on top in each person's colour with this week against the goal ("2/3 this week"), and everyone's page side by side: tap a name or swipe. A friend's page has the same parts as yours, in the same order: the **training habit** card with their calendar and last 12 weeks (in their colour), their **muscles this week** (their figure), then their **numbers next to yours**. All from what their phone shares, never their workouts or exercises: `progressStats` in `model/together.ts` sends a summary (`best`, `days`, `muscles` and `body` added to the numbers; an older app sends only the numbers and the page says so). Your page: habit, body weight, muscles, **Exercises**, then All workouts last. An exercise opens in place: its chart with the same switch as its page (Heaviest set, Est. 1-rep max, Volume, Total reps…; the choice is remembered), Next and Last time, and "Show more" for its page (records, every session). Coach: Tests and Going well are always shown, with a "?" and what will show up; with no tips, a card says so. Tests for every kind of exercise: bodyweight and assisted get max reps, holds max time; the next plan starts from the normal sets, not the test.
+- **Not released yet, the coach.** Plans has a third view, **Plans | Coach | Exercises**; Coach shows a number when it has tips. It's a recommendation list, not a chat: each tip says what and why, with one button to apply it and **Not now** (hides it for 4 weeks). Nothing changes until you tap. It looks at your active plan and your last 8 weeks (`model/coach.ts`):
   - **Stuck:** a plan exercise with no better level over its last 4 sessions (3+ weeks): 4 weeks at another rep range (Standard ↔ Heavier) for that exercise only, then back by itself. A change of reps is the usual coach's fix for a plateau.
   - **Sets a week per muscle:** too few for a main muscle (by the plan's own targets for a ready-made plan, else 8–20): a set more on up to 2 of its exercises, or one of its exercises added to the lightest day; far too many: a set less.
   - **A test:** a main lift done 3+ times with no test for 8 weeks: once, its next workout's last set is a test, as many reps as you can (a second line under the coach line, the same grey with an orange flask: "Set 3 is a test: max reps"; that set has the flask too, also in history, and its reps show "max". Open it for what to do and why, and "Not today": a normal set, the test kept for next time). Ticked or put off, the line goes; the result (reps, estimated max, change since the last test) is in Progress → Coach. Like any set, it can be a record, and the suggestions count it. One test waits at a time.
   - **Your RPE:** when tests show you had clearly more (or fewer) reps left than your RPE said (3+ reps in one test, 2+ on average over up to 3), it offers to count that in when reading RPE (`settings.rpeOffset`).
   - Below the tips: **Applied** (a test waiting, an exercise's own rep range until a date, the RPE correction, each with Cancel or Stop), **Tests** (each test with its estimated 1-rep max and the change since the last one) and **Going well** (the most improved exercises in 8 weeks). No tips about rest times: sets are often ticked all at once.
   - **Settings → Coach:** Show in Progress or Hide. Hidden, its planned tests, rep ranges and RPE correction stop too.
-- **Not released yet, smarter suggestions.** The "what to try next time" logic was rebuilt (`model/progression.js`), research-based and tested on real history:
+- **Not released yet, smarter suggestions.** The "what to try next time" logic was rebuilt (`model/progression.ts`), research-based and tested on real history:
   - **Reads a session sensibly:** your weight is the one of most sets (a lighter warm-up set, a heavier first set or a drop set no longer steers it); your **level** is an estimated max from weight × reps plus the reps you had left by RPE (RPE 8 = 2 left; Epley formula), so "less weight, more reps" is judged fairly.
   - **Planned from your weight:** "One more rep: 18 kg × 11, 11, 11", never "20 × 11 · 18 × 10, 10". A set at your limit (RPE 9.5+) stays as it was, the others get a rep (2 when it felt easy); fewer reps than the time before means the better session again.
   - **Rep ranges** (Settings → Rep range): Standard (big lifts 8–12, the rest 10–15), Heavier (5–8, 8–12) or Lighter (12–15, 15–20). At the top of the range on every set: heavier, with the reps your level allows there (about 2 left in the tank), up to 3 steps and at most 10% at once (one step without RPE, after confirming once: the 2-for-2 rule). RPE showing reps to spare: more reps, or heavier straight away. A step too big for light dumbbells (4 → 5 kg): a rep more first.
@@ -306,7 +311,7 @@ Everything the app does, roughly newest first. Planned next: see [ROADMAP.md](RO
 - **v0.20, first steps:** the welcome is one screen that fits without scrolling: the app icon, how it works in three short steps (start a workout; tick ✓ each set, grey numbers are the plan; next time it suggests a bit more), who's training, an optional name, then **Pick a ready-made plan** or **Start without a plan**. Right after choosing or making a plan, its page says it's ready (or that the days still need exercises) with a **Done** button back to Home
 - **v0.19, after trying it in the gym:** the rest timer moves up above the keyboard while you type, so it stays in view; it times only your own sets (a partner's sets don't start it). A partner can just **join your workout** by name: no code, your exercises with as many sets, their own weights (scanning their code is still there, for their own plan). A partner's exercises that you also have (same name) get the ⓘ to their how-to page
 - **v0.18, training together, simpler:** "Train together" folds open on Home under the day choice: **Start together** (starts the chosen day and adds your partner: scan or a name), **Show my code** (their phone logs your chosen day; with no plan you follow theirs), **Get my workout** (afterwards). Your name is asked once (welcome, or Settings → Your name). In the workout each person has the same page as a workout on your own, side by side: swipe sideways between them or tap a name on top. Each page has a stripe in that person's colour down its side, and the names on top show everyone's sets and kg so far, on one line with the clock. An empty partner page offers "Same exercises as you". The welcome is two short steps in the app's style (who's training, then a name with "Skip and start"). Scanning is more reliable: each camera frame is read at a different size
-- **v0.16, train together:** one phone logs two (or more) people. On her phone, Home → Train together shows a QR code with her name and today's plan day, already planned by her app (grey values, suggestions), plus her last session and records of those exercises. On your phone, in the workout, ＋ Training partner scans it and a "You | Anna" switch appears on top; her part works like yours (coach line, rest timer, trophies, her body drawing), and she can do exercises from your list too. Someone without the app can be added by name. Finish saves your workout, and hers waits as a code ("Anna's workout is waiting" on Home) until her phone scans it in Train together → Get my workout; there it's a normal workout of hers (records, streak, plan day). Exercises go by name, so nothing has to match between the phones. No server, no account, works offline; a file can be sent instead of scanning. The data and the channel are separate (transfer.js), so the QR code can be swapped for something else later
+- **v0.16, train together:** one phone logs two (or more) people. On her phone, Home → Train together shows a QR code with her name and today's plan day, already planned by her app (grey values, suggestions), plus her last session and records of those exercises. On your phone, in the workout, ＋ Training partner scans it and a "You | Anna" switch appears on top; her part works like yours (coach line, rest timer, trophies, her body drawing), and she can do exercises from your list too. Someone without the app can be added by name. Finish saves your workout, and hers waits as a code ("Anna's workout is waiting" on Home) until her phone scans it in Train together → Get my workout; there it's a normal workout of hers (records, streak, plan day). Exercises go by name, so nothing has to match between the phones. No server, no account, works offline; a file can be sent instead of scanning. The data and the channel are separate (transfer.ts), so the QR code can be swapped for something else later
 - **kg only:** the kg / lb setting is gone, and so are miles
 
 - **v0.15.3, fixes from a code review:** repeating a workout keeps its name and plan day (it used to become "Workout"); restoring a backup keeps a workout in progress as it was (grey plans, the coach line, its name); long histories open faster (the sorted list of workouts is worked out once, not for every row), and a running workout no longer redraws every exercise each second (only the clock does)

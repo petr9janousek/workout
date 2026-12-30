@@ -1,4 +1,4 @@
-// Tests for sets.js and format.js: reading typed numbers and showing sets.
+// Tests for sets.ts and format.ts: reading typed numbers and showing sets.
 
 import { describe, it, expect } from 'vitest';
 import { parseNumber, formatSigned, formatSeconds, formatNumber, keepLastWord } from './format.ts';

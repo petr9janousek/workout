@@ -47,7 +47,7 @@ interface PersonPage extends Person {
   status?: string | null; // a friend: 'invited' or 'finished'
 }
 
-// The first workout's walkthrough (Tour.jsx).
+// The first workout's walkthrough (Tour.tsx).
 const WORKOUT_TOUR: TourStep[] = [
   { target: '.moves-card.warmup', text: 'A short warm-up for today’s muscles. Tap a name for how to do it, ✓ when done, or skip it. Settings can turn it off, or add stretching at the end.' },
   { target: '.coach', text: 'This line says what to do today. The first time, it helps you pick a weight; after that it builds on last time. Tap it for why.' },
@@ -57,11 +57,11 @@ const WORKOUT_TOUR: TourStep[] = [
 
 // The workout in progress: totals and timers pinned on top, muscle map,
 // the warm-up, the exercises, stretches, notes, and Finish / Discard.
-// With training partners (partner.js) each person gets the same page side by
+// With training partners (partner.ts) each person gets the same page side by
 // side: swipe between them, or tap a name on top. Each page has a stripe in
 // that person's colour down its side, and the names on top show everyone's
 // sets and weight.
-// Together with a linked friend on their own phone (together.js): their name
+// Together with a linked friend on their own phone (together.ts): their name
 // on top too (spinning until they join), and their page drawn like yours, in
 // their colour, from what their phone sends: to look at, not to change.
 // Emoji both ways; your workout goes to their phone as you log it.
@@ -156,7 +156,7 @@ export default function ActiveWorkout({ workout, picking, swapping }: { workout:
     actions.deleteWorkout(workout.id);
   }
 
-  // Saves one person's changed workout (taking turns: changeFor in partner.js).
+  // Saves one person's changed workout (taking turns: changeFor in partner.ts).
   const libraryOf = (personId: string) => (personId === 'me' ? exercisesById : scopes[partners.findIndex((x) => x.id === personId)]?.exercisesById);
   const change = (personId: string, changed: Workout) => actions.saveWorkout(changeFor(workout, personId, changed, (pid, id) => libraryOf(pid)?.get(id)?.name));
 
@@ -295,7 +295,7 @@ export default function ActiveWorkout({ workout, picking, swapping }: { workout:
       {watchOpen && <Stopwatch watch={watch} onChange={setWatch} startedAt={workout.startedAt} onClose={() => setWatchOpen(false)} />}
       {workout.entries.length > 0 && <Tour id="workout" steps={WORKOUT_TOUR} />}
 
-      {/* room so the rest timer (in App.jsx) never covers Finish */}
+      {/* room so the rest timer (in App.tsx) never covers Finish */}
       <div className="rest-space" aria-hidden="true" />
     </div>
   );

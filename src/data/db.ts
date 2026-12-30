@@ -1,23 +1,23 @@
 // The on-phone database (IndexedDB). Nothing leaves the device.
 //
 // Four "stores" (think: tables), each holding plain objects:
-//   exercises  { id, name, type, muscles? }        see model/exercises.js
-//   workouts   { id, startedAt, finishedAt, … }    see model/workouts.js
-//   plans      { id, name, days: [...] }           see model/plans.js
-//   settings   { key, value }                      see model/settings.js
+//   exercises  { id, name, type, muscles? }        see model/exercises.ts
+//   workouts   { id, startedAt, finishedAt, … }    see model/workouts.ts
+//   plans      { id, name, days: [...] }           see model/plans.ts
+//   settings   { key, value }                      see model/settings.ts
 // and, apart from them (big, not in the normal backup or loaded at start):
-//   photos     { id, takenAt, image: Blob, adjust? } see data/photos.js
+//   photos     { id, takenAt, image: Blob, adjust? } see data/photos.ts
 //
 // All functions return Promises (IndexedDB is asynchronous).
 
 import type { AppData } from '../model/types.ts';
 
 const DB_NAME = 'workout-app';
-const DB_VERSION = 3; // the database structure (2: plans, 3: photos); data changes are handled in migrations.js
+const DB_VERSION = 3; // the database structure (2: plans, 3: photos); data changes are handled in migrations.ts
 const STORES = ['exercises', 'workouts', 'plans', 'settings'] as const;
 export const PHOTOS = 'photos';
 type DataStore = (typeof STORES)[number];
-export type StoreName = DataStore | typeof PHOTOS;
+type StoreName = DataStore | typeof PHOTOS;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -55,7 +55,7 @@ export const put = (store: StoreName, item: object) => transaction(store, 'readw
 export const remove = (store: StoreName, id: string) => transaction(store, 'readwrite', (tx) => tx.objectStore(store).delete(id));
 
 // The stored lists, as they are (settings as { key, value } rows).
-export type StoredData = Pick<AppData, 'exercises' | 'workouts' | 'plans'> & { settings: { key: string; value: unknown }[] };
+type StoredData = Pick<AppData, 'exercises' | 'workouts' | 'plans'> & { settings: { key: string; value: unknown }[] };
 
 // Everything at once: { exercises, workouts, plans, settings }
 export async function loadAll(): Promise<StoredData> {

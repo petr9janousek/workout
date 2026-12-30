@@ -1,6 +1,6 @@
 // Small things remembered on this phone (localStorage), as JSON: a folded
 // card, what was already shown, a code waiting to be scanned. Real data goes
-// in the database (db.js). Never throws: without storage (private mode, full)
+// in the database (db.ts). Never throws: without storage (private mode, full)
 // loading gives the fallback and saving does nothing.
 //   loadLocal(key, fallback = null)
 //   saveLocal(key, value)   null or undefined: forget it

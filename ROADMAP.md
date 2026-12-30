@@ -14,8 +14,7 @@ Size: S = an evening, M = a few evenings, L = a week or more.
 8. **Travel mode:** today's plan with dumbbell or bodyweight swaps · M
 9. **A "rival" on your calendar:** one chosen friend's days on your own calendar and weeks chart, to see how you overlap · M
 10. **Bigger exercise library** (59 with how-tos now; common machines, cable and dumbbell versions) · M–L
-11. **TypeScript or type-checked JSDoc** · L
-12. **3D muscle figure** (low priority): a simple figure (head, hands and feet one piece each, under 20 bones) with the ~20 big muscles trained in a gym, roughly shaped; turn it around, tap a muscle to see what movement it makes and its exercises, and see an exercise's muscles light up. No animation, no anatomy model · L
+11. **3D muscle figure** (low priority): a simple figure (head, hands and feet one piece each, under 20 bones) with the ~20 big muscles trained in a gym, roughly shaped; turn it around, tap a muscle to see what movement it makes and its exercises, and see an exercise's muscles light up. No animation, no anatomy model · L
 
 ## Ideas to decide
 - **Same exercise at the same time, training together on two phones:** when your friend is on an exercise that's later in your workout, offer to do it now together. Only for exercises where the order matters little (not moving a big lift to the end, where you'd be tired).
@@ -24,7 +23,6 @@ Size: S = an evening, M = a few evenings, L = a week or more.
 ## Open decisions
 - **Own domain, then hosting on Cloudflare:** do it before sending the link around widely. Moving people later means export on the old site, import on the new one.
 - **The relay's capacity** (`relay/`, Cloudflare free plan; details in [relay/README.md](relay/README.md#how-far-the-free-plan-goes)): with one live connection per phone (WebSockets; what the relay sends down it is free), training together costs up to about 175 requests per phone per hour: one per change and one per screen-on. The free plan's 100,000 a day is about 570 phone-hours a day: roughly 1,000 people training together 3–4 times a week. Keep it in mind on refactors (no polling; the phones send nothing but the ping through the connection, since those messages count); when it gets close, the paid plan.
-- **The relay stays small:** no accounts, short-lived encrypted messages, the app works fully offline without it. Each phone owns its own data; moving to a new phone stays the backup file.
-- **Lasting cloud backup** (automatic, encrypted, possibly paid): not for now; during the trial the data stays the user's responsibility.
+- **The relay stays small:** no accounts, everything encrypted on the phones (messages short-lived, backups opened only by the recovery code), the app works fully offline without it. Each phone owns its own data; moving to a new phone is a backup file or a one-time code (Settings → Backup).
 - **App Store and Google Play** via Capacitor (same code): rest timer alerts on a locked phone, the phone's own backups, Health sync. Needs a Mac (or a cloud build) for iPhone, $99 a year (Apple), $25 once (Google).
 - **Other activities** (runs, swims, pilates): keep only if someone actually logs them.

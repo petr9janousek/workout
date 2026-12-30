@@ -2,7 +2,7 @@
 // test cares about (the rest filled in plainly). Only the tests use this.
 
 import { DEFAULT_SETTINGS } from './settings.ts';
-import type { Entry, Exercise, Partner, Plan, Settings, Workout, WorkoutSet } from './types.ts';
+import type { Entry, Partner, Plan, Settings, Workout, WorkoutSet } from './types.ts';
 
 let n = 0;
 const nextId = (prefix: string) => `${prefix}${++n}`;
@@ -26,12 +26,6 @@ export const aWorkout = (values: Partial<Workout> = {}): Workout => ({
   finishedAt: null,
   notes: '',
   entries: [],
-  ...values,
-});
-
-export const anExercise = (values: Partial<Exercise> & { name: string }): Exercise => ({
-  id: nextId('exercise'),
-  type: 'weight',
   ...values,
 });
 

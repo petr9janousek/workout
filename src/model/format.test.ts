@@ -1,4 +1,4 @@
-// Tests for the text helpers (format.js).
+// Tests for the text helpers (format.ts).
 import { describe, it, expect } from 'vitest';
 import { round1, formatChange, plural, count, formatNumber } from './format.ts';
 

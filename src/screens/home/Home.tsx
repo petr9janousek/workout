@@ -22,7 +22,7 @@ import { shortWhen } from '../../model/format.ts';
 // your plan's day (never the only way; with Train together under its Start),
 // an empty workout or an activity; last, from the coach, a test set for your
 // next workout and a way in to its tips. How you're doing is in Progress. While a workout runs, the workout replaces this screen (see
-// HomeScreen.jsx).
+// HomeScreen.tsx).
 export default function Home() {
   const { workouts, activePlan, settings } = useData();
   useTogetherHome();
@@ -75,7 +75,7 @@ export default function Home() {
   );
 }
 
-// The first visit's walkthrough (Tour.jsx); steps not on screen are skipped.
+// The first visit's walkthrough (Tour.tsx); steps not on screen are skipped.
 const HOME_TOUR = [
   { target: '.plan-hero-day', text: "Your plan's next workout. The arrows (or a swipe) show the plan's other days." },
   { target: '.plan-hero-more', text: "Its exercises, and whether to do the warm-up, the healthy extras and stretching. The ticks are remembered." },

@@ -8,7 +8,7 @@ Two phones link once by QR code and share a secret key. Each phone has one **slo
 
 When a workout ends, the phone empties its workout from the slot. Unlinking removes the phone's slot. A room unused for **60 days** is wiped.
 
-**Backups** (`src/vault.js`): with automatic backup on, a phone saves a copy of all its data after each workout. It's locked on the phone with a key made from the user's **recovery code** (16 letters and digits); the relay gets a vault id made from the same code in a way that doesn't reveal the key, and random text. Nobody without the code can open a backup, including whoever runs the relay. A vault keeps the **newest 3 copies** and is wiped **a year** after its last copy (or when the user turns automatic backup off). **Move to a new phone** uses a vault of its own with one copy, wiped after **a day** (and as soon as the new phone has restored it). At most one copy per 20 seconds, 1.5 MB each.
+**Backups** (`src/vault.ts`): with automatic backup on, a phone saves a copy of all its data after each workout. It's locked on the phone with a key made from the user's **recovery code** (16 letters and digits); the relay gets a vault id made from the same code in a way that doesn't reveal the key, and random text. Nobody without the code can open a backup, including whoever runs the relay. A vault keeps the **newest 3 copies** and is wiped **a year** after its last copy (or when the user turns automatic backup off). **Move to a new phone** uses a vault of its own with one copy, wiped after **a day** (and as soon as the new phone has restored it). At most one copy per 20 seconds, 1.5 MB each.
 
 ## Set it up (once)
 
@@ -49,8 +49,8 @@ Keep this in mind when changing how often phones talk to the relay.
 
 ## How it works (for developers)
 
-- `src/index.js`: the Worker. Checks the origin, sends `/v1/pair/<id>` to that pair's Durable Object (`Room`), which keeps the live connections (`/v1/pair/<id>/live/<slot>`, hibernating while nothing happens): when it opens, it sends all slots and which phones are connected; after that, each change of a slot and each phone coming or going.
-- `src/room.js`: the room's slots and those messages, tested with `npm test` from the app's folder.
-- `src/vault.js`: backups, one Durable Object (`Vault`) per vault id (`/v1/backup/<id>` and `/v1/move/<id>`, then `/<at>` for one copy). The phones' side: `src/data/vault.js` (the code, locking, requests), `src/hooks/useAutoBackup.js` and `src/screens/settings/BackupOnline.jsx`.
-- The phones' side: `src/data/relay.js` (encryption, requests, the connection), `src/hooks/useFriend.js` (open while on screen, again after a drop) and `src/model/together.js` in the app.
+- `src/index.ts`: the Worker. Checks the origin, sends `/v1/pair/<id>` to that pair's Durable Object (`Room`), which keeps the live connections (`/v1/pair/<id>/live/<slot>`, hibernating while nothing happens): when it opens, it sends all slots and which phones are connected; after that, each change of a slot and each phone coming or going.
+- `src/room.ts`: the room's slots and those messages, tested with `npm test` from the app's folder (`npm run typecheck` checks the relay's types too; `tsconfig.json` here).
+- `src/vault.ts`: backups, one Durable Object (`Vault`) per vault id (`/v1/backup/<id>` and `/v1/move/<id>`, then `/<at>` for one copy). The phones' side: `src/data/vault.ts` (the code, locking, requests), `src/hooks/useAutoBackup.ts` and `src/screens/settings/BackupOnline.tsx`.
+- The phones' side: `src/data/relay.ts` (encryption, requests, the connection), `src/hooks/useFriend.ts` (open while on screen, again after a drop) and `src/model/together.ts` in the app.
 - **Updating:** pushing a change in `relay/` to main deploys it (`.github/workflows/relay.yml`, with the repository secrets `CLOUDFLARE_API_TOKEN`, an "Edit Cloudflare Workers" token, and `CLOUDFLARE_ACCOUNT_ID`); `npx wrangler deploy` here does the same by hand. Deploy the relay before the app: an app with the live connection still works with an older relay, but only reads the friend's slot each time it tries to reconnect (every 30 s at most).

@@ -19,7 +19,7 @@ const FRESH_MS = 4000;
 // One set: number (with ▲▼ vs last time, or a trophy for a personal record),
 // its values, RPE, ✓ and delete.
 // It renders grid cells, so it must sit inside ExerciseCard's .set-grid.
-// On a linked friend's page (cheer: { done, go }, see together.js) there's
+// On a linked friend's page (cheer: { done, go }, see together.ts) there's
 // no delete: a record set has 🎉 there instead, to cheer it.
 export default function SetRow({
   index,

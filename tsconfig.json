@@ -1,6 +1,6 @@
 {
   // Type checking only: Vite builds the app (it removes the types). `npm run build`
-  // checks first, so the deploy stops on a type error.
+  // checks first (this and relay/tsconfig.json), so the deploy stops on a type error.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
@@ -11,12 +11,10 @@
     "strict": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "allowJs": true,
-    "checkJs": false,
     "isolatedModules": true,
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"]
+  "include": ["src", "vite.config.ts"]
 }

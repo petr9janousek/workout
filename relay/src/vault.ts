@@ -17,7 +17,14 @@
 // storage: a Durable Object's storage, or anything with the same get / put /
 // delete / list (the tests use a Map). now: the server's time in ms.
 
-import { RoomError } from './room.js';
+import { RoomError } from './room.ts';
+import type { Box, Store } from './room.ts';
+
+// (and deleting everything)
+export interface VaultStore extends Store {
+  deleteAll(): Promise<void>;
+}
+export type Kind = keyof typeof VAULT;
 
 export const VAULT = {
   backup: { keep: 3, forgetAfter: 400 * 24 * 3600 * 1000 },
@@ -25,14 +32,14 @@ export const VAULT = {
 };
 export const VAULT_LIMITS = { bytes: 1500 * 1024, every: 20 * 1000 }; // max size; at most one save per 20 s
 
-const key = (at) => `copy:${String(at).padStart(15, '0')}`; // sorts by time
+const key = (at: number | string) => `copy:${String(at).padStart(15, '0')}`; // sorts by time
 
-async function copies(storage) {
-  return [...(await storage.list({ prefix: 'copy:' })).values()].sort((a, b) => b.at - a.at);
+async function copies(storage: VaultStore) {
+  return [...(await storage.list<Box>({ prefix: 'copy:' })).values()].sort((a, b) => b.at - a.at);
 }
 
-export async function handleVault(storage, kind, method, at, body, now) {
-  const rules = VAULT[kind];
+export async function handleVault(storage: VaultStore, kind: string, method: string, at: string | null | undefined, body: string | null, now: number) {
+  const rules = VAULT[kind as Kind];
   if (!rules) throw new RoomError(404, 'not found');
   if (method === 'GET' && at) {
     const copy = await storage.get(key(at));

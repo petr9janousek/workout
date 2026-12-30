@@ -35,7 +35,7 @@
 //     weight: one step lighter, then build back up
 // Timed holds and bodyweight reps grow in small steady steps.
 //
-// The coach (coach.js) can also give an exercise its own rep range for a few
+// The coach (coach.ts) can also give an exercise its own rep range for a few
 // weeks (exercise.repRange until exercise.repRangeUntil), and plan a test:
 // the last set of its next workout, once (settings.coachTests, planEntry).
 // Hiding the coach in Settings (settings.coach false) turns all of it off.
@@ -46,7 +46,7 @@
 //   title: what to do today, with the numbers ("One more rep: 42.5 kg × 11, 11, 11")
 //   text:  why, and what comes next
 //   sets:  the suggested sets for today (new, unticked). In a workout they
-//          become the grey planned values (see sets.js).
+//          become the grey planned values (see sets.ts).
 
 import { copySets, emptySets, nextSet, newSet, val, asTarget, formatSetList, isDoneSet, mainWeight } from './sets.ts';
 import { recentSessions, createEntry, createWorkout } from './workouts.ts';
@@ -57,11 +57,11 @@ import type { SetLike } from './sets.ts';
 import type { Entry, Exercise, ExercisesById, ExerciseType, ProgressionMode, RepRangeId, Session, Settings, Suggestion, Workout, WorkoutSet } from './types.ts';
 
 // suggestNext()'s answer: today's sets are real (new, unticked) sets.
-export type Suggested = Suggestion & { sets: WorkoutSet[] };
+type Suggested = Suggestion & { sets: WorkoutSet[] };
 type SomeSettings = Partial<Settings>;
 type NamedExercise = Pick<Exercise, 'name'> & Partial<Exercise>;
 // What planning a workout needs to know: your history and settings.
-export interface PlanContext {
+interface PlanContext {
   workouts: Workout[];
   settings: Settings;
   startedAt?: string;

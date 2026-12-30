@@ -130,7 +130,7 @@ function ProgressPage({ exercise, back, onHowTo }: { exercise: Exercise; back: R
 }
 
 // Three cues and the most common mistake, plus a video search.
-// tips: { cues, avoid }; by default the exercise's own (tips.js).
+// tips: { cues, avoid }; by default the exercise's own (tips.ts).
 export function HowTo({ exercise, tips = tipsFor(exercise) }: { exercise: { name: string }; tips?: { cues: string[]; avoid: string } | null }) {
   return (
     <section className="card how-to">

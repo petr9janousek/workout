@@ -9,7 +9,7 @@ import type { Friend } from '../../model/types.ts';
 // A linked friend's page in Progress, in the same order as yours: their
 // training habit with the calendar (in their colour), their muscles this week, then their
 // numbers next to yours. All from what their phone shares with you
-// (together.js progressStats), never their workouts.
+// (together.ts progressStats), never their workouts.
 // read: what readFriend() returned (undefined while it's coming, null for nothing).
 export default function FriendProgress({ friend, color, read }: { friend: Friend; color: string; read: FriendRead | null | undefined }) {
   const { name } = friend;

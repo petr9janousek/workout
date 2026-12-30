@@ -1,4 +1,4 @@
-// Backups on the relay (relay/src/vault.js), opened only by a recovery code.
+// Backups on the relay (relay/src/vault.ts), opened only by a recovery code.
 //
 // The code is the only secret: from it the phone derives the vault's id (to
 // find the copies) and a separate key (to lock and open them, AES-GCM). The

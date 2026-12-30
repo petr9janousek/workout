@@ -8,7 +8,7 @@ import type { Friend } from '../../model/types.ts';
 // How long what was just sent shows as sent.
 const SENT_SHOWN = 2000;
 
-// A linked friend's page in your workout (together.js), around the page
+// A linked friend's page in your workout (together.ts), around the page
 // itself (children: their workout drawn like yours, read-only, see
 // ActiveWorkout): on top whether it's live, then a message to send: an
 // emoji, or a few words (a note on their phone; never saved).

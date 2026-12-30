@@ -24,7 +24,7 @@ interface LiveValue {
   cheer: (record: Cheer) => void;
 }
 
-// Training together on two phones (together.js), for the whole app while a
+// Training together on two phones (together.ts), for the whole app while a
 // shared workout runs, whichever tab is open: your workout goes to the
 // friend's phone as you log it, theirs comes live (useFriend), and what they
 // send shows as small notes on top, each until you tap it: an emoji or a few

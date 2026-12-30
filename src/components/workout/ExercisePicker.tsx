@@ -18,7 +18,7 @@ const PickItem = ({ exercise: e, onPick }: { exercise: Exercise; onPick: (exerci
 );
 
 // A full-screen list for choosing an exercise, with search: your exercises,
-// then the ones the app knows (with a how-to, catalog.js) that you don't
+// then the ones the app knows (with a how-to, catalog.ts) that you don't
 // have yet, added with one tap. If what you type is neither, you can create
 // it and pick its type. Names match whatever the capitalisation or plural.
 // suggestions + suggestionsTitle: shown first (e.g. alternatives when swapping).

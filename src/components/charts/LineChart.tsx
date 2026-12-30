@@ -6,7 +6,7 @@ import { formatShortDate, formatDate, formatNumber } from '../../model/format.ts
 // points: [{ date, value }] oldest first. Points are spaced by date, so a
 // two-week gap looks like one.
 // onRemove(point): optional; the tapped point then gets a Remove button.
-export interface ChartPoint {
+interface ChartPoint {
   date: string;
   value: number;
   key?: string; // which entry it is (for onRemove)

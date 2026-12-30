@@ -1,4 +1,4 @@
-// Tests for supersets.js: pairs of exercises done back to back.
+// Tests for supersets.ts: pairs of exercises done back to back.
 
 import { describe, it, expect } from 'vitest';
 import { partnerOf, groups, tidy, linkWithNext, linkWith, unlink, moveIn, otherWayRound, supersetNext } from './supersets.ts';

@@ -8,7 +8,7 @@
 .link-card-main { display: flex; align-items: center; gap: 12px; }
 .link-card-main > svg { color: var(--muted); flex-shrink: 0; }
 .get-plan strong { font-size: var(--fs-base); }
-/* First run (Welcome.jsx): the two figures are the first choice; the
+/* First run (Welcome.tsx): the two figures are the first choice; the
    chosen one warms up like the muscle map. */
 .welcome { gap: 8px; }
 /* A clear gap between the separate choices: who, name, how to start */

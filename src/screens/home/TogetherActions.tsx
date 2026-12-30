@@ -11,7 +11,7 @@ import { showPerson } from '../workout/shownPerson.ts';
 import { useWaitingLink } from './LinkFriend.tsx';
 import type { Plan, PlanDay } from '../../model/types.ts';
 
-// Train together on two phones (together.js), on Home: right under the plan
+// Train together on two phones (together.ts), on Home: right under the plan
 // card's Start, a section that folds open (remembered):
 //   folded:  "Train together / With Anna"; while Anna is training,
 //            "Anna is training now" with an orange Join next to it

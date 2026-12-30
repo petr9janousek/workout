@@ -8,24 +8,38 @@
 //   PUT    slot, data → { at }
 //   DELETE slot       → {}
 //
-// A phone with the app open also keeps a live connection (index.js), which
+// A phone with the app open also keeps a live connection (index.ts), which
 // gets the messages below: everything when it connects, then each change
 // and who's connected, so it never has to ask.
 //
 // storage: a Durable Object's storage, or anything with the same get / put /
 // delete / list (the tests use a Map). now: the server's time in ms.
 
+// Durable Object storage, as far as the room uses it (the tests use a Map).
+export interface Store {
+  get<T>(key: string): Promise<T | undefined>;
+  put(key: string, value: unknown): Promise<void>;
+  delete(key: string): Promise<unknown>;
+  list<T>(options: { prefix: string }): Promise<Map<string, T>>;
+}
+// What a slot holds: the phone's encrypted text, and when it came.
+export interface Box {
+  data: string;
+  at: number;
+}
+
 export const LIMITS = { slots: 8, bytes: 32 * 1024 };
 const SLOT = /^[a-z0-9]{1,12}$/;
 
 export class RoomError extends Error {
-  constructor(status, message) {
+  status: number;
+  constructor(status: number, message: string) {
     super(message);
     this.status = status;
   }
 }
 
-export async function handleRoom(storage, method, slot, body, now) {
+export async function handleRoom(storage: Store, method: string, slot: string | undefined, body: string | null, now: number) {
   if (method === 'GET') return { now, slots: await allSlots(storage) };
   if (!SLOT.test(slot || '')) throw new RoomError(400, 'bad slot');
   if (method === 'DELETE') {
@@ -43,9 +57,9 @@ export async function handleRoom(storage, method, slot, body, now) {
   throw new RoomError(405, 'method not allowed');
 }
 
-async function allSlots(storage) {
-  const slots = {};
-  for (const [key, value] of await storage.list({ prefix: 'slot:' })) slots[key.slice(5)] = value;
+async function allSlots(storage: Store) {
+  const slots: Record<string, Box> = {};
+  for (const [key, value] of await storage.list<Box>({ prefix: 'slot:' })) slots[key.slice(5)] = value;
   return slots;
 }
 
@@ -53,6 +67,6 @@ async function allSlots(storage) {
 //   on connecting:     { type: 'slots', now, slots, here: [slots connected] }
 //   when a slot changes: { type: 'slot', now, slot, box: { data, at } | null }
 //   when a phone comes or goes: { type: 'here', now, slot, here: true | false }
-export const welcome = async (storage, here, now) => JSON.stringify({ type: 'slots', now, slots: await allSlots(storage), here });
-export const changed = (slot, box, now) => JSON.stringify({ type: 'slot', now, slot, box });
-export const presence = (slot, here, now) => JSON.stringify({ type: 'here', now, slot, here });
+export const welcome = async (storage: Store, here: string[], now: number) => JSON.stringify({ type: 'slots', now, slots: await allSlots(storage), here });
+export const changed = (slot: string, box: Box | null, now: number) => JSON.stringify({ type: 'slot', now, slot, box });
+export const presence = (slot: string, here: boolean, now: number) => JSON.stringify({ type: 'here', now, slot, here });

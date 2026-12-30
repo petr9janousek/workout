@@ -36,7 +36,7 @@ import type { Activity, Friend, ProgressStats, Workout } from '../../model/types
 // The Progress tab: how you're doing. PROGRESS | COACH on top (the title is
 // the switch; Coach: CoachView, its tips, tests and what's going well; not
 // there with the coach hidden). With linked friends, everyone's page side by
-// side as in a workout (People.jsx): names on top, swipe between pages, and
+// side as in a workout (People.tsx): names on top, swipe between pages, and
 // swiping on from the last one brings the Coach; a friend's page
 // (FriendProgress) shows what they share. Your page: the
 // habit card with the calendar (tap a day to see what you did), this week's
@@ -153,7 +153,7 @@ function MyProgress() {
   );
 }
 
-// The first visit's walkthrough (Tour.jsx); steps not on screen are skipped.
+// The first visit's walkthrough (Tour.tsx); steps not on screen are skipped.
 const PROGRESS_TOUR: TourStep[] = [
   { target: '.month-calendar', text: 'Every day you trained, on the calendar. Tap a day to see what you did.' },
   { target: '.muscle-card', text: 'Which muscles got work in the last 7 days. Tap a muscle to see its sets.' },

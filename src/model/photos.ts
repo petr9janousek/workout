@@ -1,5 +1,5 @@
 // Progress photos: the parts that are plain logic (the camera and storage are
-// in components/photos and data/photos.js).
+// in components/photos and data/photos.ts).
 //   photo: { id, takenAt, image: Blob, adjust? }
 
 import { DAY } from './calendar.ts';
@@ -38,7 +38,7 @@ export function weekLabel(photo: Pick<Photo, 'id' | 'takenAt'>, first: Pick<Phot
 }
 
 // The body weight logged closest to the photo's day, within 3 days, or null.
-// bodyWeights: [{ date: 'YYYY-MM-DD', weight }] (bodyWeight.js)
+// bodyWeights: [{ date: 'YYYY-MM-DD', weight }] (bodyWeight.ts)
 export function weightNear(photo: Pick<Photo, 'takenAt'>, bodyWeights: BodyWeight[] = []) {
   const day = Date.parse(photo.takenAt.slice(0, 10));
   let best: { gap: number; weight: number } | null = null;

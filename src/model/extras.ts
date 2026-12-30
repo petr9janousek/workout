@@ -30,7 +30,7 @@ function pick(list: TemplateItem[], start: number, taken: Set<string>) {
   return null;
 }
 
-// A template (planTemplates.js) with the extras added to every day.
+// A template (planTemplates.ts) with the extras added to every day.
 // Extra items carry a third value, true, so the plan can mark them.
 export function withExtras(template: PlanTemplate): PlanTemplate {
   const days = template.days.map(([name, items], i) => {

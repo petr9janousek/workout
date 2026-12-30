@@ -1,6 +1,6 @@
 # The relay for linked phones (see README.md). Deploy: npx wrangler deploy
 name = "workout-relay"
-main = "src/index.js"
+main = "src/index.ts"
 compatibility_date = "2026-10-01"
 
 # Which web addresses may use the relay: the app, the test site and local testing.
@@ -13,7 +13,7 @@ ALLOWED_ORIGINS = "https://petr9janousek.github.io,https://workout-test.pages.de
 name = "ROOMS"
 class_name = "Room"
 
-# One Durable Object ("vault") per backup, also SQLite (src/vault.js).
+# One Durable Object ("vault") per backup, also SQLite (src/vault.ts).
 [[durable_objects.bindings]]
 name = "VAULTS"
 class_name = "Vault"

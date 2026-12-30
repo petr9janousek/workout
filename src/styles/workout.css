@@ -72,7 +72,7 @@ body::before {
 
 .set-grid {
   display: grid;
-  /* columns are set by WorkoutEditor.jsx, depending on the exercise type */
+  /* columns are set by WorkoutEditor.tsx, depending on the exercise type */
   gap: 6px;
   align-items: center;
 }

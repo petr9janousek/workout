@@ -17,7 +17,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 // Tap a day to see what you did underneath; ‹ › change the month.
 // It opens on the last day you trained this month.
 // marks: instead of workouts, a friend's days ({ key: { gym, active } },
-// together.js marksFromShared): just the marks, nothing to tap.
+// together.ts marksFromShared): just the marks, nothing to tap.
 export default function MonthCalendar({ workouts = [], marks = null }: { workouts?: Workout[]; marks?: Marks | null }) {
   const now = new Date();
   const today = dayKey(now);

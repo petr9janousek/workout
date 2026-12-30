@@ -1,4 +1,4 @@
-// Tests for sampleData.js: the sample data must look like real data.
+// Tests for sampleData.ts: the sample data must look like real data.
 
 import { describe, it, expect } from 'vitest';
 import { sampleData } from './sampleData.ts';

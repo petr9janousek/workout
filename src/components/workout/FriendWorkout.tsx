@@ -17,7 +17,7 @@ export interface Cheer {
 // same parts as yours (inside DataOverride with their data), inside a
 // disabled fieldset so nothing can be changed; the buttons for changing are
 // hidden (CSS). On a record set, 🎉 cheers it.
-// scope: their { settings, exercisesById } (together.js friendScope)
+// scope: their { settings, exercisesById } (together.ts friendScope)
 // cheered: ids of the sets you cheered; onCheer({ id, exercise, value })
 export default function FriendWorkout({
   workout,

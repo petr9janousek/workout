@@ -14,7 +14,7 @@
 .setting-row:last-child { padding-bottom: 2px; }
 .setting-row .card-title h3 { font-size: var(--fs-md); }
 
-/* Settings → Backup online (BackupOnline.jsx): automatic backup, the recovery
+/* Settings → Backup online (BackupOnline.tsx): automatic backup, the recovery
    code, restoring with a code, moving to a new phone */
 .backup-send { display: block; margin: 14px auto 0; } /* "Or send it somewhere", away from the buttons */
 .auto-backup { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }

@@ -11,7 +11,7 @@ import MovePage from '../exercises/MovePage.tsx';
 //   library[/<days>]          ready-made plans, optionally only for that many days a week
 //   new                       a plan of your own: name it and its days
 //   exercise/<id>[/…]         an exercise: how to do it, your progress (see ExercisePage)
-//   move/<id>                 a warm-up move or stretch (warmup.js)
+//   move/<id>                 a warm-up move or stretch (warmup.ts)
 //   <plan id>                 one plan: its days and weekly muscle balance
 //   <plan id>/ready           the same, right after making it, with Done
 //   <plan id>/<day id>[/add]  planning one day (add = exercise picker open)

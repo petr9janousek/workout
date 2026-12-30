@@ -16,7 +16,7 @@ import type { Workout } from '../../model/types.ts';
 // The Plans tab: your plans (the active one marked), three ways to get a new
 // one (ready-made, your own, a plan file someone sent you), and recent
 // workouts to repeat.
-// The walkthrough's part for this tab (Tour.jsx).
+// The walkthrough's part for this tab (Tour.tsx).
 const PLANS_TOUR = [
   { target: '.screen .link-card', text: 'Your plans. Tap one to change its days and exercises, or to make it the one on Home.' },
   { target: '.plans-library', text: 'Ready-made plans for 2 to 6 days a week, with healthy extras for core, grip and balance.' },

@@ -18,7 +18,7 @@
 import { newId } from './ids.ts';
 import type { Activity, Effort, Workout } from './types.ts';
 
-// Icons: components/ui/sportIcons.js, by the same ids.
+// Icons: components/ui/sportIcons.ts, by the same ids.
 export const ACTIVITY_TYPES = [
   { id: 'run', label: 'Running' },
   { id: 'walk', label: 'Walking' },

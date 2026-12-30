@@ -35,9 +35,9 @@ export function useNewEntry(workout: Workout) {
 // onOpenExercise(id): tap an exercise's name to see how to do it (only where
 // canOpen(id) says so, e.g. a partner's exercises you also have).
 // children: shown after Add exercise, before the notes (the stretches).
-// cheer: on a linked friend's page (together.js), { cheered: set ids, onCheer(set, exercise) }
+// cheer: on a linked friend's page (together.ts), { cheered: set ids, onCheer(set, exercise) }
 // for cheering their records.
-// Supersets (supersets.js) sit together in one frame. Superset under an
+// Supersets (supersets.ts) sit together in one frame. Superset under an
 // exercise asks which other exercise of the workout goes with it (that one
 // moves right after it); Unlink on the frame undoes it.
 export default function WorkoutEditor({

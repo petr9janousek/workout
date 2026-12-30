@@ -13,7 +13,7 @@ import './styles/index.css';
 // Ask the phone not to clean up the app's data automatically.
 requestPersistentStorage();
 
-// Install new versions quietly (see updates.js).
+// Install new versions quietly (see updates.ts).
 startUpdates();
 
 // If a screen crashes, show the error (see index.html) instead of a blank page.

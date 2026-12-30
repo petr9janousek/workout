@@ -1,5 +1,5 @@
-// Tests for vault.js: recovery codes and locking backups (the relay part is
-// tested in relay/src/vault.test.js).
+// Tests for vault.ts: recovery codes and locking backups (the relay part is
+// tested in relay/src/vault.test.ts).
 
 import { describe, it, expect } from 'vitest';
 import { newCode, cleanCode, lock, unlock } from './vault.ts';

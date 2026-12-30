@@ -1,4 +1,4 @@
-// Tests for calendar.js: days on the calendar, weekly goals and streaks.
+// Tests for calendar.ts: days on the calendar, weekly goals and streaks.
 // Dates are local times; 2026-10-26 is a Monday.
 
 import { describe, it, expect } from 'vitest';

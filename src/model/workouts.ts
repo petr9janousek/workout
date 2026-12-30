@@ -3,18 +3,18 @@
 // A workout is a plain object, saved as one record in the database:
 //   { id, startedAt, finishedAt, notes, entries: [entry, …], name?, planId?, dayId?, movesDone?, movesSkipped? }
 //   finishedAt: null while the workout is in progress
-//   name, planId, dayId: set when it was started from a plan day (see plans.js)
-//   movesDone, movesSkipped: warm-up and stretches ticked off or skipped while it runs (warmup.js)
-//   together: { friendId, messages?, joined?, cheered? } while it's shared live with a friend's phone (together.js)
+//   name, planId, dayId: set when it was started from a plan day (see plans.ts)
+//   movesDone, movesSkipped: warm-up and stretches ticked off or skipped while it runs (warmup.ts)
+//   together: { friendId, messages?, joined?, cheered? } while it's shared live with a friend's phone (together.ts)
 //   touchedAt: when it last changed while running (set by saving it), for finishing a forgotten one
 // An entry is one exercise inside a workout:
 //   { id, exerciseId, sets: [set, …], suggestion? }
-//   suggestion: the "try heavier" hint shown when it was added (see progression.js)
+//   suggestion: the "try heavier" hint shown when it was added (see progression.ts)
 //   swappedFrom, swapKept: a swapped plan exercise, and whether it was kept in the plan (while it runs)
 //   note: your note on this exercise today (shown next time, see lastNoteOf; an
 //         exercise with a note but no sets done is kept when finishing)
 //   superset: the same short value on two entries next to each other, done
-//         back to back (supersets.js)
+//         back to back (supersets.ts)
 
 import { newId } from './ids.ts';
 import { isDoneSet, val, estimated1RM, withoutTarget } from './sets.ts';
@@ -56,9 +56,9 @@ export const activeWorkout = (workouts: Workout[]) => workouts.find((w) => !w.fi
 // skipped is how many unticked sets were left out.
 // `skipped` counts unticked sets, except those of healthy extras (skipping
 // those is fine, so finishing doesn't ask about them).
-// The warm-up and stretch ticks (movesDone, movesSkipped; see warmup.js),
-// whose turn it is (turn; see partner.js), the friend it's shared with
-// (together; see together.js) and touchedAt are only for while it runs.
+// The warm-up and stretch ticks (movesDone, movesSkipped; see warmup.ts),
+// whose turn it is (turn; see partner.ts), the friend it's shared with
+// (together; see together.ts) and touchedAt are only for while it runs.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function finishWorkout({ movesDone, movesSkipped, turn, together, touchedAt, ...workout }: Workout, finishedAt = new Date().toISOString()): { workout: Workout | null; skipped: number } {
   const skipped = workout.entries.filter((e) => !e.extra).flatMap((e) => e.sets).filter((s) => !isDoneSet(s)).length;

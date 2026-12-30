@@ -1,4 +1,4 @@
-// Tests for planFile.js: sending a plan to someone else's phone.
+// Tests for planFile.ts: sending a plan to someone else's phone.
 
 import { describe, it, expect } from 'vitest';
 import { planToFile, readPlanFile, planFromFile } from './planFile.ts';

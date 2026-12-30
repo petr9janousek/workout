@@ -1,6 +1,6 @@
 /* Training together: partners on one phone, friends on two phones, the friend's page and notes, people side by side */
 
-/* ---- Train together (partner.js) ---- */
+/* ---- Train together (partner.ts) ---- */
 .together .card h3 { margin-top: 0; }
 .qr-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .qr { width: 100%; max-width: 340px; aspect-ratio: 1; display: block; border-radius: var(--radius-sm); }
@@ -16,7 +16,7 @@
 .together .card > h3:first-child { margin: 0 0 8px; }
 
 /* Train together on two phones (TogetherActions, LinkFriend, JoinFriend,
-   TogetherRow, FriendsScreen; together.js) */
+   TogetherRow, FriendsScreen; together.ts) */
 /* On Home, under the plan card's Start: a section that folds open */
 .together-start { display: flex; flex-direction: column; }
 .together-fold { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
@@ -198,7 +198,7 @@ fieldset.read-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 @keyframes note-in { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .friend-note { animation: none; } }
 
-/* Everyone's page side by side (People.jsx: a workout with partners, Progress with friends) */
+/* Everyone's page side by side (People.tsx: a workout with partners, Progress with friends) */
 .people { flex: 1; display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .people::-webkit-scrollbar { display: none; }
 /* Two always share the width (even on a 320px phone next to the clock); more

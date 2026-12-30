@@ -1,4 +1,4 @@
-// Tests for muscles.js: which muscles an exercise works and how sets are counted.
+// Tests for muscles.ts: which muscles an exercise works and how sets are counted.
 
 import { describe, it, expect } from 'vitest';
 import { guessMuscles, workoutMuscleSets, recentMuscleSets, level, cycleMuscle, musclesOf, musclesByRole, muscleLine, similarExercises } from './muscles.ts';

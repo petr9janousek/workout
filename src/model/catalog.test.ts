@@ -1,4 +1,4 @@
-// Tests for the exercises the app knows (catalog.js) and matching names.
+// Tests for the exercises the app knows (catalog.ts) and matching names.
 import { describe, it, expect } from 'vitest';
 import { KNOWN_EXERCISES, knownToAdd, isKnownName } from './catalog.ts';
 import { nameKey, nameMatches, createExercise } from './exercises.ts';

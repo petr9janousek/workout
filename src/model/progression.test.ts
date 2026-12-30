@@ -1,4 +1,4 @@
-// Tests for the "what to try next time" suggestions (progression.js).
+// Tests for the "what to try next time" suggestions (progression.ts).
 // Each test describes a situation in the gym and what the app should suggest.
 // Run all tests with: npm test
 

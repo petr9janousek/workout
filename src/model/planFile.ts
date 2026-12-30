@@ -15,7 +15,7 @@ export interface FilePlan {
   name: string;
   days: { name: string; items: (WireExercise & { sets: number; extra?: boolean; superset?: string })[] }[];
 }
-export interface PlanFile {
+interface PlanFile {
   app: 'workout';
   kind: 'plan';
   version: 1;

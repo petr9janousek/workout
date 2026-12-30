@@ -18,8 +18,8 @@
 // Exercises are referred to by name; missing ones are created when the plan
 // is chosen (type and muscles are guessed from the name).
 // Each item: [exercise name, number of sets]. Core and grip work come from
-// the optional healthy extras (extras.js), not from here.
-// Supersets (supersets.js) only for small exercises of different muscles near
+// the optional healthy extras (extras.ts), not from here.
+// Supersets (supersets.ts) only for small exercises of different muscles near
 // the end (arms, shoulders, leg extension + curl), never the big lifts, and
 // not in the beginner plans: ...superset(item, item). Only new plans get them.
 import type { MuscleId, Settings } from './types.ts';

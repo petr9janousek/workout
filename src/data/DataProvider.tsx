@@ -136,7 +136,7 @@ function makeActions(latest: RefObject<AppData | null>, show: (data: AppData) =>
 
   const actions = {
     reload,
-    // A running workout notes when it last changed (touchedAt, workouts.js).
+    // A running workout notes when it last changed (touchedAt, workouts.ts).
     saveWorkout(workout: Workout) {
       if (!workout.finishedAt) workout = { ...workout, touchedAt: new Date().toISOString() };
       setState((s) => ({ ...s, workouts: upsert(s.workouts, workout) }));
@@ -159,13 +159,13 @@ function makeActions(latest: RefObject<AppData | null>, show: (data: AppData) =>
       return exercise;
     },
     // Start the given day of a plan as today's workout.
-    // more: anything else to put on the workout (e.g. together, see together.js).
+    // more: anything else to put on the workout (e.g. together, see together.ts).
     startPlanDay(plan: Plan, day: PlanDay, more: Partial<Workout> = {}) {
       const workout: Workout = { ...startPlanDay(plan, day, indexById(get().exercises), get()), ...more };
       actions.saveWorkout(workout);
       return workout;
     },
-    // Start a friend's workout (together.js): their exercises, found by name
+    // Start a friend's workout (together.ts): their exercises, found by name
     // in yours or added, with your own weights and suggestions.
     startFriendWorkout(training: Training, more: Partial<Workout> = {}) {
       const names = exercisesByName(get().exercises);
@@ -203,9 +203,9 @@ function makeActions(latest: RefObject<AppData | null>, show: (data: AppData) =>
       actions.setSetting('activePlanId', plan.id);
       return plan;
     },
-    // A new plan from a template (planTemplates.js), made the active plan.
+    // A new plan from a template (planTemplates.ts), made the active plan.
     // Exercises the template needs are found by name, or created.
-    // With extras: the healthy extras (extras.js) are added to every day.
+    // With extras: the healthy extras (extras.ts) are added to every day.
     newPlanFromTemplate(template: PlanTemplate, { extras = false } = {}) {
       if (extras) template = withExtras(template);
       const names = exercisesByName(get().exercises);
@@ -215,14 +215,14 @@ function makeActions(latest: RefObject<AppData | null>, show: (data: AppData) =>
       actions.setSetting('activePlanId', plan.id);
       return plan;
     },
-    // A plan from a plan file (planFile.js). Not made active. Returns it.
+    // A plan from a plan file (planFile.ts). Not made active. Returns it.
     importPlan(filePlan: FilePlan) {
       const { plan, created } = planFromFile(filePlan, get().exercises, get().plans);
       addExercises(created);
       actions.savePlan(plan);
       return plan;
     },
-    // A workout handed over from a training partner's phone (partner.js).
+    // A workout handed over from a training partner's phone (partner.ts).
     // Returns it; throws an Error with a message if it can't be added.
     importWorkout(data: HandOver) {
       const { workout, created } = importHandOver(data, get().exercises, get().workouts, get().plans);

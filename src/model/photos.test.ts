@@ -1,4 +1,4 @@
-// Tests for photos.js: adjustments, labels and the body weight next to a photo.
+// Tests for photos.ts: adjustments, labels and the body weight next to a photo.
 
 import { describe, it, expect } from 'vitest';
 import { cleanAdjust, byDate, weekLabel, weightNear } from './photos.ts';

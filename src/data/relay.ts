@@ -11,7 +11,7 @@
 //   await writeStats(friend, stats) your progress numbers (null: stop sharing them)
 //   await removeSlot(friend)        when unlinking
 //
-// friend: { pair, key, slot } as saved in settings.linkedFriends (together.js).
+// friend: { pair, key, slot } as saved in settings.linkedFriends (together.ts).
 
 import { theirSlot } from '../model/together.ts';
 import type { SlotData } from '../model/together.ts';
@@ -103,7 +103,7 @@ export async function readFriend(friend: Link) {
 // phone is connected right now (has the app open). Nothing is asked for.
 //   on: { read(what readFriend returns), here(true | false), closed() }
 //   returns { close() }; closed() is called only when it drops by itself
-export interface Live {
+interface Live {
   read: (read: FriendRead | null) => void;
   here: (here: boolean) => void;
   closed: () => void;

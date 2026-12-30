@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { handleVault, VAULT_LIMITS } from './vault.js';
+import { handleVault, VAULT_LIMITS } from './vault.ts';
+import type { VaultStore } from './vault.ts';
 
 // Durable Object storage, as far as the vault uses it.
 function memory() {
-  const map = new Map();
+  const map = new Map<string, unknown>();
   return {
-    async get(k) { return map.get(k); },
-    async put(k, v) { map.set(k, v); },
-    async delete(k) { map.delete(k); },
+    async get<T>(k: string) { return map.get(k) as T; },
+    async put(k: string, v: unknown) { map.set(k, v); },
+    async delete(k: string) { map.delete(k); },
     async deleteAll() { map.clear(); },
-    async list({ prefix }) { return new Map([...map].filter(([k]) => k.startsWith(prefix))); },
+    async list<T>({ prefix }: { prefix: string }) { return new Map([...map].filter(([k]) => k.startsWith(prefix))) as Map<string, T>; },
   };
 }
 const minute = 60 * 1000;
+// The list of copies (GET without a time).
+const copiesOf = async (s: VaultStore, kind: string, now: number) =>
+  ((await handleVault(s, kind, 'GET', null, null, now)) as { copies: { at: number; size: number }[] }).copies;
 
 describe('The relay vault (backups)', () => {
   it('keeps the newest 3 backups, newest first', async () => {
     const s = memory();
     for (let i = 1; i <= 4; i++) await handleVault(s, 'backup', 'PUT', null, `copy ${i}`, i * minute);
-    const { copies } = await handleVault(s, 'backup', 'GET', null, null, 5 * minute);
+    const copies = await copiesOf(s, 'backup', 5 * minute);
     expect(copies.map((c) => c.at)).toEqual([4, 3, 2].map((i) => i * minute));
     expect(await handleVault(s, 'backup', 'GET', String(3 * minute), null, 5 * minute)).toEqual({ data: 'copy 3', at: 3 * minute });
   });
@@ -27,7 +31,7 @@ describe('The relay vault (backups)', () => {
     const s = memory();
     await handleVault(s, 'move', 'PUT', null, 'old', minute);
     await handleVault(s, 'move', 'PUT', null, 'new', 2 * minute);
-    expect((await handleVault(s, 'move', 'GET', null, null, 3 * minute)).copies).toEqual([{ at: 2 * minute, size: 3 }]);
+    expect(await copiesOf(s, 'move', 3 * minute)).toEqual([{ at: 2 * minute, size: 3 }]);
   });
 
   it('refuses saving too often, too big, and copies that are not there', async () => {
@@ -43,6 +47,6 @@ describe('The relay vault (backups)', () => {
     const s = memory();
     await handleVault(s, 'backup', 'PUT', null, 'one', minute);
     await handleVault(s, 'backup', 'DELETE', null, null, 2 * minute);
-    expect((await handleVault(s, 'backup', 'GET', null, null, 3 * minute)).copies).toEqual([]);
+    expect(await copiesOf(s, 'backup', 3 * minute)).toEqual([]);
   });
 });

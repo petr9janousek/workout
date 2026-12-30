@@ -1,7 +1,7 @@
 import { friendColor } from '../../model/together.ts';
 import type { Friend } from '../../model/types.ts';
 
-// A linked friend's round initial in their colour (together.js), with a
+// A linked friend's round initial in their colour (together.ts), with a
 // pulsing green dot while they're training (live).
 export default function FriendAvatar({
   friend,

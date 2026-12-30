@@ -211,7 +211,7 @@ function AllSettings() {
 }
 
 // The walkthrough (Home → Progress → Plans → Exercises, and the first
-// workout's) once more, from Home. See Tour.jsx.
+// workout's) once more, from Home. See Tour.tsx.
 function ShowTourAgain() {
   const { settings, actions } = useData();
   if (!settings.toursSeen.length) return null;

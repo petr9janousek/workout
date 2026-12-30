@@ -33,7 +33,7 @@ const COLUMNS: Record<ExerciseType, Column[]> = {
 // earlier: every set of this exercise before this workout (for records).
 // onSwap: offer other exercises for the same muscles (machine taken).
 // onOpen: show how to do the exercise (the name becomes a button).
-// onSuperset: pick an exercise of this workout to do with it (supersets.js).
+// onSuperset: pick an exercise of this workout to do with it (supersets.ts).
 // Under the sets: Add set, then Note (opens below), Swap and Superset.
 // swapNote: after a swap of a plan exercise, { from, onKeep } offers to keep
 // it in the plan, and { kept: true } says it's done.

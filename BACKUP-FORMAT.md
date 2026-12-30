@@ -2,13 +2,13 @@
 
 A Workout backup is one JSON file: **Settings → Backup → Save backup** makes it, and **Restore from backup** reads it. This page describes the format, so data from anywhere else (another app's export, a spreadsheet) can be converted into it, by hand, with a script or with an AI.
 
-The app's own code is the final word: `src/data/backup.js` (reading and writing), `src/data/migrations.js` (how each record is cleaned up on restore), and the comments at the top of the files in `src/model/`.
+The app's own code is the final word: `src/data/backup.ts` (reading and writing), `src/data/migrations.ts` (how each record is cleaned up on restore), and the comments at the top of the files in `src/model/`.
 
 ## The file
 
 - JSON, UTF-8. The app saves it as `.txt` on phones (Android refuses to share `.json`) or `.json`; restoring accepts both.
 - **Restoring replaces everything in the app.** To add old workouts to what's already there, start from a fresh backup of the app, add the converted records to its lists, and restore that.
-- **Progress photos are not in it** (they're big). They have a file of their own (**Save photos** / **Restore photos**): `{ "app": "workout", "kind": "photos", "version": 1, "photos": [{ "id", "takenAt", "light", "image": "data:image/jpeg;base64,…" }] }`. Restoring it adds the photos that aren't there yet; nothing is replaced (`src/data/photos.js`).
+- **Progress photos are not in it** (they're big). They have a file of their own (**Save photos** / **Restore photos**): `{ "app": "workout", "kind": "photos", "version": 1, "photos": [{ "id", "takenAt", "light", "image": "data:image/jpeg;base64,…" }] }`. Restoring it adds the photos that aren't there yet; nothing is replaced (`src/data/photos.ts`).
 
 ```json
 {
@@ -150,7 +150,7 @@ Stored in the same `workouts` list, marked with `"kind": "activity"`:
 
 | Field | Meaning |
 |---|---|
-| `activity` | `run`, `walk`, `cycle`, `swim`, `dance`, `yoga`, `hike`, `sport`, `climb`… or `other` with a `name`. The full list is `ACTIVITY_TYPES` in `src/model/activities.js`. |
+| `activity` | `run`, `walk`, `cycle`, `swim`, `dance`, `yoga`, `hike`, `sport`, `climb`… or `other` with a `name`. The full list is `ACTIVITY_TYPES` in `src/model/activities.ts`. |
 | `minutes` | How long. 20+ minutes counts as an active day. |
 | `effort` | `easy`, `moderate` or `hard`. |
 | `distance`, `calories`, `heartRate` | Optional (km, kcal, average bpm), or `null`. |
@@ -180,7 +180,7 @@ A list of `{ "key": "…", "value": … }`. Everything is optional; the useful o
 | `activePlanId` | The `id` of the plan shown on Home. |
 | `setupDone` | `true`, to skip the welcome screen. |
 
-The rest are the app's preferences (rest time, progression style…); the defaults and their meaning are in `src/model/settings.js`.
+The rest are the app's preferences (rest time, progression style…); the defaults and their meaning are in `src/model/settings.ts`.
 
 ## A complete minimal file
 

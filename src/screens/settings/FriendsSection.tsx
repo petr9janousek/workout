@@ -15,7 +15,7 @@ import type { Friend as FriendType } from '../../model/types.ts';
 // friends and training partners see you). With the relay: your linked friends, each with their colour (how they look
 // on this phone), whether they get your progress numbers (Progress shows
 // theirs next to yours), and Unlink; then Link a friend.
-// Always: training on someone else's phone (one phone for both, partner.js):
+// Always: training on someone else's phone (one phone for both, partner.ts):
 // your code for their phone, and getting your workout from it afterwards.
 export default function FriendsSection() {
   const { settings, activePlan, workouts, actions } = useData();

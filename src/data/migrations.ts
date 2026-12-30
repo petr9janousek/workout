@@ -18,7 +18,7 @@ export const SCHEMA_VERSION = 4;
 // Data as any version of the app saved it: read field by field below.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Saved = Record<string, any>;
-export interface SavedData {
+interface SavedData {
   exercises?: Saved[];
   workouts?: Saved[];
   plans?: Saved[];
@@ -44,12 +44,12 @@ function migrateSet(set: Saved): WorkoutSet {
     done: Boolean(set.done),
     doneAt: set.doneAt ?? null,
     ...(set.test ? { test: true } : {}), // the coach's rep-out set
-    // the grey plan of a set not done yet (a workout in progress, see sets.js)
+    // the grey plan of a set not done yet (a workout in progress, see sets.ts)
     ...(set.target ? { target: set.target } : {}),
   };
 }
 
-// An activity (activities.js) keeps its own fields.
+// An activity (activities.ts) keeps its own fields.
 function migrateActivity(a: Saved): Activity {
   return {
     id: a.id,
@@ -73,7 +73,7 @@ function migrateWorkout(workout: Saved): Workout {
   return {
     ...(workout.name ? { name: workout.name } : {}),
     ...(workout.planId ? { planId: workout.planId, dayId: workout.dayId } : {}),
-    // training partners in a workout in progress (partner.js)
+    // training partners in a workout in progress (partner.ts)
     ...(workout.partners?.length ? { partners: workout.partners.map((p: Saved) => ({ ...p, workout: migrateWorkout(p.workout) })) } : {}),
     id: workout.id,
     startedAt: workout.startedAt,
@@ -93,7 +93,7 @@ function migrateWorkout(workout: Saved): Workout {
 
 // The hint of an exercise in a workout in progress: { kind, title, text,
 // sets (the plain values, to go back to after "Same as last time"), chosen }.
-// See createEntry in workouts.js. Anything else is dropped.
+// See createEntry in workouts.ts. Anything else is dropped.
 function migrateSuggestion(s: Saved | null | undefined): Suggestion | null {
   if (!s) return null;
   const sets = s.sets?.map(({ weight, reps, time }: Saved) => ({ weight: toNumber(weight), reps: toNumber(reps), time: toNumber(time) }));

@@ -14,7 +14,7 @@
 //
 // A move: { id, name, kind, muscles, dose?, sides?, cues, avoid }
 //   kind:    'cardio' | 'warmup' | 'stretch'
-//   muscles: the muscles it's for (muscles.js ids)
+//   muscles: the muscles it's for (muscles.ts ids)
 //   dose:    how much, for warm-up moves ("10 reps"); stretches get theirs
 //            from the stretching size (see doseOf)
 //   sides:   a stretch done on each side

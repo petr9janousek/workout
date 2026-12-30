@@ -1,4 +1,4 @@
-// Tests for bodyWeight.js.
+// Tests for bodyWeight.ts.
 
 import { describe, it, expect } from 'vitest';
 import { logBodyWeight, bodyWeightChange } from './bodyWeight.ts';

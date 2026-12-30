@@ -4,9 +4,9 @@
 // A plan is a plain object, saved as one record in the database:
 //   { id, name, templateId, createdAt, days: [day, …] }
 //   day:  { id, name, items: [{ exerciseId, sets, extra?, superset? }] }
-//         sets = planned number of sets; extra = a healthy extra (extras.js);
+//         sets = planned number of sets; extra = a healthy extra (extras.ts);
 //         superset = the same short value on two items next to each other
-//         (supersets.js)
+//         (supersets.ts)
 //
 // Days have no weekday on purpose: the next day is simply the one after the
 // last one you did, so a missed gym day never breaks the plan.
@@ -28,7 +28,7 @@ export function createPlan(name: string, days: PlanDay[] = [], templateId: strin
   return { id: newId(), name, templateId, createdAt: new Date().toISOString(), days };
 }
 
-// A plan from a template (planTemplates.js).
+// A plan from a template (planTemplates.ts).
 // idForName(name) → the id of the exercise with that name (creating it if needed).
 export function planFromTemplate(template: PlanTemplate, idForName: (name: string) => string): Plan {
   const days = template.days.map(([name, items]) =>
@@ -41,7 +41,7 @@ export function planFromTemplate(template: PlanTemplate, idForName: (name: strin
 }
 
 // A template day's items ([exercise, sets, extra?, superset?], see
-// planTemplates.js) as { name, sets, extra?, superset? }: each two next to
+// planTemplates.ts) as { name, sets, extra?, superset? }: each two next to
 // each other marked as a superset become one pair.
 function templateItems(items: TemplateItem[]) {
   let open = -1; // the first of a pair still waiting for its second

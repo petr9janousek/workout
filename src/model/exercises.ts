@@ -3,7 +3,7 @@
 // An exercise is a plain object:
 //   { id, name, type, muscles? }
 //   type:    'weight' | 'reps' | 'assisted' | 'time'   (see EXERCISE_TYPES)
-//   muscles: optional { chest: 1, triceps: 0.5, … }, see muscles.js.
+//   muscles: optional { chest: 1, triceps: 0.5, … }, see muscles.ts.
 //            When missing, muscles are guessed from the name.
 
 import { newId } from './ids.ts';
@@ -42,7 +42,7 @@ export function guessType(name = ''): ExerciseType {
 export const typeOf = (exercise: NamedExercise): ExerciseType => exercise?.type || guessType(exercise?.name);
 
 // Big lifts: many muscles and heavy loads (squats, deadlifts, presses, rows,
-// pull-ups…). They get a longer automatic rest (see restTarget in settings.js).
+// pull-ups…). They get a longer automatic rest (see restTarget in settings.ts).
 export function isBigLift(exercise: NamedExercise) {
   const n = (exercise?.name || '').toLowerCase();
   if (/pallof|pull-?apart|face pull/.test(n)) return false;
@@ -106,8 +106,8 @@ export const startsNegative = (exercise: NamedExercise) => typeOf(exercise) === 
 
 // Search and filter exercises: by text in the name, and/or by a muscle they
 // work (main or helping; main ones first). Sorted by name otherwise.
-// musclesOf: pass muscles.js's musclesOf (kept as a parameter so this file
-// doesn't depend on muscles.js).
+// musclesOf: pass muscles.ts's musclesOf (kept as a parameter so this file
+// doesn't depend on muscles.ts).
 export function findExercises(
   exercises: Exercise[],
   { query = '', muscle = null, musclesOf }: { query?: string; muscle?: MuscleId | null; musclesOf: (e: Exercise) => Muscles },

@@ -1,4 +1,4 @@
-// Tests for activities.js and how activities count in the calendar.
+// Tests for activities.ts and how activities count in the calendar.
 
 import { describe, it, expect } from 'vitest';
 import { createActivity, countsAsActiveDay, whoMinutes, updateActivity, activitySummary, activityLabel, pace } from './activities.ts';

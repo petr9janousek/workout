@@ -6,7 +6,7 @@
 // days never break it.
 //
 // Active days are gym workouts plus other activities of 20+ minutes
-// (activities.js). Weeks start on Monday. Dates are the phone's local dates.
+// (activities.ts). Weeks start on Monday. Dates are the phone's local dates.
 
 import { finishedWorkouts } from './workouts.ts';
 import { countsAsActiveDay, isActivity, whoMinutes } from './activities.ts';
@@ -123,7 +123,7 @@ export function daysSinceLast(workouts: Workout[], now = new Date()) {
   return Math.round((today.getTime() - then.getTime()) / DAY);
 }
 
-// WHO-style active minutes this week (activities.js: moderate ×1, hard ×2).
+// WHO-style active minutes this week (activities.ts: moderate ×1, hard ×2).
 export function activeMinutesThisWeek(workouts: Workout[], now = new Date()) {
   const start = weekStart(now).getTime();
   return finishedWorkouts(workouts)
@@ -150,7 +150,7 @@ export function habitOf(workouts: Workout[], goal: number, now = new Date()) {
   };
 }
 
-// …or from what a linked friend shares (together.js progressStats: their
+// …or from what a linked friend shares (together.ts progressStats: their
 // active days of the last 12 weeks and their numbers). best: null from an
 // older app that doesn't send it.
 export function habitFromShared(stats: Pick<ProgressStats, 'week' | 'streak' | 'best' | 'activeMinutes' | 'days'>, now = new Date()) {

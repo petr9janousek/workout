@@ -1,8 +1,8 @@
 // Shapes for the muscle map, as SVG paths (an original, simplified figure).
 //
 // Each figure is 120 × 216 units, centered on x = 60. Only the left half is
-// written out; BodyMap.jsx mirrors it to draw the right half.
-// `muscle` links a shape to an id in muscles.js; null = skin (not a muscle).
+// written out; BodyMap.tsx mirrors it to draw the right half.
+// `muscle` links a shape to an id in muscles.ts; null = skin (not a muscle).
 
 import type { MuscleId, Settings } from '../../model/types.ts';
 

@@ -1,4 +1,4 @@
-// Training together (together.js) while a screen is open:
+// Training together (together.ts) while a screen is open:
 //
 //   const { read, here, offline } = useFriend(friend); // their slot, live
 //   useShareSlot(friend, data);                         // your slot follows `data`

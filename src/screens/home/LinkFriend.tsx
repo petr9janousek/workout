@@ -16,7 +16,7 @@ import NameStep from './NameStep.tsx';
 import type { Tab } from '../../hooks/useRoute.ts';
 import type { Friend } from '../../model/types.ts';
 
-// Linking a friend for training together on two phones (together.js), once:
+// Linking a friend for training together on two phones (together.ts), once:
 // one phone shows its code, the other scans it, and both remember each other.
 // (The friends linked so far are in Settings → Friends.)
 // #/home/together/link or #/settings/together/link (from: the tab it's in)

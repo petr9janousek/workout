@@ -17,7 +17,7 @@ export default defineConfig({
     // This plugin turns the app into a PWA: it writes the manifest
     // (name, icon, colours) and the service worker (offline support).
     VitePWA({
-      // 'prompt': we decide when to switch to a new version (src/updates.js).
+      // 'prompt': we decide when to switch to a new version (src/updates.ts).
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],

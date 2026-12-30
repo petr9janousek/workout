@@ -15,9 +15,9 @@ import type { HandOver, Pass } from '../../model/partner.ts';
 
 // Train together, the pages behind the buttons on Home (TogetherActions) and
 // in Settings → Friends (from: which tab, for Back):
-//   #/home/together/link                link a friend for two phones (together.js)
+//   #/home/together/link                link a friend for two phones (together.ts)
 //   #/home/together/join/<friend id>    join a linked friend's workout
-//   #/home/together/code/<day id|none>  one phone: your code for the other phone (partner.js)
+//   #/home/together/code/<day id|none>  one phone: your code for the other phone (partner.ts)
 //   #/home/together/get                 one phone: after training, get your workout from their phone
 export default function TogetherScreen({ path = [], from = 'home' }: { path?: string[]; from?: Tab }) {
   const [page, id] = path;

@@ -1,5 +1,5 @@
 // The coloured hint box: "▲ One more rep on every set" + why underneath.
-// suggestion: { kind, title, text } from model/progression.js
+// suggestion: { kind, title, text } from model/progression.ts
 // title: replaces the suggestion's own title (e.g. "Next time: 60 kg × 9 …")
 // children: optional extra content (e.g. a button) on the right.
 

@@ -7,7 +7,7 @@ import { formatSet } from '../../model/sets.ts';
 import { formatNumber, shortWhen, formatChange } from '../../model/format.ts';
 import type { CoachChange, CoachReport, CoachTip as Tip } from '../../model/coach.ts';
 
-// The Coach page in Progress: tips from your plan and your training (coach.js),
+// The Coach page in Progress: tips from your plan and your training (coach.ts),
 // what you applied (with a way back), what tests showed, and what's going
 // well. Nothing changes until a button is tapped; "Not now" hides a tip for
 // 4 weeks. Tests and Going well are always there (empty at first, saying
@@ -28,7 +28,7 @@ const GOING_WELL_HINT =
   'left out: that is usually finding the right weight, not getting stronger.';
 const APPLIED_HINT = 'What you applied from tips and is still running. Each stops by itself, or tap Stop or Cancel.';
 
-// A change from coach.js: a whole plan, an exercise's fields or a setting.
+// A change from coach.ts: a whole plan, an exercise's fields or a setting.
 function useApply() {
   const { actions } = useData();
   return (change: CoachChange) => {

@@ -10,7 +10,7 @@ import { WHO_WEEKLY_MINUTES } from '../../model/activities.ts';
 // The habit section of Progress: this week vs the goal, streaks in weeks,
 // days since the last workout, the month calendar (tap a day to see what
 // you did) and the last 12 weeks. Yours, or a linked friend's on their
-// Progress page: habit (calendar.js habitFromShared) and marks (their days
+// Progress page: habit (calendar.ts habitFromShared) and marks (their days
 // for the calendar, nothing to tap).
 export default function HabitCard({
   habit = null,

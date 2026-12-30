@@ -156,7 +156,7 @@ export function makePass({
 
 // Just enough history of these exercises (ids) for "last time" and records:
 // the last session of each, and the sets that hold its records. Entries point
-// to an exercise by its place in ids. (Also for a linked friend, together.js.)
+// to an exercise by its place in ids. (Also for a linked friend, together.ts.)
 export function pastToWire(ids: string[], workouts: Workout[], now: string): WirePast[] {
   return ids.flatMap((id, i) => {
     const sessions = recentSessions(workouts, id, now, Infinity);
@@ -341,7 +341,7 @@ export function newlyTickedAt(before: Entry[], after: Entry[]) {
 // person's turn on either of its two (they do them the other way round).
 // nameOf(personId, exerciseId) → that person's name for the exercise.
 // One person among those taking turns: their entries, and their names for exercises.
-export interface TurnTaker {
+interface TurnTaker {
   id: string;
   entries: Entry[];
   nameOf: (exerciseId: string) => string | undefined;

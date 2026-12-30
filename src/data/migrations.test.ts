@@ -1,4 +1,4 @@
-// Tests for migrations.js and backup.js: data saved by older versions of the
+// Tests for migrations.ts and backup.ts: data saved by older versions of the
 // app (on the phones, or in old backup files) must keep working.
 
 import { describe, it, expect } from 'vitest';

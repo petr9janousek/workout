@@ -12,7 +12,7 @@ import { back } from '../../hooks/useRoute.ts';
 import type { FormEvent } from 'react';
 import type { Copy, CopyKind } from '../../data/vault.ts';
 
-// Backups on the relay, opened only by a recovery code (data/vault.js). Loaded
+// Backups on the relay, opened only by a recovery code (data/vault.ts). Loaded
 // only when Settings → Backup shows them.
 //   AutoBackup     the part of Settings → Backup: on / off, the code
 //   RestoreScreen  #/settings/restore: a code (typed, filled in, scanned) → a copy → restored

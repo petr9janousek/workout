@@ -1,6 +1,6 @@
 // The app's frame: the current screen and the tab bar, plus a banner if
 // saving ever fails. Data lives in DataProvider; which screen is shown is
-// decided by the address (see hooks/useRoute.js).
+// decided by the address (see hooks/useRoute.ts).
 
 import { useEffect } from 'react';
 import { DataProvider, useData } from './data/DataProvider.tsx';
@@ -77,7 +77,7 @@ function Shell() {
         ))}
       </nav>
 
-      {/* The app's own yes/no questions (Dialog.jsx), above everything */}
+      {/* The app's own yes/no questions (Dialog.tsx), above everything */}
       <DialogHost />
     </div>
   );

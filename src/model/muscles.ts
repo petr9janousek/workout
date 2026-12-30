@@ -104,7 +104,7 @@ export function cycleMuscle(muscles: Muscles, muscle: MuscleId): Muscles {
 }
 
 // Add up muscle sets: [{ exerciseId, sets: 3 }, …] → { chest: 3, triceps: 1.5, … }
-// exercisesById: a Map from indexById() in exercises.js
+// exercisesById: a Map from indexById() in exercises.ts
 export function muscleSets(items: { exerciseId: string; sets: number }[], exercisesById: ExercisesById): Muscles {
   const load: Muscles = {};
   for (const { exerciseId, sets } of items) {
@@ -120,7 +120,7 @@ export const workoutMuscleSets = (workout: Workout, exercisesById: ExercisesById
   muscleSets(workout.entries.map((e) => ({ exerciseId: e.exerciseId, sets: e.sets.filter(isDoneSet).length })), exercisesById);
 
 // Sets per muscle a workout has planned, ticked or not, leaving out the
-// healthy extras (for picking its warm-up and stretches, see warmup.js).
+// healthy extras (for picking its warm-up and stretches, see warmup.ts).
 export const plannedMuscleSets = (workout: Workout, exercisesById: ExercisesById) =>
   muscleSets(workout.entries.filter((e) => !e.extra).map((e) => ({ exerciseId: e.exerciseId, sets: e.sets.length })), exercisesById);
 

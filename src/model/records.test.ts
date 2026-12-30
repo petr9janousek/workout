@@ -1,4 +1,4 @@
-// Tests for records.js: which sets get a trophy.
+// Tests for records.ts: which sets get a trophy.
 
 import { describe, it, expect } from 'vitest';
 import { recordSetIds, countRecords, workoutRecords, recentRecords } from './records.ts';

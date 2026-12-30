@@ -6,7 +6,7 @@ import { useData } from '../../data/DataProvider.tsx';
 import { moveById, doseOf } from '../../model/warmup.ts';
 import { muscleLabel } from '../../model/muscles.ts';
 
-// A warm-up move or a stretch (warmup.js): what it's for, how much, and how
+// A warm-up move or a stretch (warmup.ts): what it's for, how much, and how
 // to do it. Nothing to log, so no progress or notes like an exercise has.
 export default function MovePage({ id, backLabel, fallback }: { id: string; backLabel: string; fallback: string[] }) {
   const { settings } = useData();

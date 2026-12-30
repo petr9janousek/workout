@@ -1,4 +1,4 @@
-// Tests for settings.js: weight jumps and rest between sets.
+// Tests for settings.ts: weight jumps and rest between sets.
 
 import { describe, it, expect } from 'vitest';
 import { weightStepFor, settingsFor, restTarget, settingsFromList } from './settings.ts';

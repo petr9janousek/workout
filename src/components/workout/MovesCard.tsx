@@ -19,7 +19,7 @@ export const STRETCH_HINT =
 
 // A checklist in the workout in progress: the warm-up at the top
 // (part="warmup") or the stretches at the end (part="stretch"), picked from
-// the workout's muscles (warmup.js). Tick each one off, or skip it for
+// the workout's muscles (warmup.ts). Tick each one off, or skip it for
 // today; the ticks live on the workout until it's finished. When everything
 // is ticked, the card shrinks to one line.
 // settings, exercisesById: whose to use (default: the current page's); a

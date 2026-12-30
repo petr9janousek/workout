@@ -12,7 +12,7 @@ const WARM: Record<MuscleId, number> = { chest: 3, shoulders: 2, biceps: 2, tric
 
 // First run, one screen: who's training (the figures set the body drawing,
 // recommended plans and rest), an optional name for training together, then
-// three ways to start. Home follows with a short walkthrough (Tour.jsx). Home's heading
+// three ways to start. Home follows with a short walkthrough (Tour.tsx). Home's heading
 // answers this one: "Ready to train". The weekly goal isn't asked: it comes
 // from the plan (or 2 without one), and can be changed in Settings.
 export default function Welcome() {

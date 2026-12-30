@@ -1,4 +1,4 @@
-// Tests for partner.js and transfer.js: logging a training partner's sets on
+// Tests for partner.ts and transfer.ts: logging a training partner's sets on
 // your phone and handing the workout over to hers.
 
 import { describe, it, expect } from 'vitest';

@@ -8,7 +8,7 @@ import { formatClock } from '../../model/format.ts';
 // Tap the numbers or Start/Pause. The workout keeps `watch` (useSessionState),
 // so it runs on while closed and on other tabs.
 //   watch: { from: when it was started (ms) or null when paused, before: ms counted before that }
-export interface Watch {
+interface Watch {
   from: number | null;
   before: number;
 }

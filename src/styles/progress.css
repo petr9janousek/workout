@@ -164,7 +164,7 @@
 .progress-people { display: flex; margin: 0 0 12px; }
 .friend-progress-none { margin: 0; line-height: 1.4; }
 
-/* This week's records (RecentRecords.jsx) */
+/* This week's records (RecentRecords.tsx) */
 .records-card h3 { margin: 0 0 6px; font-size: var(--fs-base); }
 .records-card > .muted { margin: 6px 0 0; }
 .records-list { list-style: none; margin: 0; padding: 0; }

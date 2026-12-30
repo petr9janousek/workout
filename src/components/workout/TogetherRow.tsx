@@ -9,11 +9,11 @@ import { pickFriend, trainingNow } from '../../model/together.ts';
 
 // Train together, on top of your page in a workout (ActiveWorkout), for
 // adding someone after starting (an empty workout too):
-//   With Dan:      your linked friend (together.js); this workout goes to
+//   With Dan:      your linked friend (together.ts); this workout goes to
 //                  their phone, and their Home says "Join <you>". While Dan is
 //                  training it says "Join Dan" (orange): the same, and you
 //                  see each other's pages straight away.
-//   On this phone: log someone here too (partner.js, PartnerJoin).
+//   On this phone: log someone here too (partner.ts, PartnerJoin).
 // × hides it for this workout (remembered on this phone; the next workout
 // shows it again).
 //   workoutId: this workout's; onWithFriend(friend): share this workout with them

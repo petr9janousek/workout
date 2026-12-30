@@ -53,7 +53,7 @@ export default function PlanLibrary({ days }: { days: number | null }) {
   );
 }
 
-// One option above the plans, with its "?" (a setting, settings.js).
+// One option above the plans, with its "?" (a setting, settings.ts).
 function OptionRow<K extends SettingKey>({ name, label, options, hint }: { name: K; label: string; options: { value: Settings[K]; label: string }[]; hint: string }) {
   const { settings, actions } = useData();
   const [help, setHelp] = useState(false);

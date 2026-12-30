@@ -8,14 +8,14 @@
 //              sessions (3+ weeks) → 4 weeks at another rep range, then back:
 //              a change of reps often gets it moving again
 //     'volume' a main muscle gets too few or too many sets a week in your plan,
-//              by the targets the ready-made plans are built on (planTemplates.js)
+//              by the targets the ready-made plans are built on (planTemplates.ts)
 //              → a set more on its exercises (or one added), or a set less
 //     'rpe'    your tests show more (or fewer) reps left than your RPE said
 //              → count that in when reading RPE (settings.rpeOffset)
 //     'test'   an exercise in your plan with no test for 8 weeks (a main
 //              lift, a bodyweight exercise or a hold) → a rep-out set (or the
 //              longest hold), once, as the last set of its next workout
-//              (testPlanned in progression.js); one test waits at a time
+//              (testPlanned in progression.ts); one test waits at a time
 //   change: { plan } | { exercise: { id, changes } } | { setting: { key, value } }
 //   planned:   tests waiting and the coach's changes still running: [{ id, text, undo: { label, change } }]
 //   results:   what tests showed, newest first: [{ exerciseId, name, type, date, set, level, change, gap }]
@@ -49,12 +49,12 @@ export interface CoachTip {
   text: string;
   apply: { label: string; change: CoachChange };
 }
-export interface CoachPlanned {
+interface CoachPlanned {
   id: string;
   text: string;
   undo: { label: string; change: CoachChange };
 }
-export interface TestResult {
+interface TestResult {
   exerciseId: string;
   name: string;
   type: ExerciseType;

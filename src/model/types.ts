@@ -5,10 +5,10 @@
 import type { HandOver } from './partner.ts';
 
 export type ExerciseType = 'weight' | 'reps' | 'assisted' | 'time';
-export type MuscleId = string; // 'chest', 'lats', … (muscles.js)
+export type MuscleId = string; // 'chest', 'lats', … (muscles.ts)
 export type Muscles = Record<MuscleId, number>; // 1 = main, 0.5 = helping (missing = 0)
 
-// exercises.js
+// exercises.ts
 export interface Exercise {
   id: string;
   name: string;
@@ -20,7 +20,7 @@ export interface Exercise {
   repRangeUntil?: string | null; // …until then
 }
 
-// sets.js: numbers, or null when empty
+// sets.ts: numbers, or null when empty
 export interface SetValues {
   weight: number | null;
   reps: number | null;
@@ -35,7 +35,7 @@ export interface WorkoutSet extends SetValues {
   test?: boolean; // the coach's rep-out set
 }
 
-// progression.js: suggestNext()
+// progression.ts: suggestNext()
 export type SuggestionKind = 'up' | 'reps' | 'confirm' | 'hold' | 'down' | 'test';
 export interface Suggestion {
   kind: SuggestionKind;
@@ -45,21 +45,21 @@ export interface Suggestion {
   chosen?: 'same' | null; // "Same as last time" chosen instead (CoachLine)
 }
 
-// workouts.js recentSessions(): one exercise in one past workout
+// workouts.ts recentSessions(): one exercise in one past workout
 export interface Session {
   date: string;
   sets: WorkoutSet[];
 }
 
-// workouts.js
+// workouts.ts
 export interface Entry {
   id: string;
   exerciseId: string;
   sets: WorkoutSet[];
   suggestion?: Suggestion | null;
   note?: string;
-  extra?: boolean; // a healthy extra (extras.js)
-  superset?: string; // the same value on two entries next to each other (supersets.js)
+  extra?: boolean; // a healthy extra (extras.ts)
+  superset?: string; // the same value on two entries next to each other (supersets.ts)
   swappedFrom?: string;
   swapKept?: boolean;
 }
@@ -75,16 +75,16 @@ export interface Workout {
   name?: string;
   planId?: string;
   dayId?: string;
-  movesDone?: string[]; // warm-up and stretches ticked (warmup.js)
+  movesDone?: string[]; // warm-up and stretches ticked (warmup.ts)
   movesSkipped?: string[];
   touchedAt?: string; // last change while running
-  together?: Together; // shared live with a friend's phone (together.js)
-  partners?: Partner[]; // people logged on this phone too (partner.js)
-  turn?: Turn | null; // whose turn, when taking turns (partner.js)
+  together?: Together; // shared live with a friend's phone (together.ts)
+  partners?: Partner[]; // people logged on this phone too (partner.ts)
+  turn?: Turn | null; // whose turn, when taking turns (partner.ts)
   kind?: 'activity'; // an activity instead (Activity)
 }
 
-// activities.js: a run, a swim… kept with the workouts
+// activities.ts: a run, a swim… kept with the workouts
 export interface Activity extends Workout {
   kind: 'activity';
   activity: string;
@@ -95,7 +95,7 @@ export interface Activity extends Workout {
   heartRate: number | null;
 }
 
-// partner.js
+// partner.ts
 export interface Partner {
   id: string;
   name: string;
@@ -113,7 +113,7 @@ export interface Turn {
   at: string;
 }
 
-// together.js
+// together.ts
 export interface Together {
   friendId: string;
   messages?: Message[];
@@ -139,7 +139,7 @@ export interface Friend {
   shareProgress?: boolean;
 }
 
-// plans.js
+// plans.ts
 export interface PlanItem {
   exerciseId: string;
   sets: number;
@@ -159,17 +159,17 @@ export interface Plan {
   days: PlanDay[];
 }
 
-// progression.js
+// progression.ts
 export type RepRangeId = 'standard' | 'heavy' | 'light';
 export type ProgressionMode = 'double' | 'linear';
 
-// bodyWeight.js
+// bodyWeight.ts
 export interface BodyWeight {
   date: string; // 'YYYY-MM-DD'
   weight: number;
 }
 
-// settings.js: DEFAULT_SETTINGS explains each
+// settings.ts: DEFAULT_SETTINGS explains each
 export interface Settings {
   trackRpe: boolean;
   weightStep: 'auto' | number;
@@ -207,7 +207,7 @@ export interface Settings {
 }
 export type SettingKey = keyof Settings;
 
-// together.js progressStats(): what a friend sees of your training
+// together.ts progressStats(): what a friend sees of your training
 export interface ProgressStats {
   v: 1;
   week: { days: number; goal: number };
@@ -222,7 +222,7 @@ export interface ProgressStats {
   body?: Settings['body'];
 }
 
-// Everything in the database (db.js), and in a backup (backup.js).
+// Everything in the database (db.ts), and in a backup (backup.ts).
 // A setting as the database and backups store it.
 export interface SettingRow {
   key: string;
@@ -236,7 +236,7 @@ export interface AppData {
   settings: Settings;
 }
 
-// photos.js
+// photos.ts
 export interface PhotoAdjust {
   tilt?: number;
   light?: number;

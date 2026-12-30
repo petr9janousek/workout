@@ -1,4 +1,4 @@
-// Tests for workouts.js: finishing a workout, totals and history.
+// Tests for workouts.ts: finishing a workout, totals and history.
 
 import { describe, it, expect } from 'vitest';
 import { finishWorkout, workoutTotals, recentSessions, exerciseHistory, countWorkoutsWith, previousLike, finishedWorkouts, lastNoteOf, notesOf, lastActivity, isForgotten } from './workouts.ts';

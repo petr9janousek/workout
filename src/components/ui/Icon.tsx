@@ -59,5 +59,5 @@ export default function Icon({ name, paths, size = 22 }: { name?: string; paths?
   );
 }
 
-// The icon for an activity type (activities.js), e.g. <SportIcon type="run" />.
+// The icon for an activity type (activities.ts), e.g. <SportIcon type="run" />.
 export const SportIcon = ({ type, size = 22 }: { type: string; size?: number }) => <Icon paths={SPORT_ICONS[type] || SPORT_ICONS.other} size={size} />;

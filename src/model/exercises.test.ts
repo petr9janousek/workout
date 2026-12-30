@@ -1,4 +1,4 @@
-// Tests for finding exercises by name (exercises.js).
+// Tests for finding exercises by name (exercises.ts).
 import { describe, it, expect } from 'vitest';
 import { createExercise, exercisesByName, typeTag } from './exercises.ts';
 

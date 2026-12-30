@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { changed, handleRoom, LIMITS, presence, welcome } from './room.js';
+import { changed, handleRoom, LIMITS, presence, welcome } from './room.ts';
 
 // Durable Object storage, as far as the room uses it.
 function memory() {
-  const map = new Map();
+  const map = new Map<string, unknown>();
   return {
-    async get(k) { return map.get(k); },
-    async put(k, v) { map.set(k, v); },
-    async delete(k) { map.delete(k); },
-    async list({ prefix }) { return new Map([...map].filter(([k]) => k.startsWith(prefix))); },
+    async get<T>(k: string) { return map.get(k) as T; },
+    async put(k: string, v: unknown) { map.set(k, v); },
+    async delete(k: string) { map.delete(k); },
+    async list<T>({ prefix }: { prefix: string }) { return new Map([...map].filter(([k]) => k.startsWith(prefix))) as Map<string, T>; },
   };
 }
 

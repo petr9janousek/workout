@@ -12,16 +12,16 @@ import Icon from '../ui/Icon.tsx';
 import type { Workout } from '../../model/types.ts';
 
 // After a ticked set: a small card above the tab bar with the rest left,
-// on every screen while the workout runs (it lives in App.jsx). It drains;
+// on every screen while the workout runs (it lives in App.tsx). It drains;
 // when it's empty the card says "Ready" and fades away. Tap it to hide it;
 // −30 s / +30 s change only this rest.
 // The rest is timed from your most recently ticked set (not a training
 // partner's), against the rest for that exercise (big lifts rest longer, see
-// restTarget in settings.js). While the keyboard is open, the card sits just
+// restTarget in settings.ts). While the keyboard is open, the card sits just
 // above it, so it stays in view while you type.
-// Taking turns with a training partner (workout.turn, see partner.js): the
+// Taking turns with a training partner (workout.turn, see partner.ts): the
 // card says whose turn it is ("Diana's turn", "Your turn") instead of a rest.
-// In a superset (supersets.js), after the first of the two there's no rest:
+// In a superset (supersets.ts), after the first of the two there's no rest:
 // the card says which one is now for a few seconds, then goes away.
 const READY_MS = 3000; // how long "Ready" stays before it fades away
 const NOW_MS = 5000; // how long "Now: …" stays in a superset

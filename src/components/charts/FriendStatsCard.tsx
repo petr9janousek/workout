@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import type { ProgressStats } from '../../model/types.ts';
 
 // On a friend's tab in Progress: their numbers next to yours, a column each
-// (theirs in their colour). stats: what their phone shares (together.js
+// (theirs in their colour). stats: what their phone shares (together.ts
 // progressStats), age: how long ago it was written (ms).
 const ROWS: [string, (s: ProgressStats) => ReactNode][] = [
   ['This week', (s) => `${s.week.days}/${s.week.goal}`],

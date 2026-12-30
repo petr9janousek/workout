@@ -1,5 +1,5 @@
 // A workout left running (forgotten after training) finishes by itself
-// (workouts.js isForgotten): two hours after anything last happened in it, it
+// (workouts.ts isForgotten): two hours after anything last happened in it, it
 // ends at that moment, as if Finish had been tapped then. Partners' workouts
 // on this phone go to the outbox; a linked friend's phone hears it's over.
 // Nothing ticked at all: it's discarded. Home then says what happened

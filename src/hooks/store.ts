@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 //   const dialog = createStore(null);
 //   dialog.get()   dialog.set(value)   dialog.set((old) => new)
 //   const value = dialog.use();   // in a component
-export interface Store<T> {
+interface Store<T> {
   get: () => T;
   set: (next: T | ((old: T) => T)) => void;
   use: () => T;

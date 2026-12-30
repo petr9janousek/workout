@@ -15,7 +15,7 @@ import { count } from '../../model/format.ts';
 import type { Move } from '../../model/warmup.ts';
 import type { Exercise } from '../../model/types.ts';
 
-// The walkthrough's last part (Tour.jsx).
+// The walkthrough's last part (Tour.tsx).
 const EXERCISES_TOUR = [
   { target: '.exercise-search', text: 'Find any exercise by name. A name that isn\u2019t here becomes a new exercise of your own.' },
   { target: '.filter-row', text: 'Or pick a muscle to see the exercises for it, the main ones first.' },
@@ -26,14 +26,14 @@ const EXERCISES_TOUR = [
 
 // Plans → Exercises (PlansHome): everything in the app, searchable and filterable by
 // muscle. Tap an exercise to see how to do it and your progress. A search
-// also offers the exercises the app knows that you don't have yet (catalog.js;
+// also offers the exercises the app knows that you don't have yet (catalog.ts;
 // one tap adds it and opens its how-to), and a new name can be created.
 export default function ExerciseLibrary() {
   const { exercises, workouts, actions } = useData();
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useRemembered<string | null>('library.muscle', null); // a muscle, 'moves' or null (all)
 
-  // "Warm-up & stretch" is a filter too: the moves of warmup.js, which are
+  // "Warm-up & stretch" is a filter too: the moves of warmup.ts, which are
   // ticked off in a workout, not logged. A search also finds them.
   const moving = muscle === 'moves';
   const q = query.trim().toLowerCase();

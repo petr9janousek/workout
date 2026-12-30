@@ -193,7 +193,7 @@ h3 { font-size: var(--fs-lg); margin: 0 0 0.5rem; }
 .title-tabs button[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
 .title-tabs .count-pill { font-family: var(--font-body); font-size: var(--fs-xs); }
 
-/* The app's yes/no question (Dialog.jsx): a card in the middle, the page dimmed */
+/* The app's yes/no question (Dialog.tsx): a card in the middle, the page dimmed */
 .dialog-backdrop {
   position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
   padding: 24px; background: rgb(0 0 0 / 0.6);
@@ -312,7 +312,7 @@ details[open] > summary::after { margin-bottom: 0; transform: rotate(45deg); }
 .habit-weeks .row-between { margin-bottom: 6px; }
 .card > .chips:last-child { margin-bottom: 0; }
 
-/* Walkthrough (Tour.jsx): the page dims around one lit thing, with a bubble */
+/* Walkthrough (Tour.tsx): the page dims around one lit thing, with a bubble */
 .tour { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 .tour-shield { position: fixed; pointer-events: auto; }
 .tour-hole.tap { animation: tour-pulse 1.4s ease-in-out infinite; }

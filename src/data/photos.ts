@@ -1,4 +1,4 @@
-// Progress photos on this phone (their own store in db.js). They're big, so
+// Progress photos on this phone (their own store in db.ts). They're big, so
 // they're kept apart: not loaded with the rest at start, not in the normal
 // backup (Settings → Backup has its own photos file), never sent anywhere.
 //

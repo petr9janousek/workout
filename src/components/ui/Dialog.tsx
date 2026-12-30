@@ -7,7 +7,7 @@ import { createStore } from '../../hooks/store.ts';
 // once without showing anything, so e.g. Finish workout did nothing.
 //   if (!(await ask('Delete this workout permanently?', { ok: 'Delete', danger: true }))) return;
 //   await tell('Finish or discard the workout in progress first.');
-// One at a time; <DialogHost /> (in App.jsx) shows it.
+// One at a time; <DialogHost /> (in App.tsx) shows it.
 
 interface Question {
   message: string;

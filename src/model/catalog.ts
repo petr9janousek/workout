@@ -1,4 +1,4 @@
-// The exercises the app knows: every one with a how-to (tips.js), named as
+// The exercises the app knows: every one with a how-to (tips.ts), named as
 // in the starter list, the ready-made plans and the healthy extras. A search
 // offers the ones you don't have yet, to add with one tap (ExercisePicker,
 // ExerciseLibrary).

@@ -8,7 +8,7 @@ import { trainingNow } from '../../model/together.ts';
 import { showPerson } from '../workout/shownPerson.ts';
 import type { Workout } from '../../model/types.ts';
 
-// Joining a linked friend's workout (together.js), from Join on Home:
+// Joining a linked friend's workout (together.ts), from Join on Home:
 // #/home/together/join/<friend id>. While the friend isn't training yet, it
 // waits (live), so it doesn't matter who taps first.
 // Joining starts your own workout: your plan's next day, the friend's

@@ -1,4 +1,4 @@
-// Tests for plans.js and planTemplates.js: going through a plan's days, starting
+// Tests for plans.ts and planTemplates.ts: going through a plan's days, starting
 // a plan day, and checking that every ready-made plan is sensible.
 
 import { describe, it, expect } from 'vitest';

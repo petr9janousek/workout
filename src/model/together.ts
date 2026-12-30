@@ -1,5 +1,5 @@
 // Training together on two phones. Each phone logs its own workout and
-// shares it with a linked friend through the relay (data/relay.js).
+// shares it with a linked friend through the relay (data/relay.ts).
 //
 // Linking, once: one phone shows a code
 //   { kind: 'link', v: 1, pair, key, name }
@@ -16,7 +16,7 @@
 // Progress numbers (progressStats), when you share them, go in a slot of
 // their own (slot + 'p'), written from Home when they change.
 //
-// What a phone writes to its slot (encrypted, see relay.js):
+// What a phone writes to its slot (encrypted, see relay.ts):
 //   { v: 2, name, training, messages }
 //   training: null, or the workout in progress while it's together with this
 //     friend, everything the friend's phone needs to draw it as one of its own
@@ -24,7 +24,7 @@
 //       { workout, exercises, past, settings }
 //       workout:   the workout itself (sets, suggestions, warm-up ticks…)
 //       exercises: the ones in it, with their ids ({ id, name, type, muscles… })
-//       past:      enough history for "last time" and records (partner.js)
+//       past:      enough history for "last time" and records (partner.ts)
 //       settings:  the ones the workout page uses (RPE, warm-up, stretching…)
 //   messages: what was sent to the friend in this workout, oldest first, so
 //          none is lost while their screen is off (up to MESSAGES_KEPT):
@@ -59,7 +59,7 @@ export interface SlotData {
   training: Training | null;
   messages: Message[];
 }
-export interface LinkCode {
+interface LinkCode {
   kind: 'link';
   v: 1;
   pair: string;
@@ -122,7 +122,7 @@ function sharedTraining({ workout, exercisesById, workouts, settings }: { workou
 // What to write to your slot. workout: the together workout, or null (then
 // only your name goes: slotData({ name })).
 // 30 messages: far more than a workout needs, and the slot stays well under
-// the relay's size limit (relay/src/room.js: about 7 kB with a workout, 30 long
+// the relay's size limit (relay/src/room.ts: about 7 kB with a workout, 30 long
 // messages add 6).
 export const MESSAGES_KEPT = 30;
 export const slotData = ({

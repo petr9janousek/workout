@@ -1,4 +1,4 @@
-// Tests for the coach (coach.js) and its hooks in the suggestions (progression.js).
+// Tests for the coach (coach.ts) and its hooks in the suggestions (progression.ts).
 // Each test describes a situation and what the coach should recommend.
 
 import { describe, it, expect } from 'vitest';

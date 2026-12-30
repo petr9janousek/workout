@@ -1,6 +1,6 @@
 // Sport icons for activities, from Tabler Icons (https://tabler.io/icons),
 // copied here so they work offline (pilates drawn here, in the same style).
-// Same 24×24 line style as Icon.jsx.
+// Same 24×24 line style as Icon.tsx.
 //
 // MIT License. Copyright (c) 2020-2026 Paweł Kuna
 // Permission is hereby granted, free of charge, to any person obtaining a copy
