@@ -1,6 +1,6 @@
 // Tests for the exercises the app knows (catalog.ts) and matching names.
 import { describe, it, expect } from 'vitest';
-import { KNOWN_EXERCISES, knownToAdd, isKnownName } from './catalog.ts';
+import { KNOWN_EXERCISES, allExercises, canDelete, exerciseById, hasName } from './catalog.ts';
 import { EXERCISE_NAMES, foundAs, mainName, nameKey } from './names.ts';
 import { createExercise, exercisesByName, guessType } from './exercises.ts';
 import { guessMuscles } from './muscles.ts';
@@ -87,19 +87,35 @@ describe('The exercises the app knows', () => {
     expect(KNOWN_EXERCISES).toContain('Pull-up');
   });
 
-  it('a search offers the ones you don’t have yet', () => {
-    expect(knownToAdd('curl', yours)).toContain('Barbell curl');
-    expect(knownToAdd('curl', yours)).not.toContain('Hammer curl'); // yours already
-    expect(knownToAdd('hammer curls', [])).toEqual(['Hammer curl']);
-    expect(knownToAdd('', yours)).toHaveLength(KNOWN_EXERCISES.length - 2);
-    expect(knownToAdd('raise', [], { muscle: 'calves' })).toEqual(['Calf raise', 'Leg press calf raise', 'Seated calf raise']);
-    expect(knownToAdd('press', [createExercise('OHP')])).not.toContain('Overhead press'); // yours, by another name
+  it('one list: yours, then the app’s you don’t have under any name', () => {
+    const all = allExercises([...yours, createExercise('OHP')]);
+    expect(all).toHaveLength(KNOWN_EXERCISES.length);
+    expect(all.slice(0, 2)).toEqual(yours);
+    expect(all.map((e) => e.name)).not.toContain('Overhead press');
+    expect(new Set(all.map((e) => e.id)).size).toBe(all.length);
   });
 
-  it('nothing to create when the name is yours or a known one', () => {
-    expect(isKnownName('hammer curls', yours)).toBe(true);
-    expect(isKnownName('Leg press', [])).toBe(true);
-    expect(isKnownName('Military press', [])).toBe(true);
-    expect(isKnownName('Zercher carry', yours)).toBe(false);
+  it('one of the app’s keeps its id when it becomes yours, also when renamed', () => {
+    const goblet = allExercises(yours).find((e) => e.name === 'Goblet squat')!;
+    expect(exerciseById(goblet.id, yours)).toEqual(goblet);
+    expect(allExercises([...yours, goblet]).filter((e) => e.name === 'Goblet squat')).toEqual([goblet]);
+    const renamed = { ...goblet, name: 'My squat' };
+    expect(exerciseById(goblet.id, [renamed])).toBe(renamed);
+    const again = allExercises([renamed]).find((e) => e.name === 'Goblet squat')!;
+    expect(again.id).not.toBe(goblet.id);
+  });
+
+  it('nothing to create when there’s one with that name', () => {
+    expect(hasName('hammer curls', allExercises(yours))).toBe(true);
+    expect(hasName('Military press', allExercises([]))).toBe(true);
+    expect(hasName('Zercher carry', allExercises(yours))).toBe(false);
+  });
+
+  it('only your own can be deleted, or one you have twice', () => {
+    const [own, one, two] = ['Zercher carry', 'Assisted pull-up', 'Assisted pull-ups'].map((n) => createExercise(n));
+    expect(canDelete(own, [own])).toBe(true);
+    expect(canDelete(one, [one])).toBe(false);
+    expect(canDelete(two, [one, two])).toBe(true);
+    expect(canDelete(allExercises([])[0], [])).toBe(false); // not stored
   });
 });

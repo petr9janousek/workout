@@ -1,14 +1,13 @@
-import { useState } from 'react';
-import type { ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import Icon from '../ui/Icon.tsx';
 import CreateExercise from './CreateExercise.tsx';
 import ExerciseLabel from './ExerciseLabel.tsx';
 import HowTo from './HowTo.tsx';
 import { useData } from '../../data/DataProvider.tsx';
-import { findExercises, typeOf, guessType } from '../../model/exercises.ts';
-import { knownToAdd, isKnownName } from '../../model/catalog.ts';
+import { findExercises, typeOf } from '../../model/exercises.ts';
+import { allExercises, hasName } from '../../model/catalog.ts';
 import { foundAs } from '../../model/names.ts';
-import { MUSCLES, musclesOf, muscleLabel, guessMuscles } from '../../model/muscles.ts';
+import { MUSCLES, musclesOf, muscleLabel } from '../../model/muscles.ts';
 import { recentSessions } from '../../model/workouts.ts';
 import { MOVES, doseOf } from '../../model/warmup.ts';
 import { count } from '../../model/format.ts';
@@ -16,14 +15,14 @@ import type { Move } from '../../model/warmup.ts';
 import type { Exercise } from '../../model/types.ts';
 
 // The list of exercises, used by Plans → Exercises (ExerciseLibrary) and by
-// Add exercise / Swap (ExercisePicker): a search, a filter by muscle, your
-// exercises, then the ones the app knows (catalog.ts) and you don't have yet
-// (one tap adds it, ⓘ shows the how-to first), and Create for a new name.
+// Add exercise / Swap (ExercisePicker): a search, a filter by muscle, every
+// exercise (yours and the app's are one list, see catalog.ts), and Create
+// for a new name.
 // muscle, onMuscle: the chosen filter: a muscle, 'moves' or null (all).
-// onPick(exercise): a row was tapped.
+// onPick(exercise): a row was tapped. It may not be stored as yours yet.
 // onOpenMove(id): also list the warm-up moves and stretches, opened with this.
-// onClose: a close button next to the search, and an ⓘ on your exercises too
-//   (without it, a tap opens the exercise's page anyway).
+// onClose: a close button next to the search, and an ⓘ on each row that
+//   opens the how-to under it (a tap picks the exercise, so you can look first).
 // suggestions + suggestionsTitle: shown first (e.g. alternatives when swapping).
 export default function ExerciseFinder({
   muscle,
@@ -44,7 +43,8 @@ export default function ExerciseFinder({
   suggestionsTitle?: string;
   placeholder?: string;
 }) {
-  const { exercises, workouts, actions } = useData();
+  const { exercises, workouts } = useData();
+  const all = useMemo(() => allExercises(exercises), [exercises]);
   const [query, setQuery] = useState('');
   const [explained, setExplained] = useState<string | null>(null); // the row whose how-to is open
 
@@ -52,10 +52,9 @@ export default function ExerciseFinder({
   // ticked off in a workout, not logged. A search also finds them.
   const moving = muscle === 'moves';
   const q = query.trim().toLowerCase();
-  const list = moving ? [] : findExercises(exercises, { query, muscle, musclesOf });
+  const list = moving ? [] : findExercises(all, { query, muscle, musclesOf });
   const moves = onOpenMove && (moving || (q && !muscle)) ? MOVES.filter((m) => m.name.toLowerCase().includes(q)) : [];
-  const known = moving ? [] : knownToAdd(query, exercises, { muscle });
-  const exists = isKnownName(query, exercises) || (onOpenMove && MOVES.some((m) => m.name.toLowerCase() === q));
+  const exists = hasName(query, all) || (onOpenMove && MOVES.some((m) => m.name.toLowerCase() === q));
   const suggesting = !q && !muscle && suggestions.length > 0;
   const filters: { id: string | null; label: string }[] = [{ id: null, label: 'All' }, ...(onOpenMove ? [{ id: 'moves', label: 'Warm-up & stretch' }] : []), ...MUSCLES];
 
@@ -65,45 +64,26 @@ export default function ExerciseFinder({
     return found === name ? null : found;
   };
 
-  // One row: what a tap does, and an ⓘ that opens the how-to under it.
-  const row = (key: string, name: string, onTap: () => void, label: ReactNode, withInfo: boolean) => {
+  const row = (e: Exercise, group = '') => {
+    const sessions = recentSessions(workouts, e.id, null, 999).length;
+    const key = group + e.id;
     const open = explained === key;
     return (
       <li key={key}>
         <div className={open ? 'finder-row open' : 'finder-row'}>
-          <button className="finder-item" onClick={onTap}>
-            {label}
+          <button className="finder-item" onClick={() => onPick(e)}>
+            <ExerciseLabel name={e.name} muscles={musclesOf(e)} type={typeOf(e)} alsoCalled={alsoCalled(e.name)} meta={sessions > 0 && <span className="muted small">{sessions}×</span>} />
+            {!onClose && <Icon name="chevron" size={16} />}
           </button>
-          {withInfo && (
-            <button className="icon-btn subtle small" onClick={() => setExplained(open ? null : key)} aria-expanded={open} aria-label={`How to do ${name}`}>
+          {onClose && (
+            <button className="icon-btn subtle small" onClick={() => setExplained(open ? null : key)} aria-expanded={open} aria-label={`How to do ${e.name}`}>
               <Icon name="info" size={18} />
             </button>
           )}
         </div>
-        {open && <HowTo exercise={{ name }} />}
+        {open && <HowTo exercise={e} />}
       </li>
     );
-  };
-
-  const yourRow = (e: Exercise, group = '') => {
-    const sessions = recentSessions(workouts, e.id, null, 999).length;
-    const label = (
-      <>
-        <ExerciseLabel name={e.name} muscles={musclesOf(e)} type={typeOf(e)} alsoCalled={alsoCalled(e.name)} meta={sessions > 0 && <span className="muted small">{sessions}×</span>} />
-        {!onClose && <Icon name="chevron" size={16} />}
-      </>
-    );
-    return row(group + e.id, e.name, () => onPick(e), label, Boolean(onClose));
-  };
-
-  const knownRow = (name: string) => {
-    const label = (
-      <>
-        <ExerciseLabel name={name} muscles={guessMuscles(name)} type={guessType(name)} alsoCalled={alsoCalled(name)} />
-        <Icon name="plus" size={16} />
-      </>
-    );
-    return row(name, name, () => onPick(actions.addExercise(name, guessType(name))), label, true);
   };
 
   return (
@@ -137,7 +117,7 @@ export default function ExerciseFinder({
         {suggesting && (
           <>
             <h3 className="subhead">{suggestionsTitle}</h3>
-            <ul className="finder-list">{suggestions.map((e) => yourRow(e, 'suggested-'))}</ul>
+            <ul className="finder-list">{suggestions.map((e) => row(e, 'suggested-'))}</ul>
             <h3 className="subhead">All exercises</h3>
           </>
         )}
@@ -152,14 +132,8 @@ export default function ExerciseFinder({
             </p>
           )
         )}
-        <ul className="finder-list">{list.map((e) => yourRow(e))}</ul>
+        <ul className="finder-list">{list.map((e) => row(e))}</ul>
 
-        {known.length > 0 && (
-          <section className="move-group">
-            <h3 className="subhead">{q ? 'Add from the app' : `More from the app (${known.length}), tap to add`}</h3>
-            <ul className="finder-list">{known.map(knownRow)}</ul>
-          </section>
-        )}
         {q && !exists && <CreateExercise name={query} onCreated={onPick} />}
         {onOpenMove && moves.length > 0 && <MoveList moves={moves} titled={!moving} onOpen={onOpenMove} />}
       </div>

@@ -11,7 +11,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import * as db from './db.ts';
 import { migrate, needsMigration } from './migrations.ts';
-import { createExercise, exercisesByName, indexById, starterExercises } from '../model/exercises.ts';
+import { exerciseById } from '../model/catalog.ts';
+import { exercisesByName, indexById, starterExercises } from '../model/exercises.ts';
 import { activeWorkout } from '../model/workouts.ts';
 import { planWorkout } from '../model/progression.ts';
 import { createPlan, createDay, planFromTemplate, startPlanDay } from '../model/plans.ts';
@@ -27,7 +28,7 @@ import type { PlanTemplate } from '../model/planTemplates.ts';
 import type { FilePlan } from '../model/planFile.ts';
 import type { HandOver } from '../model/partner.ts';
 import type { Training } from '../model/together.ts';
-import type { AppData, Exercise, ExercisesById, ExerciseType, Plan, PlanDay, SettingKey, Settings, Workout } from '../model/types.ts';
+import type { AppData, Exercise, ExercisesById, Plan, PlanDay, SettingKey, Settings, Workout } from '../model/types.ts';
 
 export type Actions = ReturnType<typeof makeActions>;
 // What useData() gives.
@@ -152,10 +153,10 @@ function makeActions(show: (data: AppData) => void, setSaveError: Dispatch<SetSt
       actions.saveWorkout(workout);
       return workout;
     },
-    addExercise(name: string, type?: ExerciseType) {
-      const exercise = createExercise(name, type);
-      setState((s) => ({ ...s, exercises: [...s.exercises, exercise] }));
-      save(db.put('exercises', exercise));
+    // An exercise you're going to use: a new one, or one of the app's that
+    // isn't stored as yours yet (catalog.ts). Returns it.
+    keepExercise(exercise: Exercise) {
+      if (!get().exercises.some((e) => e.id === exercise.id)) addExercises([exercise]);
       return exercise;
     },
     // Start the given day of a plan as today's workout.
@@ -177,8 +178,9 @@ function makeActions(show: (data: AppData) => void, setSaveError: Dispatch<SetSt
       return workout;
     },
     // changes: any of { name, type, muscles }. muscles: undefined = back to automatic.
+    // One of the app's (catalog.ts) becomes yours with this.
     updateExercise(id: string, changes: Partial<Exercise>) {
-      const exercise = { ...get().exercises.find((e) => e.id === id)!, ...changes };
+      const exercise = { ...exerciseById(id, get().exercises)!, ...changes };
       if (exercise.muscles === undefined) delete exercise.muscles;
       setState((s) => ({ ...s, exercises: upsert(s.exercises, exercise) }));
       save(db.put('exercises', exercise));

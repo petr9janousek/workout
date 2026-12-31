@@ -1,6 +1,6 @@
 import Icon from '../ui/Icon.tsx';
 import { useData } from '../../data/DataProvider.tsx';
-import { EXERCISE_TYPES, guessType } from '../../model/exercises.ts';
+import { EXERCISE_TYPES, createExercise, guessType } from '../../model/exercises.ts';
 
 // "Create “Wall sit” as: [Weight × reps] [Bodyweight reps] …"
 // Shown when a search finds no exercise with that name. The guessed type is
@@ -18,7 +18,7 @@ export default function CreateExercise({ name, onCreated }: { name: string; onCr
       </span>
       <div className="chips">
         {EXERCISE_TYPES.map((t) => (
-          <button key={t.id} className={t.id === guessed ? 'chip active' : 'chip'} onClick={() => onCreated(actions.addExercise(name, t.id))}>
+          <button key={t.id} className={t.id === guessed ? 'chip active' : 'chip'} onClick={() => onCreated(actions.keepExercise(createExercise(name, t.id)))}>
             {t.label}
           </button>
         ))}

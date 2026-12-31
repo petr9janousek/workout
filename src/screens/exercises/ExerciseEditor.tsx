@@ -5,6 +5,7 @@ import ChipGroup from '../../components/ui/ChipGroup.tsx';
 import MusclePicker from '../../components/charts/MusclePicker.tsx';
 import { useData } from '../../data/DataProvider.tsx';
 import { back, openTab } from '../../hooks/useRoute.ts';
+import { canDelete, exerciseById } from '../../model/catalog.ts';
 import { EXERCISE_TYPES, typeOf } from '../../model/exercises.ts';
 import { musclesOf } from '../../model/muscles.ts';
 import { countWorkoutsWith, recentSessions } from '../../model/workouts.ts';
@@ -22,13 +23,14 @@ const OWN_STEPS: (number | null)[] = [null, 1, 1.25, 2, 2.5, 5];
 const editable = (e: Exercise) => ({ name: e.name, type: typeOf(e), weightStep: e.weightStep ?? null, muscles: e.muscles });
 
 // Changing one exercise: name, type, weight jump, the muscles it works (tap
-// the body), and deleting it. Changes are a draft until you tap Save, so
+// the body), and deleting it (only one of your own: the app's always stay in
+// the list). Changes are a draft until you tap Save, so
 // nothing changes by accident. base: the exercise page's address.
 type Draft = ReturnType<typeof editable>;
 
 export default function ExerciseEditor({ exerciseId, base }: { exerciseId: string; base: string[] }) {
-  const { exercisesById, workouts, plans, settings, actions } = useData();
-  const found = exercisesById.get(exerciseId);
+  const { exercises, workouts, plans, settings, actions } = useData();
+  const found = exerciseById(exerciseId, exercises);
   const [current, setDraft] = useState(() => (found ? editable(found) : null));
 
   if (!found || !current) {
@@ -111,9 +113,11 @@ export default function ExerciseEditor({ exerciseId, base }: { exerciseId: strin
         )}
       </section>
 
-      <div className="actions">
-        <button className="btn btn-danger-ghost btn-wide" onClick={remove}>Delete exercise</button>
-      </div>
+      {canDelete(exercise, exercises) && (
+        <div className="actions">
+          <button className="btn btn-danger-ghost btn-wide" onClick={remove}>Delete exercise</button>
+        </div>
+      )}
 
       {changed && (
         <div className="save-bar">

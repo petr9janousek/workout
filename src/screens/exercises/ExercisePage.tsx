@@ -9,6 +9,7 @@ import ExerciseProgress, { bestLine } from './ExerciseProgress.tsx';
 import ExerciseEditor from './ExerciseEditor.tsx';
 import { useData } from '../../data/DataProvider.tsx';
 import { go } from '../../hooks/useRoute.ts';
+import { exerciseById } from '../../model/catalog.ts';
 import { EXERCISE_TYPES, typeOf } from '../../model/exercises.ts';
 import { musclesOf, musclesByRole } from '../../model/muscles.ts';
 import { exerciseHistory, notesOf } from '../../model/workouts.ts';
@@ -29,11 +30,11 @@ import type { Exercise } from '../../model/types.ts';
 // prefix: the tab's address before the id, e.g. ['progress', 'exercise'].
 // path: [id, …] where the rest is 'how' / 'progress' / 'edit' steps.
 export default function ExercisePage({ prefix, path, start, backLabel }: { prefix: [Tab, ...string[]]; path: string[]; start: 'how' | 'progress'; backLabel: string }) {
-  const { exercisesById } = useData();
+  const { exercises } = useData();
   const [id, ...rest] = path;
   const here = [...prefix, ...path];
   const last = rest.at(-1);
-  const exercise = exercisesById.get(id);
+  const exercise = exerciseById(id, exercises);
 
   if (last === 'edit') return <ExerciseEditor exerciseId={id} base={here.slice(0, -1)} />;
   if (!exercise) {
