@@ -20,6 +20,7 @@ export default function BodyFigure({
   label,
   body,
   back = true,
+  closeUp,
 }: {
   levelOf: (muscle: MuscleId) => number;
   onTap?: (muscle: MuscleId) => void;
@@ -28,6 +29,7 @@ export default function BodyFigure({
   label: string;
   body?: Settings['body'];
   back?: boolean;
+  closeUp?: { side: 'front' | 'back'; half: 'upper' | 'lower' };
 }) {
   const { settings } = useData();
   const shapes = figureFor(body ?? settings.body);
@@ -63,9 +65,17 @@ export default function BodyFigure({
       {half(parts, lines, false)}
       {half(parts, lines, true)}
       {hair(hairOver)}
-      {captions && <text x="60" y="216" className="body-caption" textAnchor="middle">{caption}</text>}
+      {captions && caption && <text x="60" y="216" className="body-caption" textAnchor="middle">{caption}</text>}
     </g>
   );
+
+  if (closeUp) {
+    return (
+      <svg viewBox={`10 ${closeUp.half === 'upper' ? 1 : 96} 100 100`}>
+        {closeUp.side === 'front' ? figure(shapes.front, shapes.frontLines, 0, '', shapes.hairFront, null) : figure(shapes.back, shapes.backLines, 0, '', null, shapes.hairBack)}
+      </svg>
+    );
+  }
 
   return (
     <svg viewBox={`0 0 ${back ? 250 : 120} ${captions ? 220 : 208}`} role="img" aria-label={label}>

@@ -59,13 +59,14 @@ export const starterExercises = () => STARTER_EXERCISES.map((name, i) => createE
 // A name for comparing, whatever the capitalisation, hyphens, spaces or
 // plurals: "Hammer curls", "hammer-curl" and "Hammer Curl" are all
 // "hammercurl" (for how-tos and search; "press" stays "press").
-export const nameKey = (name: string | null | undefined = '') =>
-  String(name)
+// Letters of any alphabet count.
+export const nameWords = (name: string | null | undefined) =>
+  String(name ?? '')
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
-    .map((w) => (w.length > 2 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
-    .join('');
+    .map((w) => (w.length > 2 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+export const nameKey = (name: string | null | undefined) => nameWords(name).join('');
 
 // Does a name match what's typed in a search? Part of it, either as typed or
 // compared as above ("curls" finds "Dumbbell curl").
@@ -77,20 +78,27 @@ export const nameMatches = (name: string, query: string) => {
 // A fast lookup by id: byId.get(id) → exercise. Build it once, use it everywhere.
 export const indexById = <T extends { id: string }>(items: T[]) => new Map(items.map((e) => [e.id, e]));
 
-// Your exercises by name, any capitalisation, for exercises that come from
+// Your exercises by name (exactly, else compared by nameKey, so "Pull-ups"
+// doesn't become a second "Pull-up"), for exercises that come from
 // elsewhere (a plan file, a partner's or friend's workout, sample data):
 //   find(name) → yours, or undefined
 //   findOrCreate({ name, type, muscles }) → yours, or a new one (type guessed
 //     when not given), which is then also in `created`
 export function exercisesByName(exercises: Exercise[]) {
-  const byName = new Map(exercises.map((e) => [e.name.toLowerCase(), e]));
+  const byName = new Map<string, Exercise>();
+  const byKey = new Map<string, Exercise>();
   const created: Exercise[] = [];
-  const find = (name: string | null | undefined) => byName.get(String(name ?? '').toLowerCase());
+  function remember(exercise: Exercise) {
+    byName.set(exercise.name.toLowerCase(), exercise);
+    byKey.set(nameKey(exercise.name), exercise);
+  }
+  exercises.forEach(remember);
+  const find = (name: string | null | undefined) => byName.get(String(name ?? '').toLowerCase()) ?? byKey.get(nameKey(name));
   function findOrCreate({ name, type, muscles }: { name: string; type?: ExerciseType; muscles?: Muscles }) {
     let exercise = find(name);
     if (!exercise) {
       exercise = { ...createExercise(name, type), ...(muscles ? { muscles } : {}) };
-      byName.set(exercise.name.toLowerCase(), exercise);
+      remember(exercise);
       created.push(exercise);
     }
     return exercise;

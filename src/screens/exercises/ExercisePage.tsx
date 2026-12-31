@@ -2,6 +2,7 @@ import { useState } from 'react';
 import BackButton from '../../components/ui/BackButton.tsx';
 import BodyMap from '../../components/charts/BodyMap.tsx';
 import Icon from '../../components/ui/Icon.tsx';
+import HowTo from '../../components/workout/HowTo.tsx';
 import LinkCard from '../../components/ui/LinkCard.tsx';
 import NotFound from '../../components/ui/NotFound.tsx';
 import ExerciseProgress, { bestLine } from './ExerciseProgress.tsx';
@@ -12,7 +13,6 @@ import { EXERCISE_TYPES, typeOf } from '../../model/exercises.ts';
 import { musclesOf, musclesByRole } from '../../model/muscles.ts';
 import { exerciseHistory, notesOf } from '../../model/workouts.ts';
 import { plansUsing } from '../../model/plans.ts';
-import { tipsFor, videoSearchUrl } from '../../model/tips.ts';
 import { formatDate, count } from '../../model/format.ts';
 import type { ReactNode } from 'react';
 import type { Tab } from '../../hooks/useRoute.ts';
@@ -126,34 +126,6 @@ function ProgressPage({ exercise, back, onHowTo }: { exercise: Exercise; back: R
 
       <LinkCard title="How to do it" sub="Tips, muscles and your notes" onClick={onHowTo} />
     </div>
-  );
-}
-
-// Three cues and the most common mistake, plus a video search.
-// tips: { cues, avoid }; by default the exercise's own (tips.ts).
-export function HowTo({ exercise, tips = tipsFor(exercise) }: { exercise: { name: string }; tips?: { cues: string[]; avoid: string } | null }) {
-  return (
-    <section className="card how-to">
-      <h3>How to do it</h3>
-      {tips ? (
-        <>
-          <ol className="how-to-cues">
-            {tips.cues.map((cue) => (
-              <li key={cue}>{cue}</li>
-            ))}
-          </ol>
-          <p className="how-to-avoid">
-            <strong>Avoid:</strong> {tips.avoid.charAt(0).toLowerCase() + tips.avoid.slice(1)}
-          </p>
-        </>
-      ) : (
-        <p className="muted small">No tips for exercises you added yourself. Your notes below show up during workouts.</p>
-      )}
-      <a className="video-link" href={videoSearchUrl(exercise)} target="_blank" rel="noreferrer">
-        <Icon name="play" size={18} /> Watch how it's done
-        <span className="muted small"> (YouTube)</span>
-      </a>
-    </section>
   );
 }
 

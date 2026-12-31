@@ -1,7 +1,7 @@
 import BackButton from '../../components/ui/BackButton.tsx';
 import BodyMap from '../../components/charts/BodyMap.tsx';
 import NotFound from '../../components/ui/NotFound.tsx';
-import { HowTo } from './ExercisePage.tsx';
+import HowTo from '../../components/workout/HowTo.tsx';
 import { useData } from '../../data/DataProvider.tsx';
 import { moveById, doseOf } from '../../model/warmup.ts';
 import { muscleLabel } from '../../model/muscles.ts';

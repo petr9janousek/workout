@@ -1,6 +1,6 @@
 // Tests for finding exercises by name (exercises.ts).
 import { describe, it, expect } from 'vitest';
-import { createExercise, exercisesByName, typeTag } from './exercises.ts';
+import { createExercise, exercisesByName, nameKey, typeTag } from './exercises.ts';
 
 describe('exercisesByName', () => {
   const squat = createExercise('Squat', 'weight');
@@ -10,6 +10,18 @@ describe('exercisesByName', () => {
     expect(names.find('sQuAt')).toBe(squat);
     expect(names.find('Lunge')).toBeUndefined();
     expect(names.find(undefined)).toBeUndefined();
+  });
+
+  it('takes a plural or a hyphen as the same exercise, the exact name first', () => {
+    const [one, many] = [createExercise('Assisted pull-up'), createExercise('Assisted pull-ups')];
+    expect(exercisesByName([one]).findOrCreate({ name: 'assisted pull ups' })).toBe(one);
+    expect(exercisesByName([one, many]).find('Assisted pull-up')).toBe(one);
+    expect(exercisesByName([one, many]).find('Assisted pull-ups')).toBe(many);
+  });
+
+  it('keeps names in other alphabets apart', () => {
+    expect(nameKey('Присед')).not.toBe(nameKey('Жим лёжа'));
+    expect(nameKey('Dřep')).toBe('dřep');
   });
 
   it('creates a missing one once (with its type and muscles) and lists it', () => {
