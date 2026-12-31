@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import Icon from '../ui/Icon.tsx';
 import CreateExercise from './CreateExercise.tsx';
 import ExerciseLabel from './ExerciseLabel.tsx';
@@ -6,6 +7,7 @@ import HowTo from './HowTo.tsx';
 import { useData } from '../../data/DataProvider.tsx';
 import { findExercises, typeOf, guessType } from '../../model/exercises.ts';
 import { knownToAdd, isKnownName } from '../../model/catalog.ts';
+import { foundAs } from '../../model/names.ts';
 import { MUSCLES, musclesOf, muscleLabel, guessMuscles } from '../../model/muscles.ts';
 import { recentSessions } from '../../model/workouts.ts';
 import { MOVES, doseOf } from '../../model/warmup.ts';
@@ -15,13 +17,13 @@ import type { Exercise } from '../../model/types.ts';
 
 // The list of exercises, used by Plans → Exercises (ExerciseLibrary) and by
 // Add exercise / Swap (ExercisePicker): a search, a filter by muscle, your
-// exercises, then the ones the app knows (catalog.ts) that a search found
-// and you don't have yet (one tap adds it), and Create for a new name.
+// exercises, then the ones the app knows (catalog.ts) and you don't have yet
+// (one tap adds it, ⓘ shows the how-to first), and Create for a new name.
 // muscle, onMuscle: the chosen filter: a muscle, 'moves' or null (all).
 // onPick(exercise): a row was tapped.
 // onOpenMove(id): also list the warm-up moves and stretches, opened with this.
-// onClose: a close button next to the search, and an ⓘ on each row that
-//   opens the how-to under it (so you can look before you pick).
+// onClose: a close button next to the search, and an ⓘ on your exercises too
+//   (without it, a tap opens the exercise's page anyway).
 // suggestions + suggestionsTitle: shown first (e.g. alternatives when swapping).
 export default function ExerciseFinder({
   muscle,
@@ -57,26 +59,51 @@ export default function ExerciseFinder({
   const suggesting = !q && !muscle && suggestions.length > 0;
   const filters: { id: string | null; label: string }[] = [{ id: null, label: 'All' }, ...(onOpenMove ? [{ id: 'moves', label: 'Warm-up & stretch' }] : []), ...MUSCLES];
 
-  const row = (e: Exercise, group = '') => {
-    const sessions = recentSessions(workouts, e.id, null, 999).length;
-    const key = group + e.id;
+  // The other name a search found it by, if not its own.
+  const alsoCalled = (name: string) => {
+    const found = foundAs(name, query);
+    return found === name ? null : found;
+  };
+
+  // One row: what a tap does, and an ⓘ that opens the how-to under it.
+  const row = (key: string, name: string, onTap: () => void, label: ReactNode, withInfo: boolean) => {
     const open = explained === key;
     return (
       <li key={key}>
         <div className={open ? 'finder-row open' : 'finder-row'}>
-          <button className="finder-item" onClick={() => onPick(e)}>
-            <ExerciseLabel name={e.name} muscles={musclesOf(e)} type={typeOf(e)} meta={sessions > 0 && <span className="muted small">{sessions}×</span>} />
-            {!onClose && <Icon name="chevron" size={16} />}
+          <button className="finder-item" onClick={onTap}>
+            {label}
           </button>
-          {onClose && (
-            <button className="icon-btn subtle small" onClick={() => setExplained(open ? null : key)} aria-expanded={open} aria-label={`How to do ${e.name}`}>
+          {withInfo && (
+            <button className="icon-btn subtle small" onClick={() => setExplained(open ? null : key)} aria-expanded={open} aria-label={`How to do ${name}`}>
               <Icon name="info" size={18} />
             </button>
           )}
         </div>
-        {open && <HowTo exercise={e} />}
+        {open && <HowTo exercise={{ name }} />}
       </li>
     );
+  };
+
+  const yourRow = (e: Exercise, group = '') => {
+    const sessions = recentSessions(workouts, e.id, null, 999).length;
+    const label = (
+      <>
+        <ExerciseLabel name={e.name} muscles={musclesOf(e)} type={typeOf(e)} alsoCalled={alsoCalled(e.name)} meta={sessions > 0 && <span className="muted small">{sessions}×</span>} />
+        {!onClose && <Icon name="chevron" size={16} />}
+      </>
+    );
+    return row(group + e.id, e.name, () => onPick(e), label, Boolean(onClose));
+  };
+
+  const knownRow = (name: string) => {
+    const label = (
+      <>
+        <ExerciseLabel name={name} muscles={guessMuscles(name)} type={guessType(name)} alsoCalled={alsoCalled(name)} />
+        <Icon name="plus" size={16} />
+      </>
+    );
+    return row(name, name, () => onPick(actions.addExercise(name, guessType(name))), label, true);
   };
 
   return (
@@ -110,7 +137,7 @@ export default function ExerciseFinder({
         {suggesting && (
           <>
             <h3 className="subhead">{suggestionsTitle}</h3>
-            <ul className="finder-list">{suggestions.map((e) => row(e, 'suggested-'))}</ul>
+            <ul className="finder-list">{suggestions.map((e) => yourRow(e, 'suggested-'))}</ul>
             <h3 className="subhead">All exercises</h3>
           </>
         )}
@@ -125,21 +152,12 @@ export default function ExerciseFinder({
             </p>
           )
         )}
-        <ul className="finder-list">{list.map((e) => row(e))}</ul>
+        <ul className="finder-list">{list.map((e) => yourRow(e))}</ul>
 
         {known.length > 0 && (
           <section className="move-group">
-            <h3 className="subhead">Add from the app, with how-to</h3>
-            <ul className="finder-list">
-              {known.map((name) => (
-                <li key={name}>
-                  <button className="finder-item" onClick={() => onPick(actions.addExercise(name, guessType(name)))}>
-                    <ExerciseLabel name={name} muscles={guessMuscles(name)} type={guessType(name)} />
-                    <Icon name="plus" size={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <h3 className="subhead">{q ? 'Add from the app' : `More from the app (${known.length}), tap to add`}</h3>
+            <ul className="finder-list">{known.map(knownRow)}</ul>
           </section>
         )}
         {q && !exists && <CreateExercise name={query} onCreated={onPick} />}

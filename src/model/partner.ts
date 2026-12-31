@@ -20,6 +20,7 @@ import { newSet, shown, val, estimated1RM, emptySets } from './sets.ts';
 import { createWorkout, createEntry, finishWorkout, recentSessions } from './workouts.ts';
 import { startPlanDay } from './plans.ts';
 import { createExercise, exercisesByName, typeOf } from './exercises.ts';
+import { nameKey } from './names.ts';
 import { DEFAULT_SETTINGS } from './settings.ts';
 import { otherWayRound, partnerOf } from './supersets.ts';
 
@@ -243,8 +244,8 @@ export function joinYourWorkout(name: string, workout: Workout, now?: string): P
 // What the partner can pick from: her own exercises first, then yours that
 // she doesn't have.
 export function partnerLibrary(partner: Partner, yourExercises: Exercise[]) {
-  const names = new Set(partner.exercises.map((e) => e.name.toLowerCase()));
-  return [...partner.exercises, ...yourExercises.filter((e) => !names.has(e.name.toLowerCase()))];
+  const names = new Set(partner.exercises.map((e) => nameKey(e.name)));
+  return [...partner.exercises, ...yourExercises.filter((e) => !names.has(nameKey(e.name)))];
 }
 
 // Your side, after: her finished workout, ready to hand over, or null if she

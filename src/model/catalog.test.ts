@@ -1,22 +1,75 @@
 // Tests for the exercises the app knows (catalog.ts) and matching names.
 import { describe, it, expect } from 'vitest';
 import { KNOWN_EXERCISES, knownToAdd, isKnownName } from './catalog.ts';
-import { nameKey, nameMatches, createExercise } from './exercises.ts';
+import { EXERCISE_NAMES, foundAs, mainName, nameKey } from './names.ts';
+import { createExercise, exercisesByName, guessType } from './exercises.ts';
+import { guessMuscles } from './muscles.ts';
 import { tipsFor, TIP_NAMES } from './tips.ts';
 
-describe('Names, whatever the capitalisation, hyphens or plural', () => {
-  it('nameKey', () => {
-    expect(nameKey('Hammer curls')).toBe(nameKey('hammer curl'));
-    expect(nameKey('Push-ups')).toBe(nameKey('push up'));
-    expect(nameKey('Pullups')).toBe(nameKey('Pull-up'));
-    expect(nameKey('Bench press')).toBe('benchpress'); // "press" stays
-    expect(nameKey('Squat')).not.toBe(nameKey('Squat press'));
+const same = (a: string, b: string) => nameKey(a) === nameKey(b);
+
+describe('Names of the same exercise', () => {
+  it('capitals, hyphens, plurals, word order and short forms don’t matter', () => {
+    for (const [a, b] of [
+      ['Hammer curls', 'hammer curl'], ['Push-ups', 'push up'], ['Pullups', 'Pull-up'], ['Crunches', 'crunch'],
+      ['DB rows', 'Dumbbell row'], ['Bench press (dumbbell)', 'Dumbbell bench press'], ['Tricep push downs', 'Triceps pushdown'],
+      ['RDL', 'Romanian deadlift'], ['Dead lift', 'Deadlift'], ['Farmers carry', "Farmer's carry"], ['Flat bench press', 'Bench press'],
+      ['One arm DB row', 'Single-arm dumbbell row'],
+    ]) expect(same(a, b), `${a} = ${b}`).toBe(true);
   });
 
-  it('a search matches part of a name, also as a plural', () => {
-    expect(nameMatches('Dumbbell curl', 'curls')).toBe(true);
-    expect(nameMatches('Dumbbell curl', 'DUMB')).toBe(true);
-    expect(nameMatches('Dumbbell curl', 'row')).toBe(false);
+  it('other names of an exercise are the same exercise', () => {
+    for (const [a, b] of [
+      ['OHP', 'Overhead press'], ['Military press', 'Overhead press'], ['Skull crushers', 'EZ bar skullcrusher'],
+      ['Lat cable pullover', 'Straight-arm pulldown'], ['Back squat', 'Squat'], ['Rear delt flyes', 'Reverse fly'], ['Hex bar deadlift', 'Trap bar deadlift'],
+    ]) expect(same(a, b), `${a} = ${b}`).toBe(true);
+    expect(mainName('ohp')).toBe('Overhead press');
+    expect(mainName('My weird curl')).toBe('My weird curl');
+  });
+
+  it('different exercises stay different', () => {
+    for (const [a, b] of [
+      ['Leg curl', 'Seated leg curl'], ['Bench press', 'Dumbbell bench press'], ['Bench press', 'Incline bench press'], ['Squat', 'Front squat'],
+      ['Pull-up', 'Chin-up'], ['Pull-up', 'Assisted pull-up'], ['Lateral raise', 'Cable lateral raise'], ['Calf raise', 'Seated calf raise'],
+      ['Hip abduction', 'Hip adduction'], ['Deadlift', 'Romanian deadlift'], ['Shoulder press', 'Overhead press'], ['💪', '🔥'], ['Dřep', 'Dřep s výskokem'],
+    ]) expect(same(a, b), `${a} ≠ ${b}`).toBe(false);
+  });
+
+  it('every listed name belongs to one exercise the app knows, with its muscles and type', () => {
+    const owners = new Map<string, string>();
+    for (const [main, ...others] of EXERCISE_NAMES) {
+      expect(KNOWN_EXERCISES).toContain(main);
+      for (const name of [main, ...others]) {
+        expect(mainName(name), name).toBe(main);
+        expect(guessMuscles(name)).toEqual(guessMuscles(main));
+        expect(guessType(name)).toBe(guessType(main));
+      }
+      expect(owners.has(nameKey(main))).toBe(false);
+      owners.set(nameKey(main), main);
+    }
+    expect(new Set(KNOWN_EXERCISES.map(nameKey)).size).toBe(KNOWN_EXERCISES.length);
+    expect(KNOWN_EXERCISES.filter((n) => !Object.keys(guessMuscles(n)).length)).toEqual([]);
+  });
+
+  it('a plan or a friend’s workout uses yours, whatever you call it, and keeps two you have apart', () => {
+    const yours = [createExercise('Military press'), createExercise('DB bench')];
+    const names = exercisesByName(yours);
+    expect(names.findOrCreate({ name: 'Overhead press' })).toBe(yours[0]);
+    expect(names.findOrCreate({ name: 'Dumbbell bench press' })).toBe(yours[1]);
+    expect(names.created).toEqual([]);
+    const both = [createExercise('Military press'), createExercise('Overhead press')];
+    expect(both.map((e) => exercisesByName(both).find(e.name))).toEqual(both);
+  });
+
+  it('a search finds part of a name, in any order, or another name', () => {
+    expect(foundAs('Dumbbell curl', 'curls')).toBe('Dumbbell curl');
+    expect(foundAs('Dumbbell curl', 'DUMB')).toBe('Dumbbell curl');
+    expect(foundAs('Dumbbell bench press', 'bench db')).toBe('Dumbbell bench press');
+    expect(foundAs('Pull-up', 'pull u')).toBe('Pull-up');
+    expect(foundAs('Overhead press', 'milit')).toBe('military press');
+    expect(foundAs('Military press', 'overhead')).toBe('Overhead press');
+    expect(foundAs('Dumbbell curl', 'row')).toBe(null);
+    expect(foundAs('Squat', '')).toBe('Squat');
   });
 
   it('how-tos are found for a plural or hyphen-less name', () => {
@@ -28,7 +81,7 @@ describe('Names, whatever the capitalisation, hyphens or plural', () => {
 describe('The exercises the app knows', () => {
   const yours = [createExercise('Hammer curl'), createExercise('Squat')];
 
-  it('one per how-to, named as in the plans', () => {
+  it('one per how-to', () => {
     expect(KNOWN_EXERCISES).toHaveLength(TIP_NAMES.length);
     expect(KNOWN_EXERCISES).toContain('EZ bar skullcrusher');
     expect(KNOWN_EXERCISES).toContain('Pull-up');
@@ -38,13 +91,15 @@ describe('The exercises the app knows', () => {
     expect(knownToAdd('curl', yours)).toContain('Barbell curl');
     expect(knownToAdd('curl', yours)).not.toContain('Hammer curl'); // yours already
     expect(knownToAdd('hammer curls', [])).toEqual(['Hammer curl']);
-    expect(knownToAdd('', [])).toEqual([]);
-    expect(knownToAdd('raise', [], { muscle: 'calves' })).toEqual(['Calf raise']);
+    expect(knownToAdd('', yours)).toHaveLength(KNOWN_EXERCISES.length - 2);
+    expect(knownToAdd('raise', [], { muscle: 'calves' })).toEqual(['Calf raise', 'Leg press calf raise', 'Seated calf raise']);
+    expect(knownToAdd('press', [createExercise('OHP')])).not.toContain('Overhead press'); // yours, by another name
   });
 
   it('nothing to create when the name is yours or a known one', () => {
     expect(isKnownName('hammer curls', yours)).toBe(true);
     expect(isKnownName('Leg press', [])).toBe(true);
+    expect(isKnownName('Military press', [])).toBe(true);
     expect(isKnownName('Zercher carry', yours)).toBe(false);
   });
 });

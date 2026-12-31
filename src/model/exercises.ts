@@ -7,6 +7,7 @@
 //            When missing, muscles are guessed from the name.
 
 import { newId } from './ids.ts';
+import { foundAs, mainName, nameKey } from './names.ts';
 import type { Exercise, ExerciseType, MuscleId, Muscles } from './types.ts';
 
 // Anything with a name, maybe a type (an exercise, one from a file, a friend's…).
@@ -32,10 +33,12 @@ export const STARTER_EXERCISES = [
 
 // Guess an exercise's type from its name.
 export function guessType(name = ''): ExerciseType {
-  const n = name.toLowerCase();
-  if (/plank|hold|hang|wall sit|l-sit|hollow|isometric/.test(n)) return 'time';
+  const n = mainName(name).toLowerCase();
+  if (/plank|hold|\bhang\b|wall sit|l-sit|hollow|isometric/.test(n)) return 'time';
   if (/assist|band(ed)?[ -](pull-?up|chin-?up|dip)|weighted (pull|chin|dip|push)/.test(n)) return 'assisted';
-  if (/pull-?up|chin-?up|push-?up|\bdips?\b|sit-?up|crunch|burpee|pistol|inverted row|leg raise|dead ?bug|bird ?dog|pull-?apart/.test(n)) return 'reps';
+  if (/cable|machine/.test(n)) return 'weight';
+  if (/pull-?up|chin-?up|push-?up|\bdips?\b|sit-?up|crunch|burpee|pistol|inverted row|(leg|knee) raise|dead ?bug|bird ?dog|pull-?apart/.test(n)) return 'reps';
+  if (/bodyweight|air squat|ab wheel|roll-?out|glute bridge|back extension|hyperextension|nordic|superman|donkey|clam|climber|russian twist/.test(n)) return 'reps';
   return 'weight';
 }
 
@@ -44,8 +47,8 @@ export const typeOf = (exercise: NamedExercise): ExerciseType => exercise?.type 
 // Big lifts: many muscles and heavy loads (squats, deadlifts, presses, rows,
 // pull-ups…). They get a longer automatic rest (see restTarget in settings.ts).
 export function isBigLift(exercise: NamedExercise) {
-  const n = (exercise?.name || '').toLowerCase();
-  if (/pallof|pull-?apart|face pull/.test(n)) return false;
+  const n = mainName(exercise?.name).toLowerCase();
+  if (/pallof|pull-?apart|face pull|calf/.test(n)) return false;
   return /squat|deadlift|bench|\bpress|\brow\b|pull-?up|chin-?up|pulldown|\bdips?\b|lunge|hip thrust/.test(n);
 }
 
@@ -56,31 +59,12 @@ export function createExercise(name: string, type: ExerciseType = guessType(name
 // The starter list, with fixed ids so creating it twice can't duplicate it.
 export const starterExercises = () => STARTER_EXERCISES.map((name, i) => createExercise(name, guessType(name), `starter-${i}`));
 
-// A name for comparing, whatever the capitalisation, hyphens, spaces or
-// plurals: "Hammer curls", "hammer-curl" and "Hammer Curl" are all
-// "hammercurl" (for how-tos and search; "press" stays "press").
-// Letters of any alphabet count.
-export const nameWords = (name: string | null | undefined) =>
-  String(name ?? '')
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean)
-    .map((w) => (w.length > 2 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
-export const nameKey = (name: string | null | undefined) => nameWords(name).join('');
-
-// Does a name match what's typed in a search? Part of it, either as typed or
-// compared as above ("curls" finds "Dumbbell curl").
-export const nameMatches = (name: string, query: string) => {
-  const q = query.trim().toLowerCase();
-  return name.toLowerCase().includes(q) || nameKey(name).includes(nameKey(q));
-};
-
 // A fast lookup by id: byId.get(id) → exercise. Build it once, use it everywhere.
 export const indexById = <T extends { id: string }>(items: T[]) => new Map(items.map((e) => [e.id, e]));
 
-// Your exercises by name (exactly, else compared by nameKey, so "Pull-ups"
-// doesn't become a second "Pull-up"), for exercises that come from
-// elsewhere (a plan file, a partner's or friend's workout, sample data):
+// Your exercises by name (exactly, else any name of the same exercise, see
+// names.ts, so "Military press" doesn't become a second "Overhead press"),
+// for exercises that come from elsewhere (a plan file, a partner's or friend's workout, sample data):
 //   find(name) → yours, or undefined
 //   findOrCreate({ name, type, muscles }) → yours, or a new one (type guessed
 //     when not given), which is then also in `created`
@@ -112,7 +96,7 @@ export const exerciseName = (exercise: NamedExercise) => exercise?.name || 'Dele
 // "Band pull-up" start with the weight on − (assistance).
 export const startsNegative = (exercise: NamedExercise) => typeOf(exercise) === 'assisted' && /assist|band/i.test(exercise?.name || '');
 
-// Search and filter exercises: by text in the name, and/or by a muscle they
+// Search and filter exercises: by any of its names, and/or by a muscle they
 // work (main or helping; main ones first). Sorted by name otherwise.
 // musclesOf: pass muscles.ts's musclesOf (kept as a parameter so this file
 // doesn't depend on muscles.ts).
@@ -121,7 +105,8 @@ export function findExercises(
   { query = '', muscle = null, musclesOf }: { query?: string; muscle?: MuscleId | null; musclesOf: (e: Exercise) => Muscles },
 ) {
   const weight = (e: Exercise) => (muscle ? musclesOf(e)[muscle] || 0 : 1);
+  const byOwnName = (e: Exercise) => Number(foundAs(e.name, query) === e.name);
   return exercises
-    .filter((e) => nameMatches(e.name, query) && weight(e) > 0)
-    .sort((a, b) => weight(b) - weight(a) || a.name.localeCompare(b.name));
+    .filter((e) => foundAs(e.name, query) && weight(e) > 0)
+    .sort((a, b) => weight(b) - weight(a) || byOwnName(b) - byOwnName(a) || a.name.localeCompare(b.name));
 }

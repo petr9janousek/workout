@@ -1,6 +1,7 @@
 // Tests for finding exercises by name (exercises.ts).
 import { describe, it, expect } from 'vitest';
-import { createExercise, exercisesByName, nameKey, typeTag } from './exercises.ts';
+import { createExercise, exercisesByName, guessType, typeTag } from './exercises.ts';
+import { nameKey } from './names.ts';
 
 describe('exercisesByName', () => {
   const squat = createExercise('Squat', 'weight');
@@ -32,6 +33,14 @@ describe('exercisesByName', () => {
     expect(names.findOrCreate({ name: 'LUNGE' })).toBe(lunge);
     expect(names.created).toEqual([lunge]);
     expect(names.findOrCreate({ name: 'Plank' }).type).toBe('time'); // guessed from the name
+  });
+});
+
+describe('guessType', () => {
+  it('raises while hanging, cables and machines are not timed or bodyweight', () => {
+    expect(['Dead hang', 'Hanging leg raise', 'Crunch', 'Cable crunch', 'Assisted pull-up machine', 'OHP'].map((n) => guessType(n))).toEqual([
+      'time', 'reps', 'reps', 'weight', 'assisted', 'weight',
+    ]);
   });
 });
 

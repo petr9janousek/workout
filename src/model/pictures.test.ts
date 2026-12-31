@@ -29,7 +29,7 @@ describe('pictureFor', () => {
   it('tells equipment and movements apart', () => {
     const raises = ['Lateral raise', 'Cable lateral raise', 'Machine lateral raise'].map(pictureFor);
     expect(new Set(raises).size).toBe(3);
-    for (const name of ['Close-grip bench press', 'Front squat', 'Seated leg curl', 'Band pull-up', 'Single-leg hip thrust', 'Wall sit', 'Grip', '', undefined]) {
+    for (const name of ['Zercher squat', 'Landmine press', 'Single-leg hip thrust', 'Wall ball', 'Grip', '', undefined]) {
       expect(pictureFor(name)).toBeNull();
     }
   });

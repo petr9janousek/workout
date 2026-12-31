@@ -21,7 +21,7 @@
 .finder-row .icon-btn[aria-expanded='true'] { color: var(--accent); }
 .sheet .finder-top { padding: 12px 16px 0; border-bottom: 1px solid var(--border); }
 .sheet .finder-results { flex: 1; overflow-y: auto; padding: 0 16px env(safe-area-inset-bottom); }
-.sheet .finder-row .icon-btn { margin-right: -8px; }
+.finder-row .icon-btn { margin-right: -8px; }
 
 /* The small picture in front (ExercisePicture), in the muscle map's colours */
 /* (its muscle figure a shade lighter than the map, to be seen this small) */

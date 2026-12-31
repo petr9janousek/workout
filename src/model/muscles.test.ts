@@ -13,6 +13,7 @@ describe('Guessing muscles from the exercise name', () => {
   });
   it('picks the specific exercise over a similar name', () => {
     expect(guessMuscles('Leg curl')).toEqual({ hamstrings: 1 }); // not biceps
+    for (const n of ['Reverse fly', 'Rear delt fly', 'Reverse pec deck']) expect(guessMuscles(n)).toEqual({ rearDelts: 1, traps: 0.5 }); // not chest
     expect(guessMuscles('Side plank')).toMatchObject({ obliques: 1 }); // not abs first
     expect(guessMuscles('Cable fly')).toEqual({ chest: 1, shoulders: 0.5 }); // no triceps
   });
@@ -90,7 +91,7 @@ describe('Finding exercises in the library', () => {
     expect(findExercises(list, { muscle: 'triceps', musclesOf }).map((e) => e.name)).toEqual(['Triceps pushdown', 'Bench press']);
   });
   it('filters by text in the name', () => {
-    expect(findExercises(list, { query: 'pre', musclesOf }).map((e) => e.name)).toEqual(['Bench press']);
+    expect(findExercises(list, { query: 'pre', musclesOf }).map((e) => e.name)).toEqual(['Bench press', 'Triceps pushdown']); // “triceps pressdown” comes after
   });
 });
 

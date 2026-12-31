@@ -2,7 +2,7 @@
 // saving ever fails. Data lives in DataProvider; which screen is shown is
 // decided by the address (see hooks/useRoute.ts).
 
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { DataProvider, useData } from './data/DataProvider.tsx';
 import { useForgottenWorkout } from './hooks/useForgottenWorkout.ts';
 import { useAutoBackup } from './hooks/useAutoBackup.ts';
@@ -15,8 +15,10 @@ import TogetherLive from './components/workout/TogetherLive.tsx';
 import HomeScreen from './screens/home/HomeScreen.tsx';
 import ProgressScreen from './screens/progress/ProgressScreen.tsx';
 import PlansScreen from './screens/plans/PlansScreen.tsx';
-import SettingsScreen from './screens/settings/SettingsScreen.tsx';
 import { formatClock } from './model/format.ts';
+
+// Opened rarely, so its code is loaded only then (the app starts faster).
+const SettingsScreen = lazy(() => import('./screens/settings/SettingsScreen.tsx'));
 
 const SCREENS = { home: HomeScreen, progress: ProgressScreen, plans: PlansScreen, settings: SettingsScreen };
 
@@ -56,7 +58,9 @@ function Shell() {
       )}
 
       <main className="screen">
-        <Screen path={path} />
+        <Suspense fallback={null}>
+          <Screen path={path} />
+        </Suspense>
       </main>
 
       {/* While a workout runs, the rest timer floats above the tabs on every screen. */}

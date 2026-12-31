@@ -8,6 +8,7 @@
 
 import { isDoneSet } from './sets.ts';
 import { typeOf } from './exercises.ts';
+import { mainName } from './names.ts';
 import { DAY } from './calendar.ts';
 import type { Exercise, ExercisesById, MuscleId, Muscles, Workout } from './types.ts';
 
@@ -36,36 +37,46 @@ export const muscleLabel = (id: MuscleId) => MUSCLES.find((m) => m.id === id)?.l
 // matches wins, so the more specific names come first ("leg curl" before "curl").
 const RULES: [RegExp, Muscles][] = [
   [/leg curl|hamstring curl|nordic/, { hamstrings: 1 }],
-  [/wrist|reverse curl/, { forearms: 1 }],
+  [/wrist/, { forearms: 1 }],
+  [/reverse curl/, { forearms: 1, biceps: 0.5 }],
   [/triceps kickback/, { triceps: 1 }],
-  [/straight-?arm/, { lats: 1 }],
+  [/dumbbell pullover/, { lats: 1, chest: 0.5 }],
+  [/straight-?arm|pullover/, { lats: 1 }],
+  [/swing/, { glutes: 1, hamstrings: 1, lowerBack: 0.5 }],
+  [/superman/, { lowerBack: 1, glutes: 0.5 }],
   [/pull-?through/, { glutes: 1, hamstrings: 0.5 }],
   [/pull-?apart|external rotation/, { rearDelts: 1, traps: 0.5 }],
   [/bird ?dog/, { lowerBack: 1, abs: 0.5, glutes: 0.5 }],
   [/pinch/, { forearms: 1 }],
   [/leg extension/, { quads: 1 }],
   [/side plank|russian twist|wood ?chop|oblique|pallof/, { obliques: 1, abs: 0.5 }],
-  [/plank|crunch|sit-?up|leg raise|hollow|ab wheel|\babs?\b|dead bug/, { abs: 1, obliques: 0.5 }],
+  [/plank|crunch|sit-?up|(leg|knee) raise|hollow|ab wheel|\babs?\b|dead bug|climber/, { abs: 1, obliques: 0.5 }],
   [/romanian|\brdl\b|stiff/, { hamstrings: 1, glutes: 1, lowerBack: 0.5 }],
+  [/sumo/, { glutes: 1, hamstrings: 1, quads: 0.5, adductors: 0.5, lowerBack: 0.5 }],
   [/deadlift/, { glutes: 1, hamstrings: 1, lowerBack: 1, quads: 0.5, traps: 0.5, forearms: 0.5 }],
-  [/hip thrust|glute bridge|kickback/, { glutes: 1, hamstrings: 0.5 }],
+  [/hip thrust|glute bridge|kickback|donkey/, { glutes: 1, hamstrings: 0.5 }],
   [/back extension|hyperextension|good morning/, { lowerBack: 1, glutes: 0.5, hamstrings: 0.5 }],
   [/lunge|split squat|step-?up/, { quads: 1, glutes: 1, adductors: 0.5 }],
+  [/calf/, { calves: 1 }],
   [/leg press|hack/, { quads: 1, glutes: 0.5, adductors: 0.5 }],
+  [/wall sit/, { quads: 1, glutes: 0.5 }],
   [/squat/, { quads: 1, glutes: 1, adductors: 0.5, lowerBack: 0.5 }],
   [/adduct/, { adductors: 1 }],
-  [/abduct/, { glutes: 1 }],
-  [/calf/, { calves: 1 }],
+  [/abduct|clam/, { glutes: 1 }],
   [/dip/, { triceps: 1, chest: 0.5, shoulders: 0.5 }],
-  [/incline/, { chest: 1, shoulders: 0.5, triceps: 0.5 }],
+  [/face pull|rear delt|rear lateral|reverse (fly|flye|pec|machine)/, { rearDelts: 1, traps: 0.5 }],
+  [/close-?grip (bench|push)|diamond/, { triceps: 1, chest: 0.5, shoulders: 0.5 }],
   [/fly|flye|pec deck|crossover/, { chest: 1, shoulders: 0.5 }],
+  [/incline.*curl/, { biceps: 1, forearms: 0.5 }],
+  [/incline.*row/, { lats: 1, traps: 0.5, rearDelts: 0.5, biceps: 0.5 }],
+  [/incline/, { chest: 1, shoulders: 0.5, triceps: 0.5 }],
   [/bench|chest press|push-?up/, { chest: 1, triceps: 0.5, shoulders: 0.5 }],
   [/lateral raise|side raise|upright row/, { shoulders: 1, traps: 0.5 }],
-  [/face pull|rear delt|reverse fly/, { rearDelts: 1, traps: 0.5 }],
-  [/overhead press|shoulder press|military|arnold|\bohp\b|front raise/, { shoulders: 1, triceps: 0.5 }],
+  [/overhead press|shoulder press|military|arnold|\bohp\b/, { shoulders: 1, triceps: 0.5 }],
+  [/front raise/, { shoulders: 1 }],
   [/shrug/, { traps: 1, forearms: 0.5 }],
   [/chin-?up/, { lats: 1, biceps: 1, rearDelts: 0.5 }],
-  [/pull-?up|pulldown|pull-?down|pullover/, { lats: 1, biceps: 0.5, rearDelts: 0.5 }],
+  [/pull-?up|pulldown|pull-?down/, { lats: 1, biceps: 0.5, rearDelts: 0.5 }],
   [/row/, { lats: 1, traps: 0.5, rearDelts: 0.5, biceps: 0.5 }],
   [/triceps|pushdown|push-?down|skull|close-?grip|extension/, { triceps: 1 }],
   [/curl/, { biceps: 1, forearms: 0.5 }],
@@ -74,7 +85,7 @@ const RULES: [RegExp, Muscles][] = [
 
 export function guessMuscles(name: string | null | undefined = ''): Muscles {
   if (!name) return {};
-  const n = name.toLowerCase();
+  const n = mainName(name).toLowerCase();
   for (const [pattern, muscles] of RULES) if (pattern.test(n)) return { ...muscles };
   return {};
 }
